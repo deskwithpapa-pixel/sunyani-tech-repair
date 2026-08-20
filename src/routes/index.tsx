@@ -19,8 +19,6 @@ export const Route = createFileRoute("/")({
         content:
           "Sunyani's premier mobile technology studio. Expert phone repairs, premium accessories, and precision diagnostics.",
       },
-      { property: "og:image", content: "/images/hero-og.jpg" },
-      { name: "twitter:image", content: "/images/hero-og.jpg" },
     ],
   }),
   component: Index,

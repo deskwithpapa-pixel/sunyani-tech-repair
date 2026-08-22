@@ -1,336 +1,392 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import heroImg from "@/assets/hero.jpg";
-import beforeImg from "@/assets/before.jpg";
-import afterImg from "@/assets/after.jpg";
-import workshopImg from "@/assets/workshop.jpg";
+import {
+  ArrowRight,
+  BadgeCheck,
+  Cable,
+  Clock,
+  MapPin,
+  MessageCircle,
+  Repeat,
+  ShieldCheck,
+  Smartphone,
+  Sparkles,
+  Wrench,
+} from "lucide-react";
+
+import heroImage from "@/assets/hero-devices.jpg";
+import { Container, Section, SectionHeading, PlaceholderNote } from "@/components/site/Section";
+import { ProductCard } from "@/components/site/ProductCard";
+import {
+  BLOG_POSTS,
+  BRANDS,
+  BUSINESS,
+  CATEGORIES,
+  SAMPLE_PRODUCTS,
+  SERVICES,
+  whatsappLink,
+} from "@/lib/site";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "iAURA Mobile — Your Tech. Restored. | Phone Repairs in Sunyani, Ghana" },
+      { title: "iAURA Mobile — Phone Repairs & Accessories in Sunyani, Ghana" },
       {
         name: "description",
         content:
-          "Sunyani's premier mobile technology studio — expert phone repairs, premium accessories, and precision diagnostics. Your tech, restored.",
+          "iAURA Mobile in Sunyani, Ghana: professional phone repairs, chargers, cases, earbuds, power banks, smartwatches and devices. Your Tech. Restored.",
       },
       { property: "og:title", content: "iAURA Mobile — Your Tech. Restored." },
       {
         property: "og:description",
         content:
-          "Sunyani's premier mobile technology studio. Expert phone repairs, premium accessories, and precision diagnostics.",
+          "Professional phone repairs, quality accessories, devices and trusted mobile technology solutions in Sunyani, Ghana.",
       },
     ],
   }),
-  component: Index,
+  component: HomePage,
 });
 
-const services = [
-  {
-    no: "01",
-    title: "Screen Restoration",
-    desc: "OLED & LCD display replacement using genuine-grade glass that preserves TrueTone and color accuracy.",
-    from: "From ₵450",
-  },
-  {
-    no: "02",
-    title: "Power & Battery",
-    desc: "High-cycle battery refreshes and charging port overhauls that bring dead devices back to life.",
-    from: "From ₵280",
-  },
-  {
-    no: "03",
-    title: "Logic Repair",
-    desc: "Precision micro-soldering for motherboard failures, water damage, and reliable data recovery.",
-    from: "From ₵120",
-  },
-  {
-    no: "04",
-    title: "Accessories",
-    desc: "Curated cases, tempered glass, cables, and chargers — iAURA-certified quality, not market knockoffs.",
-    from: "From ₵40",
-  },
-];
+const SERVICE_ICONS = { wrench: Wrench, cable: Cable, smartphone: Smartphone, repeat: Repeat };
 
-const pricing = [
-  { service: "Diagnostic assessment", price: "₵50", note: "Refunded on repair" },
-  { service: "Display replacement", price: "From ₵450", note: "Genuine-grade" },
-  { service: "Battery refresh", price: "From ₵280", note: "12-month warranty" },
-  { service: "Charging port repair", price: "From ₵180", note: "Same-day" },
-  { service: "Water damage recovery", price: "From ₵220", note: "Data-first" },
-  { service: "Accessory fitting", price: "Free", note: "With purchase" },
-];
-
-const stats = [
-  { value: "2,400+", label: "Devices restored" },
-  { value: "60 min", label: "Express repair" },
-  { value: "12 mo", label: "Warranty" },
-  { value: "4.9★", label: "Customer rating" },
-];
-
-function Index() {
+function Hero() {
   return (
-    <div>
-      {/* Hero */}
-      <section className="relative overflow-hidden hero-glow">
-        <div className="mx-auto max-w-6xl px-5 pb-16 pt-14 sm:px-8 sm:pt-20">
-          <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-primary">
-                <span className="size-1.5 rounded-full bg-primary" />
-                Now open in Sunyani
+    <div className="relative overflow-hidden border-b border-border">
+      <div className="aura-glow absolute inset-0" aria-hidden="true" />
+      <Container className="relative py-14 sm:py-20 lg:py-24">
+        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background/70 px-3 py-1 text-xs font-semibold">
+              <Sparkles className="size-3.5 text-brand-green" />
+              Mobile technology studio · {BUSINESS.city}
+            </span>
+            <h1 className="mt-5 font-display text-4xl font-extrabold leading-[1.05] text-balance sm:text-5xl lg:text-6xl">
+              Your Tech.{" "}
+              <span className="bg-gradient-to-r from-primary to-brand-green bg-clip-text text-transparent">
+                Restored.
               </span>
-              <h1 className="mt-6 font-display text-5xl font-bold leading-[0.95] tracking-tight text-balance sm:text-6xl lg:text-7xl">
-                Your Tech.
-                <br />
-                <span className="font-serif font-normal italic text-primary">Restored.</span>
-              </h1>
-              <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">
-                Ghana's premier destination for expert mobile repairs and curated accessories.
-                Precision work, honest diagnostics, devices brought back to life.
-              </p>
-              <div className="mt-9 flex flex-wrap items-center gap-3">
-                <Link
-                  to="/contact"
-                  className="inline-flex items-center rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-primary-foreground transition-transform hover:scale-[1.02] active:scale-95"
-                >
-                  Book a repair
-                </Link>
-                <Link
-                  to="/services"
-                  className="inline-flex items-center rounded-full border border-border px-7 py-3.5 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-                >
-                  View services
-                </Link>
-              </div>
+            </h1>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+              Professional phone repairs, quality accessories, devices, and trusted mobile
+              technology solutions — all in one place.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link
+                to="/repairs"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-card)] transition-transform hover:scale-[1.01] active:scale-[0.99]"
+              >
+                Book a Repair
+                <ArrowRight className="size-4" />
+              </Link>
+              <Link
+                to="/accessories"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-background px-6 py-3.5 text-sm font-semibold transition-colors hover:bg-surface"
+              >
+                Shop Accessories
+              </Link>
+            </div>
+            <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="size-3.5 text-primary" /> {BUSINESS.address}
+              </span>
+              <a
+                href={`tel:${BUSINESS.phoneTel}`}
+                className="inline-flex items-center gap-1.5 font-semibold text-foreground"
+              >
+                {BUSINESS.phoneDisplay}
+              </a>
+            </p>
+          </div>
 
-              <div className="mt-12 grid grid-cols-2 gap-6 sm:grid-cols-4">
-                {stats.map((s) => (
-                  <div key={s.label}>
-                    <p className="font-display text-2xl font-bold text-foreground sm:text-3xl">
-                      {s.value}
-                    </p>
-                    <p className="mt-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                      {s.label}
-                    </p>
-                  </div>
-                ))}
+          <div className="relative">
+            <div className="brand-gradient absolute -inset-3 rounded-[2rem] opacity-15 blur-2xl" aria-hidden="true" />
+            <img
+              src={heroImage}
+              alt="Smartphone, wireless earbuds and a charging cable on a clean studio background"
+              width={1440}
+              height={1088}
+              className="relative w-full rounded-3xl border border-border bg-surface object-cover shadow-[var(--shadow-lift)]"
+            />
+          </div>
+        </div>
+      </Container>
+    </div>
+  );
+}
+
+const TRUST = [
+  { icon: Wrench, title: "Skilled technicians", text: "Repairs handled in-house with careful diagnostics." },
+  { icon: ShieldCheck, title: "Honest assessment", text: "You approve the work before anything is done." },
+  { icon: Clock, title: "Clear turnaround", text: "You get a realistic timeline when you drop off." },
+  { icon: MapPin, title: "Easy to find", text: BUSINESS.address },
+];
+
+function HomePage() {
+  const featured = SAMPLE_PRODUCTS.slice(0, 8);
+
+  return (
+    <>
+      <Hero />
+
+      {/* Trust indicators */}
+      <div className="border-b border-border bg-surface">
+        <Container className="grid gap-6 py-8 sm:grid-cols-2 lg:grid-cols-4">
+          {TRUST.map((t) => (
+            <div key={t.title} className="flex gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-background text-primary">
+                <t.icon className="size-5" />
+              </span>
+              <div>
+                <p className="text-sm font-semibold">{t.title}</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{t.text}</p>
               </div>
             </div>
+          ))}
+        </Container>
+      </div>
 
-            <div className="relative">
-              <div className="absolute -inset-4 rounded-[2rem] bg-primary/10 blur-2xl" />
-              <img
-                src={heroImg}
-                alt="A pristine smartphone screen restored to perfect clarity by iAURA Mobile"
-                width={1024}
-                height={1280}
-                className="relative aspect-[4/5] w-full rounded-[1.75rem] border border-border object-cover shadow-2xl"
-              />
+      {/* Services */}
+      <Section>
+        <SectionHeading
+          eyebrow="What we do"
+          title="Services built around your device"
+          description="Repairs, accessories and devices — handled by one team in Sunyani."
+        />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {SERVICES.map((s) => {
+            const Icon = SERVICE_ICONS[s.icon];
+            return (
+              <Link
+                key={s.title}
+                to={s.to}
+                className="group rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-lift)]"
+              >
+                <span className="grid size-11 place-items-center rounded-xl bg-accent text-accent-foreground">
+                  <Icon className="size-5" />
+                </span>
+                <h3 className="mt-4 text-base font-semibold">{s.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.description}</p>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+                  Learn more <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </Section>
+
+      {/* Featured categories */}
+      <Section muted>
+        <SectionHeading
+          eyebrow="Shop by category"
+          title="Featured categories"
+          action={
+            <Link to="/shop" className="text-sm font-semibold text-primary hover:underline">
+              View all categories
+            </Link>
+          }
+        />
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {CATEGORIES.map((c) => (
+            <Link
+              key={c.slug}
+              to="/shop"
+              className="rounded-2xl border border-border bg-card p-5 text-center shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-lift)]"
+            >
+              <span className="text-3xl" aria-hidden="true">{c.emoji}</span>
+              <p className="mt-3 text-sm font-semibold">{c.name}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{c.description}</p>
+            </Link>
+          ))}
+        </div>
+      </Section>
+
+      {/* Featured products */}
+      <Section>
+        <SectionHeading
+          eyebrow="Catalog preview"
+          title="Featured products"
+          description="Sample listings shown while the real inventory is being prepared. Prices and stock will be published once verified."
+          action={
+            <Link to="/shop" className="text-sm font-semibold text-primary hover:underline">
+              Browse the shop
+            </Link>
+          }
+        />
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {featured.map((p) => (
+            <ProductCard key={p.id} product={p} />
+          ))}
+        </div>
+        <div className="mt-6">
+          <PlaceholderNote>
+            All products above are clearly labelled samples. Real products, prices and photos are
+            added once the catalog is loaded into the database.
+          </PlaceholderNote>
+        </div>
+      </Section>
+
+      {/* Repair booking CTA */}
+      <Section muted>
+        <div className="brand-gradient overflow-hidden rounded-3xl px-6 py-12 text-primary-foreground sm:px-12">
+          <div className="flex flex-col items-start gap-8 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-xl">
+              <h2 className="text-2xl font-bold text-balance sm:text-3xl">
+                Cracked screen? Battery fading? Book a repair.
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed opacity-90 sm:text-base">
+                Tell us the device and the issue. We'll confirm the assessment and timeline before
+                any work starts. No payment is taken online.
+              </p>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link
+                to="/repairs"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-background px-6 py-3.5 text-sm font-semibold text-foreground"
+              >
+                Book a Repair <ArrowRight className="size-4" />
+              </Link>
+              <a
+                href={whatsappLink("Hello iAURA Mobile, I'd like to book a phone repair.")}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-green px-6 py-3.5 text-sm font-semibold text-brand-green-foreground"
+              >
+                <MessageCircle className="size-4" /> WhatsApp us
+              </a>
             </div>
           </div>
         </div>
-      </section>
+      </Section>
 
-      {/* Services preview */}
-      <section className="border-t border-border/60 bg-surface/40">
-        <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
-          <div className="flex items-end justify-between border-b border-border pb-5">
-            <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
-              What we do
-            </h2>
-            <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-              01 — 04
-            </span>
-          </div>
+      {/* Why choose iAURA */}
+      <Section>
+        <SectionHeading
+          eyebrow="Why iAURA"
+          title="Why choose iAURA Mobile"
+          description="A single, dependable place for repairs, accessories and devices in Sunyani."
+        />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            { icon: BadgeCheck, t: "One place for everything", d: "Repairs, accessories and devices under one roof — no running between shops." },
+            { icon: ShieldCheck, t: "Careful, transparent work", d: "We explain the fault, the options and the cost before we start." },
+            { icon: Sparkles, t: "Quality accessories", d: "Chargers, cables, cases, earbuds and power banks selected for durability." },
+            { icon: Clock, t: "Respect for your time", d: "Realistic turnaround estimates and updates on your repair." },
+            { icon: MapPin, t: "Local and reachable", d: `${BUSINESS.address}. Call or WhatsApp ${BUSINESS.phoneDisplay}.` },
+            { icon: Repeat, t: "Growing with you", d: "Trade-in, buy & sell and online ordering are on the roadmap." },
+          ].map((i) => (
+            <div key={i.t} className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-card)]">
+              <i.icon className="size-5 text-primary" />
+              <h3 className="mt-4 text-base font-semibold">{i.t}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{i.d}</p>
+            </div>
+          ))}
+        </div>
+      </Section>
 
-          <div className="mt-8 grid gap-4 sm:grid-cols-2">
-            {services.map((s) => (
-              <div
-                key={s.no}
-                className="group rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary/40"
-              >
-                <div className="flex items-start justify-between">
-                  <span className="font-mono text-sm text-primary">{s.no}</span>
-                  <span className="font-mono text-xs text-muted-foreground">{s.from}</span>
-                </div>
-                <h3 className="mt-4 font-display text-xl font-semibold">{s.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-8">
-            <Link
-              to="/services"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-primary transition-opacity hover:opacity-80"
+      {/* Brands we support */}
+      <Section muted>
+        <SectionHeading
+          align="center"
+          eyebrow="Devices"
+          title="Brands we support"
+          description="Common brands we work with. Brand names are used for identification only — iAURA Mobile is an independent repair service."
+        />
+        <div className="flex flex-wrap justify-center gap-2.5">
+          {BRANDS.map((b) => (
+            <span
+              key={b}
+              className="rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold text-muted-foreground"
             >
-              Explore all services →
+              {b}
+            </span>
+          ))}
+        </div>
+      </Section>
+
+      {/* Customer reviews */}
+      <Section>
+        <SectionHeading
+          eyebrow="Reviews"
+          title="Customer reviews"
+          description="We only publish reviews from real, verified customers."
+        />
+        <div className="grid gap-4 sm:grid-cols-3">
+          {[1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="rounded-2xl border border-dashed border-border bg-surface p-6 text-sm text-muted-foreground"
+            >
+              <p className="font-semibold text-foreground">Review slot {i}</p>
+              <p className="mt-2 leading-relaxed">
+                Reserved for a verified customer review. Nothing is published here until a real
+                review has been collected and approved.
+              </p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-6">
+          <PlaceholderNote>
+            No ratings, review counts or testimonials have been invented. Collected reviews will
+            replace these slots.
+          </PlaceholderNote>
+        </div>
+      </Section>
+
+      {/* Latest blog posts */}
+      <Section muted>
+        <SectionHeading
+          eyebrow="Journal"
+          title="Latest from the blog"
+          description="Practical guides on caring for your device."
+          action={
+            <Link to="/blog" className="text-sm font-semibold text-primary hover:underline">
+              All articles
+            </Link>
+          }
+        />
+        <div className="grid gap-4 sm:grid-cols-3">
+          {BLOG_POSTS.map((p) => (
+            <Link
+              key={p.slug}
+              to="/blog"
+              className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-lift)]"
+            >
+              <span className="text-xs font-semibold uppercase tracking-wider text-primary">
+                {p.category}
+              </span>
+              <h3 className="mt-3 text-base font-semibold leading-snug">{p.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.excerpt}</p>
+              <p className="mt-4 text-xs text-muted-foreground">{p.date}</p>
+            </Link>
+          ))}
+        </div>
+      </Section>
+
+      {/* Final CTA */}
+      <Section>
+        <div className="rounded-3xl border border-border bg-card px-6 py-12 text-center shadow-[var(--shadow-card)] sm:px-12">
+          <h2 className="text-2xl font-bold text-balance sm:text-3xl">
+            Visit us in {BUSINESS.city} — {BUSINESS.tagline}
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+            {BUSINESS.address}. Walk in, call, or message us on WhatsApp and we'll take it from there.
+          </p>
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            <a
+              href={`tel:${BUSINESS.phoneTel}`}
+              className="inline-flex items-center justify-center rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground"
+            >
+              Call {BUSINESS.phoneDisplay}
+            </a>
+            <Link
+              to="/contact"
+              className="inline-flex items-center justify-center rounded-xl border border-border px-6 py-3.5 text-sm font-semibold transition-colors hover:bg-surface"
+            >
+              Get directions
             </Link>
           </div>
         </div>
-      </section>
-
-      {/* Restoration before / after */}
-      <section className="border-t border-border/60">
-        <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
-          <div className="max-w-2xl">
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-primary">
-              The restoration
-            </p>
-            <h2 className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-              From shattered to pristine.
-            </h2>
-            <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-              Every device that comes through our doors leaves better than it arrived. Here's what
-              restoration looks like in practice.
-            </p>
-          </div>
-
-          <div className="mt-10 grid gap-4 sm:grid-cols-2">
-            <figure className="overflow-hidden rounded-2xl border border-border">
-              <img
-                src={beforeImg}
-                alt="A severely cracked smartphone screen before repair"
-                width={800}
-                height={1000}
-                loading="lazy"
-                className="aspect-[4/5] w-full object-cover"
-              />
-              <figcaption className="flex items-center justify-between bg-card px-4 py-3">
-                <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                  Before
-                </span>
-                <span className="font-mono text-[10px] text-destructive">Stage 01</span>
-              </figcaption>
-            </figure>
-            <figure className="overflow-hidden rounded-2xl border border-primary/30">
-              <img
-                src={afterImg}
-                alt="The same smartphone screen perfectly restored by iAURA Mobile"
-                width={800}
-                height={1000}
-                loading="lazy"
-                className="aspect-[4/5] w-full object-cover"
-              />
-              <figcaption className="flex items-center justify-between bg-card px-4 py-3">
-                <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                  After
-                </span>
-                <span className="font-mono text-[10px] text-primary">Stage 02</span>
-              </figcaption>
-            </figure>
-          </div>
-        </div>
-      </section>
-
-      {/* Process strip with workshop image */}
-      <section className="border-t border-border/60 bg-surface/40">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:items-center">
-          <div className="relative order-2 lg:order-1">
-            <div className="absolute -inset-3 rounded-[1.75rem] bg-primary/10 blur-2xl" />
-            <img
-              src={workshopImg}
-              alt="An iAURA technician performing precision micro-soldering on a phone motherboard"
-              width={1024}
-              height={1024}
-              loading="lazy"
-              className="relative aspect-square w-full rounded-[1.5rem] border border-border object-cover"
-            />
-          </div>
-          <div className="order-1 lg:order-2">
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-primary">
-              The craft
-            </p>
-            <h2 className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-              Precision, not guesswork.
-            </h2>
-            <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-              Our technicians work under magnification with calibrated tools and genuine-grade
-              components. We diagnose before we touch, quote before we cut, and warrant every
-              repair we complete.
-            </p>
-            <ul className="mt-6 space-y-3">
-              {[
-                "Free diagnostic before any work begins",
-                "Genuine-grade parts, never market knockoffs",
-                "12-month warranty on every repair",
-                "Data-first approach for water-damaged devices",
-              ].map((item) => (
-                <li key={item} className="flex items-start gap-3 text-sm text-foreground">
-                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* Pricing */}
-      <section className="border-t border-border/60">
-        <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
-          <div className="text-center">
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-primary">
-              Transparent pricing
-            </p>
-            <h2 className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-              Honest rates, no hidden fees.
-            </h2>
-            <p className="mx-auto mt-3 max-w-md text-sm text-muted-foreground">
-              Quality work at fair local rates. Diagnostic fees are refunded when you proceed with
-              the repair.
-            </p>
-          </div>
-
-          <div className="mx-auto mt-10 max-w-2xl divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
-            {pricing.map((p) => (
-              <div
-                key={p.service}
-                className="flex items-center justify-between gap-4 px-5 py-4 sm:px-6"
-              >
-                <div>
-                  <p className="text-sm font-medium text-foreground">{p.service}</p>
-                  <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                    {p.note}
-                  </p>
-                </div>
-                <span className="font-mono text-sm font-medium text-primary">{p.price}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="border-t border-border/60">
-        <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
-          <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-14 text-center sm:px-12">
-            <div className="absolute -bottom-16 -right-16 size-56 rounded-full bg-white/10 blur-3xl" />
-            <div className="relative">
-              <h2 className="font-display text-3xl font-bold tracking-tight text-primary-foreground sm:text-4xl">
-                Ready to restore your tech?
-              </h2>
-              <p className="mx-auto mt-3 max-w-md text-primary-foreground/80">
-                Walk in or message us on WhatsApp. Most express repairs are done in under an hour.
-              </p>
-              <div className="mt-8 flex flex-wrap justify-center gap-3">
-                <Link
-                  to="/contact"
-                  className="inline-flex items-center rounded-full bg-primary-foreground px-7 py-3.5 text-sm font-semibold text-primary transition-transform hover:scale-[1.02] active:scale-95"
-                >
-                  Book a repair
-                </Link>
-                <a
-                  href="https://wa.me/233200000000"
-                  className="inline-flex items-center rounded-full border border-primary-foreground/40 px-7 py-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-foreground/10"
-                >
-                  WhatsApp us
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
+      </Section>
+    </>
   );
 }

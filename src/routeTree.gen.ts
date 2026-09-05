@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccessoriesRouteImport } from './routes/accessories'
+import { Route as BlogRouteImport } from './routes/blog'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as RepairsRouteImport } from './routes/repairs'
 import { Route as ShopRouteImport } from './routes/shop'
@@ -29,6 +30,11 @@ const AboutRoute = AboutRouteImport.update({
 const AccessoriesRoute = AccessoriesRouteImport.update({
   id: '/accessories',
   path: '/accessories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogRoute = BlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/accessories': typeof AccessoriesRoute
+  '/blog': typeof BlogRoute
   '/contact': typeof ContactRoute
   '/repairs': typeof RepairsRoute
   '/shop': typeof ShopRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/accessories': typeof AccessoriesRoute
+  '/blog': typeof BlogRoute
   '/contact': typeof ContactRoute
   '/repairs': typeof RepairsRoute
   '/shop': typeof ShopRoute
@@ -68,20 +76,36 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/accessories': typeof AccessoriesRoute
+  '/blog': typeof BlogRoute
   '/contact': typeof ContactRoute
   '/repairs': typeof RepairsRoute
   '/shop': typeof ShopRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about' | '/accessories' | '/contact' | '/repairs' | '/shop'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/accessories'
+    | '/blog'
+    | '/contact'
+    | '/repairs'
+    | '/shop'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/accessories' | '/contact' | '/repairs' | '/shop'
+  to:
+    | '/'
+    | '/about'
+    | '/accessories'
+    | '/blog'
+    | '/contact'
+    | '/repairs'
+    | '/shop'
   id:
     | '__root__'
     | '/'
     | '/about'
     | '/accessories'
+    | '/blog'
     | '/contact'
     | '/repairs'
     | '/shop'
@@ -91,6 +115,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AccessoriesRoute: typeof AccessoriesRoute
+  BlogRoute: typeof BlogRoute
   ContactRoute: typeof ContactRoute
   RepairsRoute: typeof RepairsRoute
   ShopRoute: typeof ShopRoute
@@ -117,6 +142,13 @@ declare module '@tanstack/react-router' {
       path: '/accessories'
       fullPath: '/accessories'
       preLoaderRoute: typeof AccessoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog': {
+      id: '/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof BlogRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -147,6 +179,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AccessoriesRoute: AccessoriesRoute,
+  BlogRoute: BlogRoute,
   ContactRoute: ContactRoute,
   RepairsRoute: RepairsRoute,
   ShopRoute: ShopRoute,

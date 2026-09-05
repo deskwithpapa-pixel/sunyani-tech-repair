@@ -1,255 +1,154 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import { CheckCircle2, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Container, Section, PlaceholderNote } from "@/components/site/Section";
+import { BUSINESS, whatsappLink } from "@/lib/site";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact — iAURA Mobile | Book a Repair in Sunyani" },
+      { title: "Contact iAURA Mobile — Sunyani, Ghana" },
       {
         name: "description",
         content:
-          "Book a repair or visit iAURA Mobile in Sunyani, Ghana. Find our location, opening hours, and WhatsApp us to get started on restoring your device.",
+          "Contact iAURA Mobile, opposite the YEA Office in Sunyani, Ghana. Call or WhatsApp +233 20 180 1617 for repairs, accessories and devices.",
       },
-      { property: "og:title", content: "Contact — iAURA Mobile" },
+      { property: "og:title", content: "Contact iAURA Mobile" },
       {
         property: "og:description",
-        content:
-          "Book a repair or visit iAURA Mobile in Sunyani, Ghana. Find our location, opening hours, and WhatsApp us.",
+        content: "Call, WhatsApp or visit iAURA Mobile in Sunyani, Ghana.",
       },
     ],
   }),
   component: ContactPage,
 });
 
-const hours = [
-  { day: "Monday", time: "08:00 — 18:00" },
-  { day: "Tuesday", time: "08:00 — 18:00" },
-  { day: "Wednesday", time: "08:00 — 18:00" },
-  { day: "Thursday", time: "08:00 — 18:00" },
-  { day: "Friday", time: "08:00 — 18:00" },
-  { day: "Saturday", time: "09:00 — 17:00" },
-  { day: "Sunday", time: "Closed" },
-];
-
-const channels = [
-  { label: "WhatsApp", value: "+233 20 000 0000", href: "https://wa.me/233200000000" },
-  { label: "Call", value: "+233 20 000 0000", href: "tel:+233200000000" },
-  { label: "Email", value: "hello@iaura.gh", href: "mailto:hello@iaura.gh" },
-];
+type Errors = Partial<Record<"name" | "phone" | "message", string>>;
 
 function ContactPage() {
-  const [submitted, setSubmitted] = useState(false);
-  const [form, setForm] = useState({
-    name: "",
-    device: "",
-    issue: "",
-    contact: "",
-  });
+  const [errors, setErrors] = useState<Errors>({});
+  const [sent, setSent] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setSubmitted(true);
+    const data = new FormData(e.currentTarget);
+    const get = (k: string) => String(data.get(k) ?? "").trim();
+    const next: Errors = {};
+    if (!get("name")) next.name = "Enter your name.";
+    if (!get("phone")) next.phone = "Enter a phone number.";
+    if (get("message").length < 5) next.message = "Tell us a little more.";
+    setErrors(next);
+    if (Object.keys(next).length) return;
+
+    window.open(
+      whatsappLink(
+        `Enquiry from the iAURA Mobile website:\nName: ${get("name")}\nPhone: ${get("phone")}\nMessage: ${get("message")}`,
+      ),
+      "_blank",
+      "noopener",
+    );
+    setSent(true);
   }
 
+  const fieldClass =
+    "h-12 w-full rounded-xl border border-input bg-background px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[invalid=true]:border-destructive";
+
   return (
-    <div>
-      {/* Header */}
-      <section className="border-b border-border/60 hero-glow">
-        <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-primary">
-            Contact
+    <>
+      <div className="border-b border-border bg-surface">
+        <Container className="py-12 sm:py-16">
+          <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground">
+            <Link to="/" className="hover:text-foreground">Home</Link> <span aria-hidden="true">/</span> Contact
+          </nav>
+          <h1 className="mt-3 font-display text-3xl font-extrabold sm:text-4xl">Contact us</h1>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+            Call, message on WhatsApp, or walk into the shop in {BUSINESS.city}.
           </p>
-          <h1 className="mt-4 max-w-2xl font-display text-4xl font-bold leading-[1.05] tracking-tight text-balance sm:text-5xl">
-            Let's get your device
-            <span className="font-serif font-normal italic text-primary"> back to life.</span>
-          </h1>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">
-            Walk in during opening hours, message us on WhatsApp, or drop a few details below and
-            we'll reach out. Most express repairs are done in under an hour.
-          </p>
-        </div>
-      </section>
+        </Container>
+      </div>
 
-      <section className="border-b border-border/60">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-2">
-          {/* Form */}
+      <Section>
+        <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr]">
+          <div className="space-y-4">
+            <a href={`tel:${BUSINESS.phoneTel}`} className="flex items-start gap-4 rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-lift)]">
+              <Phone className="mt-0.5 size-5 text-primary" />
+              <span>
+                <span className="block text-sm font-semibold">Call us</span>
+                <span className="mt-1 block text-sm text-muted-foreground">{BUSINESS.phoneDisplay}</span>
+              </span>
+            </a>
+            <a href={whatsappLink()} target="_blank" rel="noreferrer" className="flex items-start gap-4 rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-lift)]">
+              <MessageCircle className="mt-0.5 size-5 text-brand-green" />
+              <span>
+                <span className="block text-sm font-semibold">WhatsApp</span>
+                <span className="mt-1 block text-sm text-muted-foreground">Fastest way to reach us</span>
+              </span>
+            </a>
+            <div className="flex items-start gap-4 rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-card)]">
+              <MapPin className="mt-0.5 size-5 text-primary" />
+              <span>
+                <span className="block text-sm font-semibold">Visit the shop</span>
+                <span className="mt-1 block text-sm text-muted-foreground">{BUSINESS.address}</span>
+                <span className="mt-2 block text-xs text-muted-foreground">Opening hours: {BUSINESS.hours}</span>
+              </span>
+            </div>
+            <div className="flex items-start gap-4 rounded-2xl border border-dashed border-border bg-surface p-6">
+              <Mail className="mt-0.5 size-5 text-muted-foreground" />
+              <span className="text-sm text-muted-foreground">
+                <span className="block font-semibold text-foreground">Email</span>
+                <span className="mt-1 block">Placeholder — a verified business email address will be published here.</span>
+              </span>
+            </div>
+          </div>
+
           <div>
-            <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
-              Request a repair
-            </h2>
-            <p className="mt-3 text-sm text-muted-foreground">
-              Tell us about your device and the issue. We'll confirm a quote and time before any
-              work begins.
-            </p>
-
-            {submitted ? (
-              <div className="mt-8 rounded-2xl border border-primary/40 bg-primary/5 p-8 text-center">
-                <div className="mx-auto grid size-12 place-items-center rounded-full bg-primary text-primary-foreground text-xl">
-                  ✓
-                </div>
-                <h3 className="mt-4 font-display text-xl font-semibold">Request received</h3>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Thanks, {form.name || "there"}. We'll reach out shortly on {form.contact || "your contact"}.
+            {sent ? (
+              <div className="rounded-2xl border border-border bg-card p-8 shadow-[var(--shadow-card)]">
+                <CheckCircle2 className="size-8 text-brand-green" />
+                <h2 className="mt-4 text-xl font-bold">Message ready to send</h2>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  We opened WhatsApp with your message prepared — press send and we'll reply. You
+                  can also call {BUSINESS.phoneDisplay}.
                 </p>
-                <button
-                  onClick={() => {
-                    setSubmitted(false);
-                    setForm({ name: "", device: "", issue: "", contact: "" });
-                  }}
-                  className="mt-5 text-sm font-semibold text-primary hover:opacity-80"
-                >
-                  Send another request
+                <button type="button" onClick={() => setSent(false)} className="mt-6 rounded-xl border border-border px-5 py-2.5 text-sm font-semibold hover:bg-surface">
+                  Write another message
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-                <div>
-                  <label className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                    Your name
-                  </label>
-                  <input
-                    required
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="mt-2 w-full rounded-xl border border-input bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring"
-                    placeholder="Kwame Mensah"
-                  />
+              <form onSubmit={onSubmit} noValidate className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-card)] sm:p-8">
+                <h2 className="text-lg font-bold">Send a message</h2>
+                <div className="mt-6 space-y-5">
+                  <div>
+                    <label htmlFor="c-name" className="mb-1.5 block text-sm font-medium">Your name *</label>
+                    <input id="c-name" name="name" autoComplete="name" className={fieldClass} aria-invalid={!!errors.name} />
+                    {errors.name && <p className="mt-1.5 text-xs text-destructive">{errors.name}</p>}
+                  </div>
+                  <div>
+                    <label htmlFor="c-phone" className="mb-1.5 block text-sm font-medium">Phone number *</label>
+                    <input id="c-phone" name="phone" type="tel" autoComplete="tel" className={fieldClass} aria-invalid={!!errors.phone} />
+                    {errors.phone && <p className="mt-1.5 text-xs text-destructive">{errors.phone}</p>}
+                  </div>
+                  <div>
+                    <label htmlFor="c-message" className="mb-1.5 block text-sm font-medium">Message *</label>
+                    <textarea id="c-message" name="message" rows={5} className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[invalid=true]:border-destructive" aria-invalid={!!errors.message} />
+                    {errors.message && <p className="mt-1.5 text-xs text-destructive">{errors.message}</p>}
+                  </div>
                 </div>
-                <div>
-                  <label className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                    Device
-                  </label>
-                  <input
-                    required
-                    value={form.device}
-                    onChange={(e) => setForm({ ...form, device: e.target.value })}
-                    className="mt-2 w-full rounded-xl border border-input bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring"
-                    placeholder="e.g. iPhone 13, Samsung A54"
-                  />
-                </div>
-                <div>
-                  <label className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                    What's the issue?
-                  </label>
-                  <textarea
-                    required
-                    value={form.issue}
-                    onChange={(e) => setForm({ ...form, issue: e.target.value })}
-                    rows={4}
-                    className="mt-2 w-full resize-none rounded-xl border border-input bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring"
-                    placeholder="Cracked screen, won't charge, water damage..."
-                  />
-                </div>
-                <div>
-                  <label className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                    How can we reach you?
-                  </label>
-                  <input
-                    required
-                    value={form.contact}
-                    onChange={(e) => setForm({ ...form, contact: e.target.value })}
-                    className="mt-2 w-full rounded-xl border border-input bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring"
-                    placeholder="WhatsApp number or email"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="w-full rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-primary-foreground transition-transform hover:scale-[1.01] active:scale-95"
-                >
-                  Send request
+                <button type="submit" className="mt-6 w-full rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:w-auto">
+                  Send message
                 </button>
-                <p className="text-center font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                  No deposit · No obligation
+                <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
+                  Messages are delivered through WhatsApp for now. Saving enquiries in the customer
+                  database is being added next.
                 </p>
               </form>
             )}
-          </div>
-
-          {/* Location + channels + hours */}
-          <div className="space-y-8">
-            <div className="rounded-2xl border border-border bg-card p-6">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                Visit the studio
-              </p>
-              <p className="mt-3 font-display text-lg font-semibold">Sunyani Central</p>
-              <address className="mt-2 not-italic text-sm leading-relaxed text-muted-foreground">
-                Sunyani Central District<br />
-                Bono Region, Ghana
-              </address>
-              <a
-                href="https://maps.google.com/?q=Sunyani+Central+Ghana"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:opacity-80"
-              >
-                Open in Google Maps →
-              </a>
-            </div>
-
-            <div className="rounded-2xl border border-border bg-card p-6">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                Reach us
-              </p>
-              <div className="mt-4 space-y-3">
-                {channels.map((c) => (
-                  <a
-                    key={c.label}
-                    href={c.href}
-                    className="flex items-center justify-between rounded-xl border border-border px-4 py-3 transition-colors hover:border-primary/40"
-                  >
-                    <span className="text-sm text-muted-foreground">{c.label}</span>
-                    <span className="text-sm font-medium text-foreground">{c.value}</span>
-                  </a>
-                ))}
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-border bg-card p-6">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                Opening hours
-              </p>
-              <div className="mt-4 space-y-px">
-                {hours.map((h) => (
-                  <div
-                    key={h.day}
-                    className="flex items-center justify-between border-b border-border/50 py-2.5 last:border-0"
-                  >
-                    <span className="text-sm text-foreground">{h.day}</span>
-                    <span
-                      className={`font-mono text-xs ${h.time === "Closed" ? "text-destructive" : "text-muted-foreground"}`}
-                    >
-                      {h.time}
-                    </span>
-                  </div>
-                ))}
-              </div>
+            <div className="mt-4">
+              <PlaceholderNote>A map embed will be added once the exact shop coordinates are confirmed.</PlaceholderNote>
             </div>
           </div>
         </div>
-      </section>
-
-      {/* WhatsApp CTA */}
-      <section>
-        <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
-          <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-12 text-center sm:px-12">
-            <div className="absolute -bottom-16 -right-16 size-56 rounded-full bg-white/10 blur-3xl" />
-            <div className="relative">
-              <h2 className="font-display text-3xl font-bold tracking-tight text-primary-foreground sm:text-4xl">
-                Prefer to chat first?
-              </h2>
-              <p className="mx-auto mt-3 max-w-md text-primary-foreground/80">
-                Message us on WhatsApp with a photo of the damage and we'll give you a quick quote.
-              </p>
-              <a
-                href="https://wa.me/233200000000"
-                className="mt-8 inline-flex items-center rounded-full bg-primary-foreground px-7 py-3.5 text-sm font-semibold text-primary transition-transform hover:scale-[1.02] active:scale-95"
-              >
-                Message on WhatsApp
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
+      </Section>
+    </>
   );
 }

@@ -13,9 +13,18 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccessoriesRouteImport } from './routes/accessories'
 import { Route as BlogRouteImport } from './routes/blog'
+import { Route as BuySellRouteImport } from './routes/buy-sell'
+import { Route as CartRouteImport } from './routes/cart'
+import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as RegisterRouteImport } from './routes/register'
 import { Route as RepairsRouteImport } from './routes/repairs'
 import { Route as ShopRouteImport } from './routes/shop'
+import { Route as TrackOrderRouteImport } from './routes/track-order'
+import { Route as TrackRepairRouteImport } from './routes/track-repair'
+import { Route as TradeInRouteImport } from './routes/trade-in'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -37,9 +46,39 @@ const BlogRoute = BlogRouteImport.update({
   path: '/blog',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BuySellRoute = BuySellRouteImport.update({
+  id: '/buy-sell',
+  path: '/buy-sell',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CartRoute = CartRouteImport.update({
+  id: '/cart',
+  path: '/cart',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutRoute = CheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RepairsRoute = RepairsRouteImport.update({
@@ -52,24 +91,57 @@ const ShopRoute = ShopRouteImport.update({
   path: '/shop',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TrackOrderRoute = TrackOrderRouteImport.update({
+  id: '/track-order',
+  path: '/track-order',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrackRepairRoute = TrackRepairRouteImport.update({
+  id: '/track-repair',
+  path: '/track-repair',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TradeInRoute = TradeInRouteImport.update({
+  id: '/trade-in',
+  path: '/trade-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/accessories': typeof AccessoriesRoute
   '/blog': typeof BlogRoute
+  '/buy-sell': typeof BuySellRoute
+  '/cart': typeof CartRoute
+  '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
+  '/dashboard': typeof DashboardRoute
+  '/login': typeof LoginRoute
+  '/register': typeof RegisterRoute
   '/repairs': typeof RepairsRoute
   '/shop': typeof ShopRoute
+  '/track-order': typeof TrackOrderRoute
+  '/track-repair': typeof TrackRepairRoute
+  '/trade-in': typeof TradeInRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/accessories': typeof AccessoriesRoute
   '/blog': typeof BlogRoute
+  '/buy-sell': typeof BuySellRoute
+  '/cart': typeof CartRoute
+  '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
+  '/dashboard': typeof DashboardRoute
+  '/login': typeof LoginRoute
+  '/register': typeof RegisterRoute
   '/repairs': typeof RepairsRoute
   '/shop': typeof ShopRoute
+  '/track-order': typeof TrackOrderRoute
+  '/track-repair': typeof TrackRepairRoute
+  '/trade-in': typeof TradeInRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -77,9 +149,18 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/accessories': typeof AccessoriesRoute
   '/blog': typeof BlogRoute
+  '/buy-sell': typeof BuySellRoute
+  '/cart': typeof CartRoute
+  '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
+  '/dashboard': typeof DashboardRoute
+  '/login': typeof LoginRoute
+  '/register': typeof RegisterRoute
   '/repairs': typeof RepairsRoute
   '/shop': typeof ShopRoute
+  '/track-order': typeof TrackOrderRoute
+  '/track-repair': typeof TrackRepairRoute
+  '/trade-in': typeof TradeInRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -88,27 +169,54 @@ export interface FileRouteTypes {
     | '/about'
     | '/accessories'
     | '/blog'
+    | '/buy-sell'
+    | '/cart'
+    | '/checkout'
     | '/contact'
+    | '/dashboard'
+    | '/login'
+    | '/register'
     | '/repairs'
     | '/shop'
+    | '/track-order'
+    | '/track-repair'
+    | '/trade-in'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
     | '/accessories'
     | '/blog'
+    | '/buy-sell'
+    | '/cart'
+    | '/checkout'
     | '/contact'
+    | '/dashboard'
+    | '/login'
+    | '/register'
     | '/repairs'
     | '/shop'
+    | '/track-order'
+    | '/track-repair'
+    | '/trade-in'
   id:
     | '__root__'
     | '/'
     | '/about'
     | '/accessories'
     | '/blog'
+    | '/buy-sell'
+    | '/cart'
+    | '/checkout'
     | '/contact'
+    | '/dashboard'
+    | '/login'
+    | '/register'
     | '/repairs'
     | '/shop'
+    | '/track-order'
+    | '/track-repair'
+    | '/trade-in'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -116,9 +224,18 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AccessoriesRoute: typeof AccessoriesRoute
   BlogRoute: typeof BlogRoute
+  BuySellRoute: typeof BuySellRoute
+  CartRoute: typeof CartRoute
+  CheckoutRoute: typeof CheckoutRoute
   ContactRoute: typeof ContactRoute
+  DashboardRoute: typeof DashboardRoute
+  LoginRoute: typeof LoginRoute
+  RegisterRoute: typeof RegisterRoute
   RepairsRoute: typeof RepairsRoute
   ShopRoute: typeof ShopRoute
+  TrackOrderRoute: typeof TrackOrderRoute
+  TrackRepairRoute: typeof TrackRepairRoute
+  TradeInRoute: typeof TradeInRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -151,11 +268,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/buy-sell': {
+      id: '/buy-sell'
+      path: '/buy-sell'
+      fullPath: '/buy-sell'
+      preLoaderRoute: typeof BuySellRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cart': {
+      id: '/cart'
+      path: '/cart'
+      fullPath: '/cart'
+      preLoaderRoute: typeof CartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout': {
+      id: '/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/contact': {
       id: '/contact'
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/repairs': {
@@ -172,6 +331,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/track-order': {
+      id: '/track-order'
+      path: '/track-order'
+      fullPath: '/track-order'
+      preLoaderRoute: typeof TrackOrderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/track-repair': {
+      id: '/track-repair'
+      path: '/track-repair'
+      fullPath: '/track-repair'
+      preLoaderRoute: typeof TrackRepairRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trade-in': {
+      id: '/trade-in'
+      path: '/trade-in'
+      fullPath: '/trade-in'
+      preLoaderRoute: typeof TradeInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -180,9 +360,18 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AccessoriesRoute: AccessoriesRoute,
   BlogRoute: BlogRoute,
+  BuySellRoute: BuySellRoute,
+  CartRoute: CartRoute,
+  CheckoutRoute: CheckoutRoute,
   ContactRoute: ContactRoute,
+  DashboardRoute: DashboardRoute,
+  LoginRoute: LoginRoute,
+  RegisterRoute: RegisterRoute,
   RepairsRoute: RepairsRoute,
   ShopRoute: ShopRoute,
+  TrackOrderRoute: TrackOrderRoute,
+  TrackRepairRoute: TrackRepairRoute,
+  TradeInRoute: TradeInRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

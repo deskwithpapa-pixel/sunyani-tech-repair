@@ -160,3 +160,47 @@ export const BRANDS = [
   "Nokia",
   "Google",
 ];
+
+/* ---------------------------------------------------------------
+ * Homepage merchandising data.
+ * All products, prices, ratings and discounts below are SAMPLE
+ * placeholders for layout only — replace with real inventory.
+ * ------------------------------------------------------------- */
+
+export const TOP_BAR_LINKS = [
+  { label: "Track Order", to: "/track-order" },
+  { label: "Help Center", to: "/contact" },
+  { label: "Sell on iAURA", to: "/buy-sell" },
+] as const;
+
+export type Shortcut = { name: string; icon: string; to: string };
+
+export const CATEGORY_SHORTCUTS: Shortcut[] = [
+  { name: "Smartphones", icon: "smartphone", to: "/shop" },
+  { name: "Phone Accessories", icon: "plug", to: "/accessories" },
+  { name: "Chargers & Cables", icon: "cable", to: "/accessories" },
+  { name: "Earbuds & Headphones", icon: "headphones", to: "/accessories" },
+  { name: "Power Banks", icon: "battery-charging", to: "/accessories" },
+  { name: "Phone Cases", icon: "shield", to: "/accessories" },
+  { name: "Screen Protectors", icon: "sparkles", to: "/accessories" },
+  { name: "Other Accessories", icon: "package", to: "/accessories" },
+  { name: "Deals", icon: "percent", to: "/shop" },
+];
+
+export type FlashItem = {
+  id: string;
+  name: string;
+  image: string;
+  price: number;
+  oldPrice: number;
+  discount: number;
+  rating: number;
+  reviews: number;
+  sample: true;
+};
+
+export const TRUST_BADGES = [
+  { icon: "truck", title: "Delivery in Sunyani", text: "Ask us for delivery options" },
+  { icon: "shield-check", title: "Repair warranty", text: "Confirm cover at drop-off" },
+  { icon: "headset", title: "Talk to a human", text: "Call or WhatsApp us any day" },
+] as const;

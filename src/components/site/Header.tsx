@@ -1,20 +1,59 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Heart, Menu, MessageCircle, Search, ShoppingCart, User, X } from "lucide-react";
-import { BUSINESS, NAV_LINKS, whatsappLink } from "@/lib/site";
+import {
+  ChevronDown,
+  Heart,
+  LifeBuoy,
+  MapPin,
+  Menu,
+  MessageCircle,
+  Phone,
+  Search,
+  ShoppingCart,
+  Store,
+  Truck,
+  User,
+  X,
+} from "lucide-react";
+import { BUSINESS, CATEGORIES, NAV_LINKS, whatsappLink } from "@/lib/site";
 
 export function AnnouncementBar() {
   return (
-    <div className="brand-gradient text-primary-foreground">
-      <div className="mx-auto flex max-w-6xl items-center justify-center gap-2 px-4 py-2 text-center text-[11px] font-medium sm:text-xs">
-        <span className="hidden sm:inline">📍 {BUSINESS.address}</span>
-        <span className="hidden sm:inline opacity-50">·</span>
-        <span>
-          Walk in or call{" "}
-          <a href={`tel:${BUSINESS.phoneTel}`} className="font-bold underline underline-offset-2">
+    <div className="hidden border-b border-border bg-surface md:block">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 text-xs text-muted-foreground sm:px-6 lg:px-8">
+        <div className="flex items-center gap-5">
+          <span className="flex items-center gap-1.5">
+            <MapPin className="size-3.5 text-brand-green" />
+            {BUSINESS.address}
+          </span>
+          <a href={`tel:${BUSINESS.phoneTel}`} className="flex items-center gap-1.5 hover:text-foreground">
+            <Phone className="size-3.5 text-primary" />
+            0201801617
+          </a>
+          <a
+            href={whatsappLink()}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-1.5 hover:text-foreground"
+          >
+            <MessageCircle className="size-3.5 text-brand-green" />
             {BUSINESS.phoneDisplay}
           </a>
-        </span>
+        </div>
+        <div className="flex items-center gap-5">
+          <Link to="/track-order" className="flex items-center gap-1.5 hover:text-foreground">
+            <Truck className="size-3.5" />
+            Track Order
+          </Link>
+          <Link to="/contact" className="flex items-center gap-1.5 hover:text-foreground">
+            <LifeBuoy className="size-3.5" />
+            Help Center
+          </Link>
+          <Link to="/buy-sell" className="flex items-center gap-1.5 hover:text-foreground">
+            <Store className="size-3.5" />
+            Sell on iAURA
+          </Link>
+        </div>
       </div>
     </div>
   );
@@ -23,79 +62,101 @@ export function AnnouncementBar() {
 function Logo() {
   return (
     <Link to="/" className="flex items-center gap-2.5" aria-label="iAURA Mobile home">
-      <span className="brand-gradient grid size-9 place-items-center rounded-xl font-display text-base font-extrabold text-primary-foreground">
+      <span className="brand-gradient grid size-10 place-items-center rounded-xl font-display text-lg font-extrabold text-primary-foreground">
         i
       </span>
-      <span className="font-display text-lg font-extrabold tracking-tight">
-        iAURA<span className="text-brand-green">.</span>
+      <span className="leading-tight">
+        <span className="block font-display text-xl font-extrabold tracking-tight">
+          <span className="text-brand-green">i</span>AURA{" "}
+          <span className="rounded-md bg-brand-green px-1.5 text-brand-green-foreground">MOBILE</span>
+        </span>
+        <span className="block text-[10px] font-medium tracking-wide text-muted-foreground">
+          {BUSINESS.tagline}
+        </span>
       </span>
     </Link>
   );
 }
 
+function SearchBar({ className = "" }: { className?: string }) {
+  return (
+    <form
+      role="search"
+      onSubmit={(e) => e.preventDefault()}
+      className={`flex h-12 w-full items-stretch overflow-hidden rounded-xl border border-input bg-background ${className}`}
+    >
+      <label htmlFor="site-search" className="sr-only">
+        Search products, brands and categories
+      </label>
+      <input
+        id="site-search"
+        type="search"
+        placeholder="Search products, brands and categories..."
+        className="min-w-0 flex-1 px-4 text-sm outline-none"
+      />
+      <label htmlFor="search-cat" className="sr-only">
+        Category
+      </label>
+      <select
+        id="search-cat"
+        className="hidden border-l border-input bg-background px-3 text-sm text-muted-foreground outline-none sm:block"
+      >
+        <option>All Categories</option>
+        {CATEGORIES.map((c) => (
+          <option key={c.slug}>{c.name}</option>
+        ))}
+      </select>
+      <button
+        type="submit"
+        aria-label="Search"
+        className="grid w-14 place-items-center bg-brand-green text-brand-green-foreground transition-opacity hover:opacity-90"
+      >
+        <Search className="size-5" />
+      </button>
+    </form>
+  );
+}
+
 export function Header() {
   const [open, setOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [cats, setCats] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/85 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-8">
-          <Logo />
-          <nav aria-label="Main" className="hidden items-center gap-6 lg:flex">
-            {NAV_LINKS.map((l) => (
-              <Link
-                key={l.to}
-                to={l.to}
-                activeProps={{ className: "text-primary" }}
-                className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {l.label}
-              </Link>
-            ))}
-          </nav>
+    <header className="sticky top-0 z-50 bg-background shadow-card">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-3 sm:px-6 lg:px-8">
+        <Logo />
+
+        <div className="hidden flex-1 lg:block">
+          <SearchBar />
         </div>
 
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            aria-label="Search"
-            aria-expanded={searchOpen}
-            onClick={() => setSearchOpen((v) => !v)}
-            className="grid size-10 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-surface hover:text-foreground"
-          >
-            <Search className="size-5" />
-          </button>
-          <Link
-            to="/login"
-            aria-label="Account"
-            className="hidden size-10 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-surface hover:text-foreground sm:grid"
-          >
-            <User className="size-5" />
+        <div className="flex items-center gap-1 sm:gap-4">
+          <Link to="/login" className="hidden items-center gap-2 text-left sm:flex">
+            <User className="size-6 text-muted-foreground" />
+            <span className="leading-tight">
+              <span className="block text-sm font-semibold">My Account</span>
+              <span className="block text-xs text-muted-foreground">Sign in / Register</span>
+            </span>
           </Link>
-          <Link
-            to="/dashboard"
-            aria-label="Wishlist"
-            className="hidden size-10 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-surface hover:text-foreground sm:grid"
-          >
-            <Heart className="size-5" />
+
+          <Link to="/dashboard" className="hidden items-center gap-2 md:flex" aria-label="Wishlist">
+            <span className="relative">
+              <Heart className="size-6 text-muted-foreground" />
+              <span className="absolute -right-2 -top-2 grid size-4 place-items-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+                0
+              </span>
+            </span>
+            <span className="text-sm font-semibold">Wishlist</span>
           </Link>
-          <Link
-            to="/cart"
-            aria-label="Cart"
-            className="grid size-10 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-surface hover:text-foreground"
-          >
-            <ShoppingCart className="size-5" />
+
+          <Link to="/cart" className="flex items-center gap-2" aria-label="Cart">
+            <ShoppingCart className="size-6 text-muted-foreground" />
+            <span className="hidden leading-tight sm:block">
+              <span className="block text-sm font-semibold">Cart</span>
+              <span className="block text-xs font-bold text-brand-green">0.00</span>
+            </span>
           </Link>
-          <a
-            href={whatsappLink()}
-            target="_blank"
-            rel="noreferrer"
-            className="ml-1 hidden items-center gap-2 rounded-xl bg-brand-green px-4 py-2.5 text-sm font-semibold text-brand-green-foreground transition-opacity hover:opacity-90 md:inline-flex"
-          >
-            <MessageCircle className="size-4" />
-            WhatsApp
-          </a>
+
           <button
             type="button"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -108,38 +169,70 @@ export function Header() {
         </div>
       </div>
 
-      {searchOpen ? (
-        <div className="border-t border-border bg-background px-4 py-3 sm:px-6 lg:px-8">
-          <form
-            className="mx-auto flex max-w-6xl gap-2"
-            onSubmit={(e) => e.preventDefault()}
-            role="search"
-          >
-            <label htmlFor="site-search" className="sr-only">
-              Search products and services
-            </label>
-            <input
-              id="site-search"
-              type="search"
-              placeholder="Search phones, accessories, repairs…"
-              className="h-11 flex-1 rounded-xl border border-input bg-background px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            />
+      <div className="px-4 pb-3 sm:px-6 lg:hidden">
+        <SearchBar />
+      </div>
+
+      {/* Purple main navigation */}
+      <div className="hidden bg-primary text-primary-foreground lg:block">
+        <div className="mx-auto flex max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
+          <div className="relative py-2">
             <button
-              type="submit"
-              className="rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground"
+              type="button"
+              onClick={() => setCats((v) => !v)}
+              aria-expanded={cats}
+              className="flex w-64 items-center justify-between gap-3 rounded-xl bg-brand-green px-4 py-2.5 text-sm font-semibold text-brand-green-foreground"
             >
-              Search
+              <span className="flex items-center gap-2">
+                <Menu className="size-4" />
+                All Categories
+              </span>
+              <ChevronDown className={`size-4 transition-transform ${cats ? "rotate-180" : ""}`} />
             </button>
-          </form>
-          <p className="mx-auto mt-2 max-w-6xl text-xs text-muted-foreground">
-            Search results connect once the product catalog is live in the database.
-          </p>
+            {cats ? (
+              <ul className="absolute left-0 top-full z-50 w-64 overflow-hidden rounded-xl border border-border bg-background py-1 text-foreground shadow-lift">
+                {CATEGORIES.map((c) => (
+                  <li key={c.slug}>
+                    <Link
+                      to="/shop"
+                      onClick={() => setCats(false)}
+                      className="flex items-center gap-2 px-4 py-2.5 text-sm transition-colors hover:bg-surface"
+                    >
+                      <span aria-hidden>{c.emoji}</span>
+                      {c.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+
+          <nav aria-label="Main" className="flex flex-1 items-center gap-6">
+            {NAV_LINKS.map((l) => (
+              <Link
+                key={l.to}
+                to={l.to}
+                activeProps={{ className: "text-brand-green" }}
+                className="py-4 text-sm font-semibold transition-colors hover:text-brand-green"
+              >
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+
+          <a
+            href={`tel:${BUSINESS.phoneTel}`}
+            className="my-2 inline-flex items-center gap-2 rounded-xl bg-brand-green px-4 py-2.5 text-sm font-bold text-brand-green-foreground transition-opacity hover:opacity-90"
+          >
+            <Phone className="size-4" />
+            0201801617
+          </a>
         </div>
-      ) : null}
+      </div>
 
       {open ? (
         <div className="border-t border-border bg-background lg:hidden">
-          <nav aria-label="Mobile" className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-3 sm:px-6">
+          <nav aria-label="Mobile" className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-3 sm:px-6">
             {NAV_LINKS.map((l) => (
               <Link
                 key={l.to}

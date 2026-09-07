@@ -344,20 +344,6 @@ function FlashSales() {
   );
 }
 
-/* ------------------------------ Trust strip ------------------------------ */
-
-const TRUST_ICONS = { truck: Truck, "shield-check": ShieldCheck, headset: Headset } as const;
-
-function TrustStrip() {
-  return (
-    <div className="border-y border-border bg-surface">
-      <Container className="grid gap-6 py-6 sm:grid-cols-3">
-        {(await-import-placeholder as never as typeof import("@/lib/site").TRUST_BADGES) && null}
-      </Container>
-    </div>
-  );
-}
-
 /* --------------------------------- Page ---------------------------------- */
 
 const SERVICE_ICONS = { wrench: Wrench, cable: Cable, smartphone: Smartphone, repeat: Package };

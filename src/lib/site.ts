@@ -204,3 +204,26 @@ export const TRUST_BADGES = [
   { icon: "shield-check", title: "Repair warranty", text: "Confirm cover at drop-off" },
   { icon: "headset", title: "Talk to a human", text: "Call or WhatsApp us any day" },
 ] as const;
+
+import pPhone from "@/assets/p-phone.jpg";
+import pEarbuds from "@/assets/p-earbuds.jpg";
+import pWatch from "@/assets/p-watch.jpg";
+import pPowerbank from "@/assets/p-powerbank.jpg";
+import pCase from "@/assets/p-case.jpg";
+import pCable from "@/assets/p-cable.jpg";
+
+/**
+ * SAMPLE flash-sale items — placeholder prices, discounts and ratings for
+ * layout only. Replace with real inventory from the database.
+ */
+export const FLASH_SALES: FlashItem[] = [
+  { id: "fs-01", name: "Sample Smartphone X20", image: pPhone, price: 1299, oldPrice: 1599, discount: 19, rating: 4.5, reviews: 24, sample: true },
+  { id: "fs-02", name: "Sample Wireless Earbuds Pro", image: pEarbuds, price: 249, oldPrice: 349, discount: 29, rating: 4.4, reviews: 18, sample: true },
+  { id: "fs-03", name: "Sample Smartwatch Series 6", image: pWatch, price: 499, oldPrice: 650, discount: 23, rating: 4.6, reviews: 12, sample: true },
+  { id: "fs-04", name: "Sample 20,000mAh Power Bank", image: pPowerbank, price: 189, oldPrice: 260, discount: 27, rating: 4.3, reviews: 31, sample: true },
+  { id: "fs-05", name: "Sample Shockproof Case", image: pCase, price: 59, oldPrice: 85, discount: 31, rating: 4.2, reviews: 40, sample: true },
+  { id: "fs-06", name: "Sample Braided USB-C Cable", image: pCable, price: 39, oldPrice: 60, discount: 35, rating: 4.1, reviews: 22, sample: true },
+];
+
+export const formatGHS = (n: number) =>
+  `GH₵ ${n.toLocaleString("en-GH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

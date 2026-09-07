@@ -88,7 +88,7 @@ function HeroSlider() {
     return () => clearInterval(t);
   }, []);
 
-  const slide = SLIDES[index];
+  const slide = SLIDES[index] ?? SLIDES[0];
 
   return (
     <div className="relative overflow-hidden bg-primary text-primary-foreground">

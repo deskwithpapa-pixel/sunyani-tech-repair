@@ -20,6 +20,7 @@ import {
   Star,
   Truck,
   Wrench,
+  Zap,
 } from "lucide-react";
 
 import heroCollage from "@/assets/hero-collage.jpg";
@@ -61,18 +62,18 @@ export const Route = createFileRoute("/")({
 
 const SLIDES = [
   {
-    eyebrow: "iAURA Mobile · Sunyani",
+    eyebrow: "REPAIR • BUY • SELL",
     title: ["Your Tech.", "Restored."],
-    text: "Professional phone repairs, quality accessories, devices, and trusted mobile technology solutions — all in one place.",
+    text: "Phone repairs, smartphones and accessories you can trust in Sunyani.",
     primary: { label: "Book a Repair", to: "/repairs" as const },
-    secondary: { label: "Shop Accessories", to: "/accessories" as const },
+    secondary: { label: "Shop Now", to: "/shop" as const },
     image: heroCollage,
-    alt: "Smartphone, wireless earbuds and accessories with green and purple accents",
+    alt: "Purple smartphone, wireless earbuds, smartwatch and power bank",
   },
   {
-    eyebrow: "In-house technicians",
+    eyebrow: "IN-HOUSE TECHNICIANS",
     title: ["Cracked screen?", "We fix it."],
-    text: "Screens, batteries, charging ports, water damage and board-level diagnostics — you approve the cost before any work starts.",
+    text: "Screens, batteries, charging ports and water damage — you approve the cost before any work starts.",
     primary: { label: "Book a Repair", to: "/repairs" as const },
     secondary: { label: "Track a Repair", to: "/track-repair" as const },
     image: workshopImage,
@@ -91,102 +92,111 @@ function HeroSlider() {
   const slide = SLIDES[index] ?? SLIDES[0];
 
   return (
-    <div className="relative overflow-hidden bg-primary text-primary-foreground">
-      <div
-        className="pointer-events-none absolute inset-0 opacity-40"
-        style={{
-          background:
-            "radial-gradient(60% 70% at 85% 20%, color-mix(in oklab, var(--brand-green) 45%, transparent), transparent 70%), radial-gradient(50% 60% at 10% 90%, color-mix(in oklab, var(--brand-green) 25%, transparent), transparent 70%)",
-        }}
-        aria-hidden="true"
-      />
-      <Container className="relative py-12 sm:py-16 lg:py-20">
-        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-          <div key={index}>
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider">
-              <Sparkles className="size-3.5 text-brand-green" />
+    <div className="bg-surface px-4 pt-6 sm:px-6 lg:px-8">
+      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl bg-background shadow-[var(--shadow-card)]">
+        {/* Floating brand shapes */}
+        <div
+          className="pointer-events-none absolute -left-16 -top-16 size-48 rounded-full bg-brand-green/20 blur-2xl"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute right-[38%] top-10 size-24 rounded-full bg-brand-green/70"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute right-[30%] bottom-8 size-28 rounded-full bg-primary/70"
+          aria-hidden="true"
+        />
+
+        {/* Edge arrows */}
+        <button
+          type="button"
+          aria-label="Previous slide"
+          onClick={() => setIndex((i) => (i - 1 + SLIDES.length) % SLIDES.length)}
+          className="absolute left-4 top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-brand-green text-brand-green-foreground shadow-[var(--shadow-card)] transition-transform hover:scale-105"
+        >
+          <ChevronLeft className="size-5" />
+        </button>
+        <button
+          type="button"
+          aria-label="Next slide"
+          onClick={() => setIndex((i) => (i + 1) % SLIDES.length)}
+          className="absolute right-4 top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-brand-green text-brand-green-foreground shadow-[var(--shadow-card)] transition-transform hover:scale-105"
+        >
+          <ChevronRight className="size-5" />
+        </button>
+
+        <div className="grid items-center gap-8 px-6 py-10 sm:px-12 lg:grid-cols-2 lg:gap-12 lg:py-16">
+          <div key={index} className="relative">
+            <p className="text-sm font-bold uppercase tracking-wider text-brand-green">
               {slide.eyebrow}
-            </span>
-            <h1 className="mt-5 font-display text-4xl font-extrabold leading-[1.05] text-balance sm:text-5xl lg:text-6xl">
-              {slide.title[0]}{" "}
-              <span className="text-brand-green">{slide.title[1]}</span>
+            </p>
+            <h1 className="mt-4 font-display text-5xl font-extrabold leading-[1.05] text-balance sm:text-6xl lg:text-7xl">
+              {slide.title[0]}
+              <br />
+              <span className="text-primary">{slide.title[1]}</span>
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-primary-foreground/85 sm:text-lg">
+            <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground">
               {slide.text}
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 to={slide.primary.to}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-green px-6 py-3.5 text-sm font-bold text-brand-green-foreground shadow-[var(--shadow-card)] transition-transform hover:scale-[1.01] active:scale-[0.99]"
+                className="inline-flex items-center gap-2 rounded-full bg-brand-green px-6 py-3.5 text-sm font-bold text-brand-green-foreground shadow-[var(--shadow-card)] transition-transform hover:scale-[1.02] active:scale-[0.98]"
               >
                 {slide.primary.label}
-                <ArrowRight className="size-4" />
+                <span className="grid size-6 place-items-center rounded-full bg-brand-green-foreground/20">
+                  <ArrowRight className="size-3.5" />
+                </span>
               </Link>
               <Link
                 to={slide.secondary.to}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-semibold transition-colors hover:bg-white/20"
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-6 py-3.5 text-sm font-semibold transition-colors hover:bg-surface"
               >
                 {slide.secondary.label}
+                <ArrowRight className="size-4 text-primary" />
               </Link>
             </div>
-            <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-primary-foreground/75">
-              <span>📍 {BUSINESS.address}</span>
-              <a href={`tel:${BUSINESS.phoneTel}`} className="inline-flex items-center gap-1.5 font-semibold text-primary-foreground">
-                <Phone className="size-3.5 text-brand-green" /> {BUSINESS.phoneDisplay}
-              </a>
-            </p>
+            {/* Dots */}
+            <div className="mt-10 flex items-center gap-2" role="tablist" aria-label="Hero slides">
+              {SLIDES.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === index}
+                  aria-label={`Slide ${i + 1}`}
+                  onClick={() => setIndex(i)}
+                  className={`size-2.5 rounded-full transition-all ${
+                    i === index ? "bg-brand-green ring-2 ring-brand-green/30" : "bg-input"
+                  }`}
+                />
+              ))}
+            </div>
           </div>
 
           <div className="relative">
-            <div className="absolute -inset-4 rounded-[2rem] bg-brand-green/20 blur-3xl" aria-hidden="true" />
             <img
               key={slide.image}
               src={slide.image}
               alt={slide.alt}
               width={1440}
               height={1088}
-              className="relative w-full rounded-3xl border border-white/15 object-cover shadow-[var(--shadow-lift)]"
+              className="relative w-full rounded-2xl object-cover"
             />
+            {index === 0 ? (
+              <div className="absolute -right-2 -top-2 flex flex-col items-center rounded-full bg-primary px-6 py-5 text-center text-primary-foreground shadow-[var(--shadow-lift)] sm:-right-4 sm:-top-4">
+                <span className="text-[10px] font-bold uppercase tracking-widest">Up to</span>
+                <span className="font-display text-2xl font-extrabold leading-none sm:text-3xl">50%</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest">Off</span>
+                <span className="mt-1.5 rounded-md bg-ink px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-primary-foreground">
+                  Limited time
+                </span>
+              </div>
+            ) : null}
           </div>
         </div>
-
-        {/* Slider controls */}
-        <div className="mt-10 flex items-center justify-between">
-          <div className="flex items-center gap-2" role="tablist" aria-label="Hero slides">
-            {SLIDES.map((s, i) => (
-              <button
-                key={i}
-                type="button"
-                role="tab"
-                aria-selected={i === index}
-                aria-label={`Slide ${i + 1}`}
-                onClick={() => setIndex(i)}
-                className={`h-2 rounded-full transition-all ${
-                  i === index ? "w-8 bg-brand-green" : "w-2 bg-white/30 hover:bg-white/50"
-                }`}
-              />
-            ))}
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              aria-label="Previous slide"
-              onClick={() => setIndex((i) => (i - 1 + SLIDES.length) % SLIDES.length)}
-              className="grid size-9 place-items-center rounded-full border border-white/25 transition-colors hover:bg-white/10"
-            >
-              <ChevronLeft className="size-4" />
-            </button>
-            <button
-              type="button"
-              aria-label="Next slide"
-              onClick={() => setIndex((i) => (i + 1) % SLIDES.length)}
-              className="grid size-9 place-items-center rounded-full border border-white/25 transition-colors hover:bg-white/10"
-            >
-              <ChevronRight className="size-4" />
-            </button>
-          </div>
-        </div>
-      </Container>
+      </div>
     </div>
   );
 }
@@ -207,32 +217,41 @@ const SHORTCUT_ICONS = {
 
 function CategoryShortcuts() {
   return (
-    <Section className="!pb-8">
-      <div className="grid grid-cols-3 gap-y-6 sm:grid-cols-5 lg:grid-cols-9">
-        {CATEGORY_SHORTCUTS.map((c) => {
-          const Icon = SHORTCUT_ICONS[c.icon as keyof typeof SHORTCUT_ICONS] ?? Package;
-          const isDeal = c.icon === "percent";
-          return (
-            <Link
-              key={c.name}
-              to={c.to}
-              className="group flex flex-col items-center gap-2.5 text-center"
-            >
-              <span
-                className={`grid size-16 place-items-center rounded-full border transition-all group-hover:-translate-y-0.5 group-hover:shadow-[var(--shadow-lift)] ${
-                  isDeal
-                    ? "border-brand-green bg-brand-green/10 text-primary"
-                    : "border-border bg-card text-primary"
-                }`}
+    <div className="bg-surface px-4 pt-6 sm:px-6 lg:px-8">
+      <div className="relative mx-auto max-w-7xl rounded-3xl bg-background px-6 py-8 shadow-[var(--shadow-card)]">
+        <div className="grid grid-cols-3 gap-y-6 sm:grid-cols-5 lg:grid-cols-9">
+          {CATEGORY_SHORTCUTS.map((c) => {
+            const Icon = SHORTCUT_ICONS[c.icon as keyof typeof SHORTCUT_ICONS] ?? Package;
+            const isDeal = c.icon === "percent";
+            return (
+              <Link
+                key={c.name}
+                to={c.to}
+                className="group flex flex-col items-center gap-2.5 text-center"
               >
-                <Icon className="size-6" />
-              </span>
-              <span className="text-xs font-semibold leading-tight">{c.name}</span>
-            </Link>
-          );
-        })}
+                <span
+                  className={`grid size-16 place-items-center rounded-full transition-all group-hover:-translate-y-0.5 group-hover:shadow-[var(--shadow-lift)] sm:size-20 ${
+                    isDeal
+                      ? "bg-destructive text-destructive-foreground"
+                      : "bg-brand-green/15 text-primary"
+                  }`}
+                >
+                  <Icon className="size-7" />
+                </span>
+                <span className="max-w-20 text-xs font-semibold leading-tight">{c.name}</span>
+              </Link>
+            );
+          })}
+        </div>
+        <Link
+          to="/shop"
+          aria-label="See all categories"
+          className="absolute -right-3 top-1/2 hidden size-9 -translate-y-1/2 place-items-center rounded-full border border-border bg-background shadow-[var(--shadow-card)] transition-colors hover:bg-surface lg:grid"
+        >
+          <ChevronRight className="size-4" />
+        </Link>
       </div>
-    </Section>
+    </div>
   );
 }
 
@@ -267,9 +286,9 @@ function FlashCard({ item }: { item: (typeof FLASH_SALES)[number] }) {
   return (
     <Link
       to="/shop"
-      className="group w-40 shrink-0 snap-start overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-lift)] sm:w-48"
+      className="group w-44 shrink-0 snap-start rounded-2xl bg-background p-3 transition-shadow hover:shadow-[var(--shadow-lift)] sm:w-52"
     >
-      <div className="relative aspect-square overflow-hidden bg-surface">
+      <div className="relative aspect-square overflow-hidden rounded-xl bg-surface">
         <img
           src={item.image}
           alt={item.name}
@@ -278,17 +297,19 @@ function FlashCard({ item }: { item: (typeof FLASH_SALES)[number] }) {
           height={400}
           className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
-        <span className="absolute left-2 top-2 rounded-md bg-brand-green px-1.5 py-0.5 text-[10px] font-bold text-brand-green-foreground">
+        <span className="absolute right-2 top-2 rounded-md bg-brand-green/85 px-1.5 py-0.5 text-[10px] font-bold text-brand-green-foreground">
           -{item.discount}%
         </span>
       </div>
-      <div className="p-3">
+      <div className="pt-3">
         <p className="truncate text-sm font-semibold">{item.name}</p>
-        <p className="mt-1 text-sm font-bold text-primary">{formatGHS(item.price)}</p>
-        <p className="text-xs text-muted-foreground line-through">{formatGHS(item.oldPrice)}</p>
         <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
-          <Star className="size-3 fill-brand-green text-brand-green" />
+          <Star className="size-3 fill-amber-400 text-amber-400" />
           {item.rating} ({item.reviews})
+        </p>
+        <p className="mt-1 flex items-baseline gap-2">
+          <span className="text-base font-bold">{formatGHS(item.price)}</span>
+          <span className="text-xs text-muted-foreground line-through">{formatGHS(item.oldPrice)}</span>
         </p>
       </div>
     </Link>
@@ -298,49 +319,78 @@ function FlashCard({ item }: { item: (typeof FLASH_SALES)[number] }) {
 function FlashSales() {
   const { h, m, s } = useCountdown();
   return (
-    <Section muted>
-      <div className="rounded-3xl border border-border bg-card shadow-[var(--shadow-card)]">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-4 sm:px-7">
-          <div className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground">
-              <Percent className="size-5" />
-            </span>
-            <div>
-              <h2 className="font-display text-lg font-bold sm:text-xl">Flash Sales</h2>
-              <p className="text-xs text-muted-foreground">Sample deals — real offers coming soon</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-muted-foreground">Ends in</span>
-            {[h, m, s].map((v, i) => (
-              <span key={i} className="flex items-center gap-2">
-                <span className="rounded-lg bg-primary px-2.5 py-1.5 font-mono text-sm font-bold text-primary-foreground">
-                  {v}
-                </span>
-                {i < 2 ? <span className="font-bold text-primary">:</span> : null}
-              </span>
-            ))}
+    <div className="bg-surface px-4 pt-6 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl">
+        <div className="flex flex-col gap-4 rounded-3xl bg-background p-4 shadow-[var(--shadow-card)] sm:p-5 lg:flex-row">
+          {/* Countdown card */}
+          <div className="flex shrink-0 flex-col items-center justify-center gap-4 rounded-2xl bg-primary px-8 py-8 text-center text-primary-foreground lg:w-56">
+            <p className="flex items-center gap-2 font-display text-xl font-bold">
+              <Zap className="size-5 fill-brand-green text-brand-green" />
+              Flash Sales
+            </p>
+            <p className="font-mono text-3xl font-bold tracking-widest">
+              {h} <span className="text-brand-green">:</span> {m}{" "}
+              <span className="text-brand-green">:</span> {s}
+            </p>
+            <p className="flex gap-6 text-[10px] font-semibold uppercase tracking-widest text-primary-foreground/70">
+              <span>Hrs</span>
+              <span>Mins</span>
+              <span>Secs</span>
+            </p>
             <Link
               to="/shop"
-              className="ml-2 hidden items-center gap-1 text-sm font-semibold text-primary hover:underline sm:inline-flex"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/30 px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-white/10"
             >
-              See all <ArrowRight className="size-4" />
+              View All <ArrowRight className="size-4" />
             </Link>
           </div>
+
+          {/* Product rail */}
+          <div className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1">
+            {FLASH_SALES.map((item) => (
+              <FlashCard key={item.id} item={item} />
+            ))}
+          </div>
         </div>
-        <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 py-5 sm:px-7">
-          {FLASH_SALES.map((item) => (
-            <FlashCard key={item.id} item={item} />
-          ))}
+        <div className="mt-4">
+          <PlaceholderNote>
+            Flash sale products, prices, ratings and discounts are samples for layout only. Real
+            offers are added once inventory is loaded into the database.
+          </PlaceholderNote>
         </div>
       </div>
-      <div className="mt-4">
-        <PlaceholderNote>
-          Flash sale products, prices, ratings and discounts are samples for layout only. Real
-          offers are added once inventory is loaded into the database.
-        </PlaceholderNote>
+    </div>
+  );
+}
+
+/* ------------------------------ Trust strip ------------------------------ */
+
+function TrustStrip() {
+  const items = [
+    {
+      icon: Truck,
+      title: "Free Delivery",
+      text: <>On orders over <span className="font-semibold text-brand-green">GH₵200</span></>,
+    },
+    { icon: ShieldCheck, title: "1 Month Warranty", text: <>On all our products</> },
+    { icon: Headset, title: "24/7 Support", text: <>We're always here to help</> },
+  ];
+  return (
+    <div className="bg-surface px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto grid max-w-7xl gap-6 rounded-3xl bg-background px-6 py-8 shadow-[var(--shadow-card)] sm:grid-cols-3">
+        {items.map((t) => (
+          <div key={t.title} className="flex items-center gap-4">
+            <span className="grid size-14 shrink-0 place-items-center rounded-full bg-brand-green/15 text-brand-green">
+              <t.icon className="size-6" />
+            </span>
+            <div>
+              <p className="text-sm font-bold">{t.title}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">{t.text}</p>
+            </div>
+          </div>
+        ))}
       </div>
-    </Section>
+    </div>
   );
 }
 
@@ -356,27 +406,7 @@ function HomePage() {
       <HeroSlider />
       <CategoryShortcuts />
       <FlashSales />
-
-      {/* Trust strip */}
-      <div className="border-b border-border bg-surface">
-        <Container className="grid gap-6 py-8 sm:grid-cols-3">
-          {[
-            { icon: Truck, title: "Delivery in Sunyani", text: "Ask us for delivery options" },
-            { icon: ShieldCheck, title: "Repair warranty", text: "Confirm cover at drop-off" },
-            { icon: Headset, title: "Talk to a human", text: "Call or WhatsApp us any day" },
-          ].map((t) => (
-            <div key={t.title} className="flex gap-3">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-background text-primary">
-                <t.icon className="size-5" />
-              </span>
-              <div>
-                <p className="text-sm font-semibold">{t.title}</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{t.text}</p>
-              </div>
-            </div>
-          ))}
-        </Container>
-      </div>
+      <TrustStrip />
 
       {/* Services */}
       <Section>

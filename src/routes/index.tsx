@@ -330,7 +330,7 @@ function FlashSales() {
               <Zap className="size-5 fill-brand-green text-brand-green" />
               Flash Sales
             </p>
-            <p className="whitespace-nowrap font-mono text-2xl font-bold tracking-wider sm:text-3xl">
+            <p className="whitespace-nowrap font-mono text-2xl font-bold">
               {h} <span className="text-brand-green">:</span> {m}{" "}
               <span className="text-brand-green">:</span> {s}
             </p>

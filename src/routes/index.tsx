@@ -286,7 +286,7 @@ function FlashCard({ item }: { item: (typeof FLASH_SALES)[number] }) {
   return (
     <Link
       to="/shop"
-      className="group w-44 shrink-0 snap-start rounded-2xl bg-background p-3 transition-shadow hover:shadow-[var(--shadow-lift)] sm:w-52"
+      className="group w-48 shrink-0 snap-start rounded-2xl bg-background p-3 transition-shadow hover:shadow-[var(--shadow-lift)] sm:w-56"
     >
       <div className="relative aspect-square overflow-hidden rounded-xl bg-surface">
         <img

@@ -15,7 +15,7 @@ import {
   User,
   X,
 } from "lucide-react";
-import { BUSINESS, CATEGORIES, NAV_LINKS, whatsappLink } from "@/lib/site";
+import { BUSINESS, CATEGORIES, NAV_LINKS, SECONDARY_NAV, whatsappLink } from "@/lib/site";
 
 export function AnnouncementBar() {
   return (
@@ -239,11 +239,12 @@ export function Header() {
       {open ? (
         <div className="border-t border-border bg-background lg:hidden">
           <nav aria-label="Mobile" className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-3 sm:px-6">
-            {NAV_LINKS.map((l) => (
+            {[...NAV_LINKS, ...SECONDARY_NAV].map((l) => (
               <Link
-                key={l.to}
+                key={l.label}
                 to={l.to}
                 onClick={() => setOpen(false)}
+                activeOptions={{ exact: true }}
                 activeProps={{ className: "bg-surface text-primary" }}
                 className="rounded-xl px-3 py-2.5 text-sm font-medium transition-colors hover:bg-surface"
               >

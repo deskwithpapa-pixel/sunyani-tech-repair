@@ -325,20 +325,30 @@ function FlashSales() {
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col gap-4 rounded-3xl bg-background p-4 shadow-[var(--shadow-card)] sm:p-5 lg:flex-row">
           {/* Countdown card */}
-          <div className="flex shrink-0 flex-col items-center justify-center gap-4 rounded-2xl bg-primary px-8 py-8 text-center text-primary-foreground lg:w-56">
+          <div className="flex shrink-0 flex-col items-center justify-center gap-4 rounded-2xl bg-primary px-6 py-8 text-center text-primary-foreground lg:w-56">
             <p className="flex items-center gap-2 font-display text-xl font-bold">
               <Zap className="size-5 fill-brand-green text-brand-green" />
               Flash Sales
             </p>
-            <p className="whitespace-nowrap font-mono text-2xl font-bold">
-              {h} <span className="text-brand-green">:</span> {m}{" "}
-              <span className="text-brand-green">:</span> {s}
-            </p>
-            <p className="flex gap-6 text-[10px] font-semibold uppercase tracking-widest text-primary-foreground/70">
-              <span>Hrs</span>
-              <span>Mins</span>
-              <span>Secs</span>
-            </p>
+            <div className="flex items-start gap-1.5">
+              {[
+                { v: h, l: "Hrs" },
+                { v: m, l: "Mins" },
+                { v: s, l: "Secs" },
+              ].map((u, i) => (
+                <div key={u.l} className="flex items-start gap-1.5">
+                  <div className="flex w-11 flex-col items-center">
+                    <span className="font-mono text-2xl font-bold leading-none">{u.v}</span>
+                    <span className="mt-2 text-[10px] font-semibold uppercase tracking-widest text-primary-foreground/70">
+                      {u.l}
+                    </span>
+                  </div>
+                  {i < 2 ? (
+                    <span className="font-mono text-2xl font-bold leading-none text-brand-green">:</span>
+                  ) : null}
+                </div>
+              ))}
+            </div>
             <Link
               to="/shop"
               className="inline-flex items-center gap-2 rounded-xl border border-white/30 px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-white/10"

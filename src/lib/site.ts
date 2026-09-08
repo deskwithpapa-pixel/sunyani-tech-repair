@@ -15,15 +15,22 @@ export const BUSINESS = {
 export const whatsappLink = (message = "Hello iAURA Mobile, I'd like to make an enquiry.") =>
   `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(message)}`;
 
+/** Main purple navigation bar — matches the reference design. */
 export const NAV_LINKS = [
   { to: "/", label: "Home" },
-  { to: "/shop", label: "Shop" },
+  { to: "/shop", label: "Smartphones" },
+  { to: "/accessories", label: "Accessories" },
   { to: "/repairs", label: "Repairs" },
   { to: "/trade-in", label: "Trade-In" },
   { to: "/buy-sell", label: "Buy & Sell" },
+  { to: "/shop", label: "Deals", hot: true },
+  { to: "/contact", label: "Contact" },
+] as const;
+
+/** Secondary links kept reachable from the footer / mobile menu. */
+export const SECONDARY_NAV = [
   { to: "/blog", label: "Blog" },
   { to: "/about", label: "About" },
-  { to: "/contact", label: "Contact" },
 ] as const;
 
 export type Category = {

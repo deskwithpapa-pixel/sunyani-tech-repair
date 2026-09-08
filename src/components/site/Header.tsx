@@ -210,12 +210,18 @@ export function Header() {
           <nav aria-label="Main" className="flex flex-1 items-center gap-6">
             {NAV_LINKS.map((l) => (
               <Link
-                key={l.to}
+                key={l.label}
                 to={l.to}
+                activeOptions={{ exact: true }}
                 activeProps={{ className: "text-brand-green" }}
-                className="py-4 text-sm font-semibold transition-colors hover:text-brand-green"
+                className="relative py-4 text-sm font-semibold transition-colors hover:text-brand-green"
               >
                 {l.label}
+                {"hot" in l && l.hot ? (
+                  <span className="absolute -top-0.5 left-full ml-0.5 rounded-sm bg-destructive px-1 py-px text-[8px] font-bold uppercase leading-tight text-destructive-foreground">
+                    Hot
+                  </span>
+                ) : null}
               </Link>
             ))}
           </nav>

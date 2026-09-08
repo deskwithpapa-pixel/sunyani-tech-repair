@@ -307,9 +307,11 @@ function FlashCard({ item }: { item: (typeof FLASH_SALES)[number] }) {
           <Star className="size-3 fill-amber-400 text-amber-400" />
           {item.rating} ({item.reviews})
         </p>
-        <p className="mt-1 flex items-baseline gap-2">
-          <span className="text-base font-bold">{formatGHS(item.price)}</span>
-          <span className="text-xs text-muted-foreground line-through">{formatGHS(item.oldPrice)}</span>
+        <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
+          <span className="whitespace-nowrap text-base font-bold">{formatGHS(item.price)}</span>
+          <span className="whitespace-nowrap text-xs text-muted-foreground line-through">
+            {formatGHS(item.oldPrice)}
+          </span>
         </p>
       </div>
     </Link>
@@ -328,7 +330,7 @@ function FlashSales() {
               <Zap className="size-5 fill-brand-green text-brand-green" />
               Flash Sales
             </p>
-            <p className="font-mono text-3xl font-bold tracking-widest">
+            <p className="whitespace-nowrap font-mono text-2xl font-bold tracking-wider sm:text-3xl">
               {h} <span className="text-brand-green">:</span> {m}{" "}
               <span className="text-brand-green">:</span> {s}
             </p>

@@ -14,16 +14,809 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      addresses: {
+        Row: {
+          area: string | null
+          city: string
+          created_at: string
+          full_name: string
+          id: string
+          instructions: string | null
+          is_default: boolean
+          label: string | null
+          landmark: string | null
+          phone: string
+          region: string
+          street_address: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          area?: string | null
+          city: string
+          created_at?: string
+          full_name: string
+          id?: string
+          instructions?: string | null
+          is_default?: boolean
+          label?: string | null
+          landmark?: string | null
+          phone: string
+          region: string
+          street_address: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          area?: string | null
+          city?: string
+          created_at?: string
+          full_name?: string
+          id?: string
+          instructions?: string | null
+          is_default?: boolean
+          label?: string | null
+          landmark?: string | null
+          phone?: string
+          region?: string
+          street_address?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      affiliate_clicks: {
+        Row: {
+          affiliate_id: string
+          created_at: string
+          id: string
+          landing_path: string | null
+          referrer: string | null
+        }
+        Insert: {
+          affiliate_id: string
+          created_at?: string
+          id?: string
+          landing_path?: string | null
+          referrer?: string | null
+        }
+        Update: {
+          affiliate_id?: string
+          created_at?: string
+          id?: string
+          landing_path?: string | null
+          referrer?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_clicks_affiliate_id_fkey"
+            columns: ["affiliate_id"]
+            isOneToOne: false
+            referencedRelation: "affiliates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      affiliate_commissions: {
+        Row: {
+          affiliate_id: string
+          amount: number
+          created_at: string
+          id: string
+          order_id: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          affiliate_id: string
+          amount?: number
+          created_at?: string
+          id?: string
+          order_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          affiliate_id?: string
+          amount?: number
+          created_at?: string
+          id?: string
+          order_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_commissions_affiliate_id_fkey"
+            columns: ["affiliate_id"]
+            isOneToOne: false
+            referencedRelation: "affiliates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affiliate_commissions_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      affiliates: {
+        Row: {
+          affiliate_code: string
+          commission_rate: number
+          created_at: string
+          id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          affiliate_code: string
+          commission_rate?: number
+          created_at?: string
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          affiliate_code?: string
+          commission_rate?: number
+          created_at?: string
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      categories: {
+        Row: {
+          created_at: string
+          description: string | null
+          icon: string | null
+          id: string
+          is_active: boolean
+          name: string
+          slug: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          slug: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          slug?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      contact_messages: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: string
+          is_handled: boolean
+          message: string
+          name: string
+          phone: string | null
+          subject: string | null
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          is_handled?: boolean
+          message: string
+          name: string
+          phone?: string | null
+          subject?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          is_handled?: boolean
+          message?: string
+          name?: string
+          phone?: string | null
+          subject?: string | null
+        }
+        Relationships: []
+      }
+      order_items: {
+        Row: {
+          created_at: string
+          id: string
+          line_total: number
+          order_id: string
+          product_id: string | null
+          product_name: string
+          quantity: number
+          unit_price: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          line_total: number
+          order_id: string
+          product_id?: string | null
+          product_name: string
+          quantity: number
+          unit_price: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          line_total?: number
+          order_id?: string
+          product_id?: string | null
+          product_name?: string
+          quantity?: number
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          area: string | null
+          city: string | null
+          contact_name: string | null
+          contact_phone: string | null
+          created_at: string
+          delivery_fee: number
+          delivery_method: string
+          id: string
+          instructions: string | null
+          landmark: string | null
+          notes: string | null
+          order_number: string
+          payment_method: string | null
+          payment_status: Database["public"]["Enums"]["payment_status"]
+          region: string | null
+          status: Database["public"]["Enums"]["order_status"]
+          street_address: string | null
+          subtotal: number
+          total: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          area?: string | null
+          city?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          delivery_fee?: number
+          delivery_method?: string
+          id?: string
+          instructions?: string | null
+          landmark?: string | null
+          notes?: string | null
+          order_number?: string
+          payment_method?: string | null
+          payment_status?: Database["public"]["Enums"]["payment_status"]
+          region?: string | null
+          status?: Database["public"]["Enums"]["order_status"]
+          street_address?: string | null
+          subtotal?: number
+          total?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          area?: string | null
+          city?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          delivery_fee?: number
+          delivery_method?: string
+          id?: string
+          instructions?: string | null
+          landmark?: string | null
+          notes?: string | null
+          order_number?: string
+          payment_method?: string | null
+          payment_status?: Database["public"]["Enums"]["payment_status"]
+          region?: string | null
+          status?: Database["public"]["Enums"]["order_status"]
+          street_address?: string | null
+          subtotal?: number
+          total?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      products: {
+        Row: {
+          brand: string | null
+          category_id: string | null
+          created_at: string
+          description: string | null
+          flash_deal_ends_at: string | null
+          id: string
+          images: string[]
+          is_featured: boolean
+          is_flash_deal: boolean
+          name: string
+          price: number
+          sale_price: number | null
+          sku: string | null
+          slug: string
+          specifications: Json
+          status: Database["public"]["Enums"]["product_status"]
+          stock_quantity: number
+          updated_at: string
+        }
+        Insert: {
+          brand?: string | null
+          category_id?: string | null
+          created_at?: string
+          description?: string | null
+          flash_deal_ends_at?: string | null
+          id?: string
+          images?: string[]
+          is_featured?: boolean
+          is_flash_deal?: boolean
+          name: string
+          price: number
+          sale_price?: number | null
+          sku?: string | null
+          slug: string
+          specifications?: Json
+          status?: Database["public"]["Enums"]["product_status"]
+          stock_quantity?: number
+          updated_at?: string
+        }
+        Update: {
+          brand?: string | null
+          category_id?: string | null
+          created_at?: string
+          description?: string | null
+          flash_deal_ends_at?: string | null
+          id?: string
+          images?: string[]
+          is_featured?: boolean
+          is_flash_deal?: boolean
+          name?: string
+          price?: number
+          sale_price?: number | null
+          sku?: string | null
+          slug?: string
+          specifications?: Json
+          status?: Database["public"]["Enums"]["product_status"]
+          stock_quantity?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+          phone: string | null
+          referral_code: string | null
+          updated_at: string
+          whatsapp: string | null
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id: string
+          phone?: string | null
+          referral_code?: string | null
+          updated_at?: string
+          whatsapp?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          phone?: string | null
+          referral_code?: string | null
+          updated_at?: string
+          whatsapp?: string | null
+        }
+        Relationships: []
+      }
+      referrals: {
+        Row: {
+          created_at: string
+          id: string
+          qualifying_order_id: string | null
+          referral_code: string
+          referred_user_id: string | null
+          referrer_id: string
+          reward_amount: number
+          reward_status: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          qualifying_order_id?: string | null
+          referral_code: string
+          referred_user_id?: string | null
+          referrer_id: string
+          reward_amount?: number
+          reward_status?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          qualifying_order_id?: string | null
+          referral_code?: string
+          referred_user_id?: string | null
+          referrer_id?: string
+          reward_amount?: number
+          reward_status?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referrals_qualifying_order_id_fkey"
+            columns: ["qualifying_order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      repair_requests: {
+        Row: {
+          admin_notes: string | null
+          created_at: string
+          customer_name: string
+          description: string | null
+          device_brand: string
+          device_model: string | null
+          email: string | null
+          id: string
+          issue: string
+          phone: string
+          photo_url: string | null
+          preferred_date: string | null
+          status: Database["public"]["Enums"]["request_status"]
+          tracking_code: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          admin_notes?: string | null
+          created_at?: string
+          customer_name: string
+          description?: string | null
+          device_brand: string
+          device_model?: string | null
+          email?: string | null
+          id?: string
+          issue: string
+          phone: string
+          photo_url?: string | null
+          preferred_date?: string | null
+          status?: Database["public"]["Enums"]["request_status"]
+          tracking_code?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          created_at?: string
+          customer_name?: string
+          description?: string | null
+          device_brand?: string
+          device_model?: string | null
+          email?: string | null
+          id?: string
+          issue?: string
+          phone?: string
+          photo_url?: string | null
+          preferred_date?: string | null
+          status?: Database["public"]["Enums"]["request_status"]
+          tracking_code?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      reviews: {
+        Row: {
+          comment: string | null
+          created_at: string
+          id: string
+          is_published: boolean
+          product_id: string
+          rating: number
+          title: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          comment?: string | null
+          created_at?: string
+          id?: string
+          is_published?: boolean
+          product_id: string
+          rating: number
+          title?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string
+          id?: string
+          is_published?: boolean
+          product_id?: string
+          rating?: number
+          title?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sell_requests: {
+        Row: {
+          admin_notes: string | null
+          asking_price: number | null
+          condition: string
+          created_at: string
+          customer_name: string
+          device_brand: string
+          device_model: string
+          email: string | null
+          faults: string | null
+          id: string
+          phone: string
+          photo_url: string | null
+          status: Database["public"]["Enums"]["request_status"]
+          storage: string | null
+          tracking_code: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          admin_notes?: string | null
+          asking_price?: number | null
+          condition: string
+          created_at?: string
+          customer_name: string
+          device_brand: string
+          device_model: string
+          email?: string | null
+          faults?: string | null
+          id?: string
+          phone: string
+          photo_url?: string | null
+          status?: Database["public"]["Enums"]["request_status"]
+          storage?: string | null
+          tracking_code?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          asking_price?: number | null
+          condition?: string
+          created_at?: string
+          customer_name?: string
+          device_brand?: string
+          device_model?: string
+          email?: string | null
+          faults?: string | null
+          id?: string
+          phone?: string
+          photo_url?: string | null
+          status?: Database["public"]["Enums"]["request_status"]
+          storage?: string | null
+          tracking_code?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      trade_in_requests: {
+        Row: {
+          accessories: string | null
+          admin_notes: string | null
+          condition: string
+          created_at: string
+          customer_name: string
+          device_brand: string
+          device_model: string
+          email: string | null
+          faults: string | null
+          id: string
+          phone: string
+          photo_url: string | null
+          status: Database["public"]["Enums"]["request_status"]
+          storage: string | null
+          tracking_code: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          accessories?: string | null
+          admin_notes?: string | null
+          condition: string
+          created_at?: string
+          customer_name: string
+          device_brand: string
+          device_model: string
+          email?: string | null
+          faults?: string | null
+          id?: string
+          phone: string
+          photo_url?: string | null
+          status?: Database["public"]["Enums"]["request_status"]
+          storage?: string | null
+          tracking_code?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          accessories?: string | null
+          admin_notes?: string | null
+          condition?: string
+          created_at?: string
+          customer_name?: string
+          device_brand?: string
+          device_model?: string
+          email?: string | null
+          faults?: string | null
+          id?: string
+          phone?: string
+          photo_url?: string | null
+          status?: Database["public"]["Enums"]["request_status"]
+          storage?: string | null
+          tracking_code?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      wishlist_items: {
+        Row: {
+          created_at: string
+          id: string
+          product_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          product_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          product_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wishlist_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "staff" | "customer"
+      order_status:
+        | "pending"
+        | "confirmed"
+        | "processing"
+        | "shipped"
+        | "delivered"
+        | "cancelled"
+      payment_status: "unpaid" | "paid" | "refunded" | "failed"
+      product_status: "draft" | "active" | "archived"
+      request_status:
+        | "submitted"
+        | "reviewing"
+        | "quoted"
+        | "accepted"
+        | "in_progress"
+        | "ready"
+        | "completed"
+        | "declined"
+        | "cancelled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +943,29 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "staff", "customer"],
+      order_status: [
+        "pending",
+        "confirmed",
+        "processing",
+        "shipped",
+        "delivered",
+        "cancelled",
+      ],
+      payment_status: ["unpaid", "paid", "refunded", "failed"],
+      product_status: ["draft", "active", "archived"],
+      request_status: [
+        "submitted",
+        "reviewing",
+        "quoted",
+        "accepted",
+        "in_progress",
+        "ready",
+        "completed",
+        "declined",
+        "cancelled",
+      ],
+    },
   },
 } as const

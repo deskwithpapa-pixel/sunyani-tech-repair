@@ -83,14 +83,6 @@ export function ProductCard({
         ) : null}
       </Link>
 
-      <button
-        type="button"
-        onClick={() => toggleWishlist.mutate()}
-        aria-label={wishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
-        className="absolute"
-        hidden
-      />
-
       <div className="flex flex-1 flex-col gap-2 p-4">
         <div className="flex items-start justify-between gap-2">
           <h3 className="text-sm font-semibold leading-snug">

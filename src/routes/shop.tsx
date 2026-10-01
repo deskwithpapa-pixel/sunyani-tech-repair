@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
-import { Container, PlaceholderNote } from "@/components/site/Section";
-import { ProductCard } from "@/components/site/ProductCard";
-import { CATEGORIES, SAMPLE_PRODUCTS } from "@/lib/site";
+import { Container } from "@/components/site/Section";
+import { ProductGrid } from "@/components/site/ProductGrid";
+import { CATEGORIES } from "@/lib/site";
 
 export const Route = createFileRoute("/shop")({
   head: () => ({
@@ -19,6 +19,8 @@ export const Route = createFileRoute("/shop")({
         property: "og:description",
         content: "Phones, accessories and mobile technology from iAURA Mobile, Sunyani.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: ShopPage,
@@ -28,15 +30,6 @@ function ShopPage() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("all");
 
-  const products = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return SAMPLE_PRODUCTS.filter(
-      (p) =>
-        (category === "all" || p.category === category) &&
-        (q === "" || p.name.toLowerCase().includes(q)),
-    );
-  }, [query, category]);
-
   return (
     <div className="py-10 sm:py-14">
       <Container>
@@ -45,8 +38,7 @@ function ShopPage() {
         </nav>
         <h1 className="mt-3 font-display text-3xl font-extrabold sm:text-4xl">Shop</h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Phones, accessories and mobile technology. The catalog below shows clearly labelled
-          sample products — real stock, photos and prices are published once verified.
+          Phones, accessories and mobile technology from iAURA Mobile.
         </p>
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -79,35 +71,14 @@ function ShopPage() {
           </div>
         </div>
 
-        <p className="mt-4 text-xs text-muted-foreground" aria-live="polite">
-          Showing {products.length} of {SAMPLE_PRODUCTS.length} sample products
-        </p>
-
-        {products.length === 0 ? (
-          <div className="mt-8 rounded-2xl border border-dashed border-border bg-surface p-10 text-center">
-            <p className="text-sm font-semibold">No products match your search</p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Try a different keyword or category.
-            </p>
-            <button
-              type="button"
-              onClick={() => { setQuery(""); setCategory("all"); }}
-              className="mt-5 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground"
-            >
-              Clear filters
-            </button>
-          </div>
-        ) : (
-          <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {products.map((p) => <ProductCard key={p.id} product={p} />)}
-          </div>
-        )}
-
-        <div className="mt-8">
-          <PlaceholderNote>
-            Cart, wishlist and product detail pages are prepared but not yet connected to a live
-            catalog or checkout.
-          </PlaceholderNote>
+        <div className="mt-6">
+          <ProductGrid
+            filters={{
+              ...(query.trim() ? { search: query.trim() } : {}),
+              ...(category === "all" ? {} : { categorySlug: category }),
+            }}
+            emptyText="No products match yet. Try another search or category."
+          />
         </div>
       </Container>
     </div>

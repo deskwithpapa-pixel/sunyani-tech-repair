@@ -26,13 +26,12 @@ import {
 import heroCollage from "@/assets/hero-collage.jpg";
 import workshopImage from "@/assets/workshop.jpg";
 import { Container, Section, SectionHeading, PlaceholderNote } from "@/components/site/Section";
-import { ProductCard } from "@/components/site/ProductCard";
+import { ProductGrid } from "@/components/site/ProductGrid";
 import {
   BRANDS,
   BUSINESS,
   CATEGORY_SHORTCUTS,
   FLASH_SALES,
-  SAMPLE_PRODUCTS,
   SERVICES,
   formatGHS,
   whatsappLink,
@@ -411,7 +410,6 @@ function TrustStrip() {
 const SERVICE_ICONS = { wrench: Wrench, cable: Cable, smartphone: Smartphone, repeat: Package };
 
 function HomePage() {
-  const featured = SAMPLE_PRODUCTS.slice(0, 8);
 
   return (
     <>
@@ -462,11 +460,7 @@ function HomePage() {
             </Link>
           }
         />
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {featured.map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
-        </div>
+        <ProductGrid filters={{ limit: 8 }} />
       </Section>
 
       {/* Repair CTA */}

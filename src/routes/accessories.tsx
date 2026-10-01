@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Container, Section, SectionHeading, PlaceholderNote } from "@/components/site/Section";
-import { ProductCard } from "@/components/site/ProductCard";
-import { CATEGORIES, SAMPLE_PRODUCTS } from "@/lib/site";
+import { ProductGrid } from "@/components/site/ProductGrid";
+import { CATEGORIES } from "@/lib/site";
 
 export const Route = createFileRoute("/accessories")({
   head: () => ({
@@ -25,7 +25,6 @@ export const Route = createFileRoute("/accessories")({
 const ACCESSORY_SLUGS = ["chargers-cables", "cases", "screen-protectors", "earbuds", "power-banks", "smartwatches"];
 
 function AccessoriesPage() {
-  const accessories = SAMPLE_PRODUCTS.filter((p) => p.category !== "smartphones");
 
   return (
     <>
@@ -60,9 +59,7 @@ function AccessoriesPage() {
           title="Sample accessory listings"
           description="Sample entries only — real products and prices follow once the catalog is verified."
         />
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {accessories.map((p) => <ProductCard key={p.id} product={p} />)}
-        </div>
+        <ProductGrid exclude={(slug) => slug === "smartphones"} />
         <div className="mt-6">
           <PlaceholderNote>No real product names, prices or stock levels have been published yet.</PlaceholderNote>
         </div>

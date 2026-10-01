@@ -37,7 +37,7 @@ function LoginPage() {
       return;
     }
     toast.success("Welcome back");
-    navigate({ to: "/account" });
+    navigate({ to: "/dashboard" });
   }
 
   return (

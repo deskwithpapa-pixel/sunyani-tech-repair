@@ -48,7 +48,7 @@ function RegisterPage() {
     }
     if (data.session) {
       toast.success("Account created");
-      navigate({ to: "/account" });
+      navigate({ to: "/dashboard" });
     } else {
       setCheckEmail(true);
     }

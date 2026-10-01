@@ -74,8 +74,8 @@ function ShopPage() {
         <div className="mt-6">
           <ProductGrid
             filters={{
-              search: query.trim() || undefined,
-              categorySlug: category === "all" ? undefined : category,
+              ...(query.trim() ? { search: query.trim() } : {}),
+              ...(category === "all" ? {} : { categorySlug: category }),
             }}
             emptyText="No products match yet. Try another search or category."
           />

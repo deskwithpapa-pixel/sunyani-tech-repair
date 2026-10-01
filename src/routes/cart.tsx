@@ -4,7 +4,7 @@ import { useCart } from "@/lib/cart";
 import { formatGHS } from "@/lib/site";
 import { Button } from "@/components/ui/button";
 
-export const FREE_DELIVERY_MIN = 200;
+const FREE_DELIVERY_MIN = 200;
 
 export const Route = createFileRoute("/cart")({
   head: () => ({

@@ -35,7 +35,7 @@ function ResetPasswordPage() {
       return;
     }
     toast.success("Password updated");
-    navigate({ to: "/account" });
+    navigate({ to: "/dashboard" });
   }
 
   return (

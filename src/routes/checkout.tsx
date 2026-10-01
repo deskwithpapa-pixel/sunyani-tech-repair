@@ -48,7 +48,7 @@ const schema = z.object({
 });
 
 function CheckoutPage() {
-  const { user, loading } = useAuth() as ReturnType<typeof useAuth> & { loading?: boolean };
+  const { user, loading } = useAuth();
   const { items, subtotal, clear } = useCart();
   const [delivery, setDelivery] = useState<Delivery>("pickup");
   const [payment, setPayment] = useState<"cash" | "momo">("cash");
@@ -59,7 +59,7 @@ function CheckoutPage() {
   const [placed, setPlaced] = useState<{ number: string; total: number } | null>(null);
 
   useEffect(() => {
-    if (user) setForm((f) => ({ ...f, name: f.name || (user.user_metadata?.full_name ?? ""), phone: f.phone || (user.user_metadata?.phone ?? "") }));
+    if (user) setForm((f) => ({ ...f, name: f.name || (user.user_metadata?.["full_name"] ?? ""), phone: f.phone || (user.user_metadata?.["phone"] ?? "") }));
   }, [user]);
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
@@ -119,9 +119,9 @@ function CheckoutPage() {
     const errs: Record<string, string> = {};
     if (!parsed.success) parsed.error.issues.forEach((i) => (errs[String(i.path[0])] = i.message));
     if (needsAddress) {
-      if (!form.city.trim()) errs.city = "Enter your town or city";
-      if (!form.area.trim()) errs.area = "Enter your area";
-      if (!form.landmark.trim()) errs.landmark = "A landmark helps our rider find you";
+      if (!form.city.trim()) errs["city"] = "Enter your town or city";
+      if (!form.area.trim()) errs["area"] = "Enter your area";
+      if (!form.landmark.trim()) errs["landmark"] = "A landmark helps our rider find you";
     }
     setErrors(errs);
     if (Object.keys(errs).length) return;

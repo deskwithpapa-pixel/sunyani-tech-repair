@@ -55,7 +55,7 @@ function Overview({ go }: { go: (t: Tab) => void }) {
       return { products, lowStock, pending, repairs, messages };
     },
   });
-  const cards: { label: string; value?: number; icon: typeof Package; tab: Tab }[] = [
+  const cards: { label: string; value: number | undefined; icon: typeof Package; tab: Tab }[] = [
     { label: "Active products", value: stats.data?.products, icon: Package, tab: "products" },
     { label: "Low stock (≤3)", value: stats.data?.lowStock, icon: Package, tab: "products" },
     { label: "Pending orders", value: stats.data?.pending, icon: ShoppingBag, tab: "orders" },

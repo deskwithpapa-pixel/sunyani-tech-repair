@@ -1,8 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
-import { CheckCircle2, MessageCircle, Upload } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { CheckCircle2, Loader2, MessageCircle } from "lucide-react";
 import { Container, Section, SectionHeading, PlaceholderNote } from "@/components/site/Section";
 import { BUSINESS, DEVICE_BRANDS, REPAIR_ISSUES, whatsappLink } from "@/lib/site";
+import { submitRepairRequest } from "@/lib/requests";
+import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/repairs")({
   head: () => ({
@@ -33,9 +36,14 @@ const STEPS = [
 ];
 
 function RepairsPage() {
+  const { user } = useAuth();
   const [errors, setErrors] = useState<Errors>({});
-  const [submitted, setSubmitted] = useState(false);
-  const [fileName, setFileName] = useState<string | null>(null);
+  const [trackingCode, setTrackingCode] = useState<string | null>(null);
+
+  const submit = useMutation({
+    mutationFn: submitRepairRequest,
+    onSuccess: (code) => setTrackingCode(code),
+  });
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -58,21 +66,17 @@ function RepairsPage() {
       return;
     }
 
-    const message = [
-      "New repair request from the iAURA Mobile website:",
-      `Name: ${get("name")}`,
-      `Phone: ${phone}`,
-      `Device: ${get("brand")} ${get("model")}`,
-      `Issue: ${get("issue")}`,
-      get("date") ? `Preferred date: ${get("date")}` : null,
-      get("description") ? `Details: ${get("description")}` : null,
-      fileName ? `(Customer has a photo to send: ${fileName})` : null,
-    ]
-      .filter(Boolean)
-      .join("\n");
-
-    window.open(whatsappLink(message), "_blank", "noopener");
-    setSubmitted(true);
+    submit.mutate({
+      userId: user?.id ?? null,
+      name: get("name"),
+      phone,
+      email: get("email"),
+      brand: get("brand"),
+      model: get("model"),
+      issue: get("issue"),
+      description: get("description"),
+      preferredDate: get("date"),
+    });
   }
 
   const fieldClass =
@@ -97,25 +101,39 @@ function RepairsPage() {
       <Section>
         <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr]">
           <div>
-            {submitted ? (
+            {trackingCode ? (
               <div className="rounded-2xl border border-border bg-card p-8 shadow-[var(--shadow-card)]">
                 <CheckCircle2 className="size-8 text-brand-green" />
-                <h2 className="mt-4 text-xl font-bold">Your request is ready to send</h2>
+                <h2 className="mt-4 text-xl font-bold">Repair request received</h2>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                  We opened WhatsApp with your repair details filled in. Press send there and we'll
-                  reply to confirm. If WhatsApp didn't open, call{" "}
-                  <a href={`tel:${BUSINESS.phoneTel}`} className="font-semibold text-foreground">
-                    {BUSINESS.phoneDisplay}
-                  </a>
-                  .
+                  Your tracking code is{" "}
+                  <span className="font-mono font-bold text-foreground">{trackingCode}</span>.
+                  Keep it safe — you can use it to follow your repair. We'll contact you to confirm
+                  the assessment before any work begins.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => setSubmitted(false)}
-                  className="mt-6 rounded-xl border border-border px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-surface"
-                >
-                  Submit another request
-                </button>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <Link
+                    to="/track-repair"
+                    className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                  >
+                    Track this repair
+                  </Link>
+                  <a
+                    href={whatsappLink(`Hello iAURA Mobile, I just submitted repair request ${trackingCode}.`)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-brand-green px-5 py-2.5 text-sm font-semibold text-brand-green-foreground"
+                  >
+                    <MessageCircle className="size-4" /> Message us
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setTrackingCode(null)}
+                    className="rounded-xl border border-border px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-surface"
+                  >
+                    Submit another request
+                  </button>
+                </div>
               </div>
             ) : (
               <form onSubmit={onSubmit} noValidate className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-card)] sm:p-8">
@@ -151,54 +169,50 @@ function RepairsPage() {
 
                   <div className="sm:col-span-2">
                     <label htmlFor="description" className="mb-1.5 block text-sm font-medium">Description</label>
-                    <textarea id="description" name="description" rows={4} placeholder="Tell us what happened and when it started." className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+                    <textarea id="description" name="description" rows={4} maxLength={2000} placeholder="Tell us what happened and when it started." className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" />
                   </div>
 
                   <div>
                     <label htmlFor="name" className="mb-1.5 block text-sm font-medium">Your name *</label>
-                    <input id="name" name="name" autoComplete="name" className={fieldClass} aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-error" : undefined} />
+                    <input id="name" name="name" autoComplete="name" maxLength={100} className={fieldClass} aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-error" : undefined} />
                     {errors.name && <p id="name-error" className="mt-1.5 text-xs text-destructive">{errors.name}</p>}
                   </div>
 
                   <div>
                     <label htmlFor="phone" className="mb-1.5 block text-sm font-medium">Phone number *</label>
-                    <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="e.g. 020 000 0000" className={fieldClass} aria-invalid={!!errors.phone} aria-describedby={errors.phone ? "phone-error" : undefined} />
+                    <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="e.g. 020 000 0000" maxLength={20} className={fieldClass} aria-invalid={!!errors.phone} aria-describedby={errors.phone ? "phone-error" : undefined} />
                     {errors.phone && <p id="phone-error" className="mt-1.5 text-xs text-destructive">{errors.phone}</p>}
+                  </div>
+
+                  <div>
+                    <label htmlFor="email" className="mb-1.5 block text-sm font-medium">Email (optional)</label>
+                    <input id="email" name="email" type="email" autoComplete="email" maxLength={255} className={fieldClass} />
                   </div>
 
                   <div>
                     <label htmlFor="date" className="mb-1.5 block text-sm font-medium">Preferred date</label>
                     <input id="date" name="date" type="date" className={fieldClass} />
                   </div>
-
-                  <div>
-                    <label htmlFor="photo" className="mb-1.5 block text-sm font-medium">Photo of the device (optional)</label>
-                    <label htmlFor="photo" className="flex h-12 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-input px-4 text-sm text-muted-foreground transition-colors hover:bg-surface">
-                      <Upload className="size-4" />
-                      <span className="truncate">{fileName ?? "Choose an image"}</span>
-                    </label>
-                    <input
-                      id="photo"
-                      name="photo"
-                      type="file"
-                      accept="image/*"
-                      className="sr-only"
-                      onChange={(e) => setFileName(e.target.files?.[0]?.name ?? null)}
-                    />
-                  </div>
                 </div>
+
+                {submit.isError && (
+                  <p role="alert" className="mt-4 text-sm text-destructive">
+                    Something went wrong sending your request. Please try again or call {BUSINESS.phoneDisplay}.
+                  </p>
+                )}
 
                 <button
                   type="submit"
-                  className="mt-7 w-full rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:w-auto"
+                  disabled={submit.isPending}
+                  className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60 sm:w-auto"
                 >
+                  {submit.isPending && <Loader2 className="size-4 animate-spin" />}
                   Send repair request
                 </button>
 
                 <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-                  Sending opens WhatsApp with your details prepared so you can confirm in one tap.
-                  Photos are attached in the chat. Online storage of repair requests is being added
-                  next.
+                  Your request is saved with a tracking code and our team is notified. You can follow
+                  its progress on the tracking page.
                 </p>
               </form>
             )}

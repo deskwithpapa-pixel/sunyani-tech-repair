@@ -1,12 +1,16 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { roleCan, type AdminRole, type Permission } from "@/lib/permissions";
 
 type AuthValue = {
   user: User | null;
   session: Session | null;
   loading: boolean;
+  /** true for any staff-level role (super_admin, admin, staff) */
   isAdmin: boolean;
+  role: AdminRole | null;
+  can: (p: Permission) => boolean;
   signOut: () => Promise<void>;
 };
 
@@ -15,6 +19,8 @@ const AuthContext = createContext<AuthValue>({
   session: null,
   loading: true,
   isAdmin: false,
+  role: null,
+  can: () => false,
   signOut: async () => {},
 });
 
@@ -36,22 +42,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const userId = session?.user.id ?? null;
+  const [role, setRole] = useState<AdminRole | null>(null);
+  const [roleLoading, setRoleLoading] = useState(false);
 
   useEffect(() => {
     if (!userId) {
       setIsAdmin(false);
+      setRole(null);
       return;
     }
     let active = true;
-    supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", userId)
-      .eq("role", "admin")
-      .maybeSingle()
-      .then(({ data }) => {
-        if (active) setIsAdmin(Boolean(data));
-      });
+    setRoleLoading(true);
+    supabase.rpc("my_admin_role").then(({ data }) => {
+      if (!active) return;
+      const r = (data as AdminRole | null) ?? null;
+      setRole(r);
+      setIsAdmin(Boolean(r));
+      setRoleLoading(false);
+    });
     return () => {
       active = false;
     };
@@ -61,13 +69,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user: session?.user ?? null,
       session,
-      loading,
+      loading: loading || roleLoading,
       isAdmin,
+      role,
+      can: (p: Permission) => roleCan(role, p),
       signOut: async () => {
         await supabase.auth.signOut();
       },
     }),
-    [session, loading, isAdmin],
+    [session, loading, roleLoading, isAdmin, role],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

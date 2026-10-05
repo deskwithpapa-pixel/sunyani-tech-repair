@@ -38,7 +38,7 @@ export function Footer() {
             <p className="text-xs font-semibold uppercase tracking-wider text-foreground">Explore</p>
             <ul className="mt-4 space-y-2.5 text-sm">
               {NAV_LINKS.map((l) => (
-                <li key={l.to}>
+                <li key={l.label}>
                   <Link to={l.to} className="text-muted-foreground transition-colors hover:text-foreground">
                     {l.label}
                   </Link>

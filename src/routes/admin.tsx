@@ -1,13 +1,9 @@
 import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { Loader2, Package, ShoppingBag, Wrench, Mail } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
+import { Loader2, LayoutDashboard, ShoppingBag, Package, Boxes, Users, Tags, Wrench, Star, Mail, BarChart3, History, Search } from "lucide-react";
 import { useAuth } from "@/lib/auth";
+import { ROLE_LABEL, type Permission } from "@/lib/permissions";
 import { Button } from "@/components/ui/button";
-import { AdminProducts } from "@/components/admin/AdminProducts";
-import { AdminOrders } from "@/components/admin/AdminOrders";
-import { AdminRequests, AdminMessages } from "@/components/admin/AdminRequests";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -21,71 +17,34 @@ export const Route = createFileRoute("/admin")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: AdminPage,
+  component: AdminLayout,
 });
 
-const TABS = [
-  { id: "overview", label: "Overview" },
-  { id: "products", label: "Products" },
-  { id: "orders", label: "Orders" },
-  { id: "requests", label: "Requests" },
-  { id: "messages", label: "Messages" },
-] as const;
-type Tab = (typeof TABS)[number]["id"];
+const NAV: { to: string; label: string; icon: typeof Package; perm?: Permission }[] = [
+  { to: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/admin/orders", label: "Orders", icon: ShoppingBag, perm: "manage_orders" },
+  { to: "/admin/products", label: "Products", icon: Package, perm: "manage_products" },
+  { to: "/admin/inventory", label: "Inventory", icon: Boxes, perm: "manage_inventory" },
+  { to: "/admin/customers", label: "Customers", icon: Users, perm: "manage_customers" },
+  { to: "/admin/categories", label: "Categories", icon: Tags, perm: "manage_products" },
+  { to: "/admin/repairs", label: "Repairs & trade-ins", icon: Wrench, perm: "manage_repairs" },
+  { to: "/admin/reviews", label: "Reviews", icon: Star, perm: "manage_reviews" },
+  { to: "/admin/messages", label: "Messages", icon: Mail, perm: "manage_messages" },
+  { to: "/admin/reports", label: "Reports", icon: BarChart3, perm: "view_reports" },
+  { to: "/admin/activity", label: "Activity log", icon: History, perm: "view_reports" },
+];
 
-async function count(table: "products" | "orders" | "repair_requests" | "contact_messages", f?: (q: any) => any) {
-  let q = supabase.from(table).select("id", { count: "exact", head: true });
-  if (f) q = f(q);
-  const { count: c, error } = await q;
-  if (error) throw error;
-  return c ?? 0;
-}
-
-function Overview({ go }: { go: (t: Tab) => void }) {
-  const stats = useQuery({
-    queryKey: ["admin", "stats"],
-    queryFn: async () => {
-      const [products, lowStock, pending, repairs, messages] = await Promise.all([
-        count("products", (q) => q.eq("status", "active")),
-        count("products", (q) => q.eq("status", "active").lte("stock_quantity", 3)),
-        count("orders", (q) => q.eq("status", "pending")),
-        count("repair_requests", (q) => q.eq("status", "submitted")),
-        count("contact_messages", (q) => q.eq("is_handled", false)),
-      ]);
-      return { products, lowStock, pending, repairs, messages };
-    },
-  });
-  const cards: { label: string; value: number | undefined; icon: typeof Package; tab: Tab }[] = [
-    { label: "Active products", value: stats.data?.products, icon: Package, tab: "products" },
-    { label: "Low stock (≤3)", value: stats.data?.lowStock, icon: Package, tab: "products" },
-    { label: "Pending orders", value: stats.data?.pending, icon: ShoppingBag, tab: "orders" },
-    { label: "New repair requests", value: stats.data?.repairs, icon: Wrench, tab: "requests" },
-    { label: "Unread messages", value: stats.data?.messages, icon: Mail, tab: "messages" },
-  ];
-  if (stats.isError) return <p role="alert" className="text-sm text-destructive">Could not load the overview.</p>;
-  return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {cards.map((c) => (
-        <button key={c.label} onClick={() => go(c.tab)} className="rounded-2xl border bg-card p-5 text-left shadow-sm transition hover:border-primary">
-          <c.icon className="h-5 w-5 text-primary" />
-          <p className="mt-3 font-display text-3xl font-bold">{c.value ?? "…"}</p>
-          <p className="text-sm text-muted-foreground">{c.label}</p>
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function AdminPage() {
-  const { user, loading, isAdmin } = useAuth();
-  const [tab, setTab] = useState<Tab>("overview");
+function AdminLayout() {
+  const { user, loading, isAdmin, role, can } = useAuth();
+  const [q, setQ] = useState("");
+  const navigate = useNavigate();
 
   if (loading) return <div className="flex justify-center py-24"><Loader2 className="h-6 w-6 animate-spin" /></div>;
   if (!user) {
     return (
       <section className="mx-auto max-w-xl px-4 py-20 text-center">
         <h1 className="font-display text-3xl font-bold">Staff sign in</h1>
-        <p className="mt-2 text-muted-foreground">Sign in with your admin account to manage the store.</p>
+        <p className="mt-2 text-muted-foreground">Sign in with your staff account to manage the store.</p>
         <Button asChild className="mt-6"><Link to="/login">Sign in</Link></Button>
       </section>
     );
@@ -94,28 +53,39 @@ function AdminPage() {
     return (
       <section className="mx-auto max-w-xl px-4 py-20 text-center">
         <h1 className="font-display text-3xl font-bold">No admin access</h1>
-        <p className="mt-2 text-muted-foreground">Your account ({user.email}) isn't an admin. Ask the store owner to grant access.</p>
+        <p className="mt-2 text-muted-foreground">Your account ({user.email}) doesn't have staff access. Ask the store owner to grant it.</p>
         <Button asChild variant="outline" className="mt-6"><Link to="/">Back to home</Link></Button>
       </section>
     );
   }
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="font-display text-3xl font-bold">Store admin</h1>
-      <nav className="mt-6 flex flex-wrap gap-2 border-b pb-3" aria-label="Admin sections">
-        {TABS.map((t) => (
-          <button key={t.id} onClick={() => setTab(t.id)} aria-current={tab === t.id ? "page" : undefined}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium ${tab === t.id ? "bg-secondary text-secondary-foreground" : "hover:bg-muted"}`}>{t.label}</button>
-        ))}
-      </nav>
-      <div className="mt-6">
-        {tab === "overview" && <Overview go={setTab} />}
-        {tab === "products" && <AdminProducts />}
-        {tab === "orders" && <AdminOrders />}
-        {tab === "requests" && <AdminRequests />}
-        {tab === "messages" && <AdminMessages />}
-      </div>
-    </section>
+    <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 lg:flex-row">
+      <aside className="lg:w-56 lg:shrink-0">
+        <p className="font-display text-xl font-bold">Store admin</p>
+        {role && <p className="text-xs text-muted-foreground">{ROLE_LABEL[role]}</p>}
+        <nav aria-label="Admin sections" className="mt-4 flex gap-1 overflow-x-auto lg:flex-col">
+          {NAV.filter((n) => !n.perm || can(n.perm)).map((n) => (
+            <Link key={n.to} to={n.to} activeOptions={{ exact: n.to === "/admin" }}
+              className="flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-muted"
+              activeProps={{ className: "bg-secondary text-secondary-foreground font-medium" }}>
+              <n.icon className="h-4 w-4" />{n.label}
+            </Link>
+          ))}
+        </nav>
+      </aside>
+      <main className="min-w-0 flex-1">
+        <form className="mb-6 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (q.trim()) navigate({ to: "/admin/search", search: { q: q.trim() } }); }}>
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search admin"
+              placeholder="Search orders, products, customers, tracking codes…"
+              className="h-9 w-full rounded-md border bg-background pl-9 pr-3 text-sm" />
+          </div>
+          <Button type="submit" size="sm">Search</Button>
+        </form>
+        <Outlet />
+      </main>
+    </div>
   );
 }

@@ -10,6 +10,15 @@ type OrderStatus = Database["public"]["Enums"]["order_status"];
 type PayStatus = Database["public"]["Enums"]["payment_status"];
 const STATUSES: OrderStatus[] = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"];
 const PAY: PayStatus[] = ["unpaid", "paid", "refunded", "failed"];
+// Mirrors the database's order-status guard; the database rejects anything else.
+const NEXT: Record<OrderStatus, OrderStatus[]> = {
+  pending: ["confirmed", "processing", "cancelled"],
+  confirmed: ["processing", "shipped", "cancelled"],
+  processing: ["shipped", "delivered", "cancelled"],
+  shipped: ["delivered"],
+  delivered: [],
+  cancelled: [],
+};
 
 export function AdminOrders() {
   const qc = useQueryClient();
@@ -31,15 +40,31 @@ export function AdminOrders() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const list = (orders.data ?? []).filter((o) => filter === "all" || o.status === filter);
+  const [q, setQ] = useState("");
+  const [pay, setPay] = useState<"all" | PayStatus>("all");
+  const term = q.toLowerCase().trim();
+  const list = (orders.data ?? []).filter((o) =>
+    (filter === "all" || o.status === filter) && (pay === "all" || o.payment_status === pay) &&
+    (!term || [o.order_number, o.contact_name, o.contact_phone].some((v) => v?.toLowerCase().includes(term))));
   const sel = "h-9 rounded-md border bg-background px-2 text-sm";
+  const setStatus = (id: string, num: string, s: OrderStatus) => {
+    if (s === "cancelled" && !window.confirm(`Cancel order ${num}? Its items will go back into stock. This can't be undone.`)) return;
+    update.mutate({ id, patch: { status: s } });
+  };
 
   return (
     <div className="space-y-4">
-      <select aria-label="Filter by status" value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)} className={sel}>
-        <option value="all">All orders</option>
-        {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
-      </select>
+      <div className="flex flex-wrap gap-2">
+        <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search orders" placeholder="Order number, name or phone" className="h-9 flex-1 min-w-48 rounded-md border bg-background px-3 text-sm" />
+        <select aria-label="Filter by status" value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)} className={sel}>
+          <option value="all">All statuses</option>
+          {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+        </select>
+        <select aria-label="Filter by payment" value={pay} onChange={(e) => setPay(e.target.value as typeof pay)} className={sel}>
+          <option value="all">All payments</option>
+          {PAY.map((s) => <option key={s} value={s}>{s}</option>)}
+        </select>
+      </div>
       {orders.isLoading && <div className="h-40 animate-pulse rounded-2xl bg-muted" />}
       {orders.isError && <p role="alert" className="text-sm text-destructive">Could not load orders.</p>}
       {orders.data && list.length === 0 && <p className="rounded-2xl border bg-card p-8 text-center text-muted-foreground">No orders yet.</p>}
@@ -54,8 +79,8 @@ export function AdminOrders() {
               {o.notes && <p className="text-xs">Note: {o.notes}</p>}
             </div>
             <div className="flex gap-2">
-              <select aria-label="Order status" value={o.status} onChange={(e) => update.mutate({ id: o.id, patch: { status: e.target.value as OrderStatus } })} className={sel}>
-                {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+              <select aria-label="Order status" value={o.status} disabled={!NEXT[o.status].length} onChange={(e) => setStatus(o.id, o.order_number, e.target.value as OrderStatus)} className={sel}>
+                {[o.status, ...NEXT[o.status]].map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
               </select>
               <select aria-label="Payment status" value={o.payment_status} onChange={(e) => update.mutate({ id: o.id, patch: { payment_status: e.target.value as PayStatus } })} className={sel}>
                 {PAY.map((s) => <option key={s} value={s} className="capitalize">{s}</option>)}

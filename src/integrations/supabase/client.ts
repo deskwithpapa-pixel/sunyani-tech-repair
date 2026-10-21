@@ -50,8 +50,10 @@ function createSupabaseClient() {
     },
     auth: {
       storage: brokeredPreviewStorage(),
-      persistSession: true,
+      flowType: 'pkce',
       autoRefreshToken: true,
+      persistSession: true,
+      detectSessionInUrl: true,
     }
   });
 }

@@ -9,19 +9,20 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { ProductImageUpload } from "@/components/admin/ProductImageUpload";
 
 type Product = Database["public"]["Tables"]["products"]["Row"];
 type Status = Database["public"]["Enums"]["product_status"];
 
 const slugify = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
-const empty = { name: "", slug: "", sku: "", category_id: "", brand: "", description: "", price: "", sale_price: "", stock_quantity: "0", images: "", status: "draft" as Status, is_featured: false, is_flash_deal: false, flash_deal_ends_at: "" };
+const empty = { name: "", slug: "", sku: "", category_id: "", brand: "", description: "", price: "", sale_price: "", stock_quantity: "0", images: [] as string[], status: "draft" as Status, is_featured: false, is_flash_deal: false, flash_deal_ends_at: "" };
 type Form = typeof empty;
 
 const toForm = (p: Product): Form => ({
   name: p.name, slug: p.slug, sku: p.sku ?? "", category_id: p.category_id ?? "", brand: p.brand ?? "", description: p.description ?? "",
   price: String(p.price), sale_price: p.sale_price == null ? "" : String(p.sale_price), stock_quantity: String(p.stock_quantity),
-  images: (p.images ?? []).join("\n"), status: p.status, is_featured: p.is_featured, is_flash_deal: p.is_flash_deal,
+  images: (p.images ?? []) as string[], status: p.status, is_featured: p.is_featured, is_flash_deal: p.is_flash_deal,
   flash_deal_ends_at: p.flash_deal_ends_at ? p.flash_deal_ends_at.slice(0, 16) : "",
 });
 
@@ -58,9 +59,9 @@ export function AdminProducts() {
       if (!Number.isInteger(stock) || stock < 0) throw new Error("Enter a valid stock quantity");
       const row = {
         name: form.name.trim(), slug: slugify(form.slug || form.name), sku: form.sku.trim() || null,
-        category_id: form.category_id || null, brand: form.brand.trim() || null, description: form.description.trim() || null,
+        category_id: form.category_id || null, brand: form.brand.trim() || null,         description: form.description.trim() || null,
         price, sale_price: sale, stock_quantity: stock,
-        images: form.images.split(/\n|,/).map((s) => s.trim()).filter(Boolean),
+        images: form.images,
         status: form.status, is_featured: form.is_featured, is_flash_deal: form.is_flash_deal,
         flash_deal_ends_at: form.is_flash_deal && form.flash_deal_ends_at ? new Date(form.flash_deal_ends_at).toISOString() : null,
       };
@@ -117,7 +118,25 @@ export function AdminProducts() {
           {text("stock_quantity", "Stock quantity *", { type: "number", min: 0, step: 1 })}
         </div>
         <div className="space-y-1.5"><Label htmlFor="description">Description</Label><Textarea id="description" rows={4} value={f.description} onChange={(e) => set("description", e.target.value)} /></div>
-        <div className="space-y-1.5"><Label htmlFor="images">Image links (one per line)</Label><Textarea id="images" rows={3} value={f.images} onChange={(e) => set("images", e.target.value)} placeholder="https://…" /></div>
+        <div className="space-y-3">
+          <Label>Product images</Label>
+          <ProductImageUpload
+            urls={f.images}
+            onChange={(urls) => set("images", urls)}
+            disabled={save.isPending}
+          />
+          <div className="space-y-1.5 pt-2">
+            <Label htmlFor="images" className="text-[10px] uppercase tracking-wider text-muted-foreground">Manual image links (optional, comma-separated)</Label>
+            <Textarea 
+                id="images" 
+                rows={2} 
+                value={f.images.join(", ")} 
+                onChange={(e) => set("images", e.target.value.split(",").map(s => s.trim()).filter(Boolean))} 
+                placeholder="https://…, https://…" 
+                className="text-xs" 
+            />
+          </div>
+        </div>
         <div className="flex flex-wrap items-center gap-6 text-sm">
           <label className="flex items-center gap-2"><input type="checkbox" checked={f.is_featured} onChange={(e) => set("is_featured", e.target.checked)} />Featured</label>
           <label className="flex items-center gap-2"><input type="checkbox" checked={f.is_flash_deal} onChange={(e) => set("is_flash_deal", e.target.checked)} />Flash deal</label>

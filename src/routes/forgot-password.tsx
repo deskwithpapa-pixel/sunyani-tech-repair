@@ -24,15 +24,18 @@ function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setErrorMessage(null);
     setBusy(true);
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     setBusy(false);
     if (error) {
+      setErrorMessage(error.message);
       toast.error(error.message);
       return;
     }
@@ -50,28 +53,41 @@ function ForgotPasswordPage() {
               new password.
             </p>
           ) : (
-            <form onSubmit={onSubmit} className="mt-6 space-y-4">
-              <div>
-                <label htmlFor="email" className="mb-1.5 block text-sm font-medium">
-                  Email
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="h-12 w-full rounded-xl border border-input bg-background px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={busy}
-                className="h-12 w-full rounded-xl bg-primary text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
-              >
-                {busy ? "Sending…" : "Send reset link"}
-              </button>
-            </form>
+            <>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Enter your email address and we'll send you a link to reset your password.
+              </p>
+
+              {errorMessage && (
+                <div className="mt-4 rounded-xl border border-destructive/20 bg-destructive/10 p-4 text-sm text-destructive">
+                  {errorMessage}
+                </div>
+              )}
+
+              <form onSubmit={onSubmit} className="mt-6 space-y-4">
+                <div>
+                  <label htmlFor="email" className="mb-1.5 block text-sm font-medium">
+                    Email
+                  </label>
+                  <input
+                    id="email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="e.g. name@example.com"
+                    className="h-12 w-full rounded-xl border border-input bg-background px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="h-12 w-full rounded-xl bg-primary text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+                >
+                  {busy ? "Sending…" : "Send reset link"}
+                </button>
+              </form>
+            </>
           )}
           <p className="mt-5 text-sm">
             <Link to="/login" className="text-primary hover:underline">

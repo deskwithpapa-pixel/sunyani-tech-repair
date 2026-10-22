@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { PromoVideoBanner } from "@/components/site/PromoVideoBanner";
 import {
   ArrowRight,
   BatteryCharging,
@@ -414,6 +415,11 @@ function HomePage() {
   return (
     <>
       <HeroSlider />
+      <div className="bg-surface px-4 sm:px-6 lg:px-8">
+        <Container>
+          <PromoVideoBanner className="mt-8" />
+        </Container>
+      </div>
       <CategoryShortcuts />
       <FlashSales />
       <TrustStrip />

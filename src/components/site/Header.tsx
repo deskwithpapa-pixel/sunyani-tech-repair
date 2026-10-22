@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import {
   ChevronDown,
@@ -14,8 +14,13 @@ import {
   Truck,
   User,
   X,
+  LayoutDashboard,
+  LogOut,
 } from "lucide-react";
 import { BUSINESS, CATEGORIES, NAV_LINKS, SECONDARY_NAV, whatsappLink } from "@/lib/site";
+import { useAuth } from "@/lib/auth";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 export function AnnouncementBar() {
   return (
@@ -28,7 +33,7 @@ export function AnnouncementBar() {
           </span>
           <a href={`tel:${BUSINESS.phoneTel}`} className="flex items-center gap-1.5 hover:text-foreground">
             <Phone className="size-3.5 text-primary" />
-            0201801617
+            {BUSINESS.phone.local}
           </a>
           <a
             href={whatsappLink()}
@@ -120,6 +125,13 @@ function SearchBar({ className = "" }: { className?: string }) {
 export function Header() {
   const [open, setOpen] = useState(false);
   const [cats, setCats] = useState(false);
+  const { user, isAdmin, signOut } = useAuth();
+  const navigate = useNavigate();
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate({ to: "/" });
+  };
 
   return (
     <header className="sticky top-0 z-50 bg-background shadow-card">
@@ -131,13 +143,41 @@ export function Header() {
         </div>
 
         <div className="flex items-center gap-1 sm:gap-4">
-          <Link to="/login" className="hidden items-center gap-2 text-left sm:flex">
-            <User className="size-6 text-muted-foreground" />
-            <span className="leading-tight">
-              <span className="block text-sm font-semibold">My Account</span>
-              <span className="block text-xs text-muted-foreground">Sign in / Register</span>
-            </span>
-          </Link>
+          {user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="hidden items-center gap-2 text-left sm:flex">
+                  <User className="size-6 text-muted-foreground" />
+                  <span className="leading-tight">
+                    <span className="block text-sm font-semibold max-w-[150px] truncate">{user.email}</span>
+                    <span className="block text-xs text-muted-foreground">My Account</span>
+                  </span>
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {isAdmin && (
+                  <DropdownMenuItem asChild>
+                    <Link to="/admin">
+                      <LayoutDashboard className="mr-2 size-4" />
+                      Admin Dashboard
+                    </Link>
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem onClick={handleSignOut}>
+                  <LogOut className="mr-2 size-4" />
+                  Sign Out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Link to="/login" className="hidden items-center gap-2 text-left sm:flex">
+              <User className="size-6 text-muted-foreground" />
+              <span className="leading-tight">
+                <span className="block text-sm font-semibold">My Account</span>
+                <span className="block text-xs text-muted-foreground">Sign in / Register</span>
+              </span>
+            </Link>
+          )}
 
           <Link to="/dashboard" className="hidden items-center gap-2 md:flex" aria-label="Wishlist">
             <span className="relative">
@@ -231,7 +271,7 @@ export function Header() {
             className="my-2 inline-flex items-center gap-2 rounded-xl bg-brand-green px-4 py-2.5 text-sm font-bold text-brand-green-foreground transition-opacity hover:opacity-90"
           >
             <Phone className="size-4" />
-            0201801617
+            {BUSINESS.phone.local}
           </a>
         </div>
       </div>

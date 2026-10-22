@@ -1,3 +1,5 @@
+import { STORE_CONFIG } from "@/config/store";
+
 export const BUSINESS = {
   name: "iAURA Mobile",
   tagline: "Your Tech. Restored.",
@@ -5,10 +7,11 @@ export const BUSINESS = {
   city: "Sunyani",
   region: "Bono Region",
   country: "Ghana",
-  phoneDisplay: "+233 20 180 1617",
-  phoneTel: "+233201801617",
-  whatsapp: "233201801617",
-  email: "hello@iauramobile.com", // placeholder — replace with verified business email
+  phone: STORE_CONFIG.phone,
+  phoneDisplay: STORE_CONFIG.phone.display,
+  phoneTel: STORE_CONFIG.phone.raw,
+  whatsapp: STORE_CONFIG.phone.raw,
+  email: STORE_CONFIG.email,
   hours: "Mon — Sat · 08:00 — 18:00 (placeholder — confirm actual hours)",
 } as const;
 

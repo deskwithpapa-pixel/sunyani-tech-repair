@@ -10,7 +10,8 @@
     "preview": "wrangler dev --cwd .output",
     "deploy": "wrangler deploy",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "import:catalog": "npx tsx src/scripts/importCatalog.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

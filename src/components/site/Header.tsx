@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   ChevronDown,
@@ -171,9 +171,24 @@ export function Header() {
   const { count: cartCount, subtotal: cartSubtotal } = useCart();
   const { data: wishlistItems } = useQuery(wishlistQuery(user?.id ?? null));
   const navigate = useNavigate();
+  const catsRef = useRef<HTMLDivElement | null>(null);
 
   const wishlistCount =
     wishlistItems?.filter((item) => item.products?.status === "active").length ?? 0;
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (catsRef.current && !catsRef.current.contains(event.target as Node)) {
+        setCats(false);
+      }
+    }
+    if (cats) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [cats]);
 
   const handleSignOut = async () => {
     await signOut();
@@ -274,7 +289,7 @@ export function Header() {
       {/* Purple main navigation */}
       <div className="hidden bg-primary text-primary-foreground lg:block">
         <div className="mx-auto flex max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
-          <div className="relative py-2">
+          <div ref={catsRef} className="relative py-2">
             <button
               type="button"
               onClick={() => setCats((v) => !v)}
@@ -289,6 +304,21 @@ export function Header() {
             </button>
             {cats ? (
               <ul className="absolute left-0 top-full z-50 max-h-[70vh] w-64 overflow-y-auto rounded-xl border border-border bg-background py-1 text-foreground shadow-lift">
+                <li>
+                  <Link
+                    to="/pre-orders"
+                    onClick={() => setCats(false)}
+                    className="flex items-center justify-between gap-2 px-4 py-2.5 text-sm transition-colors hover:bg-surface"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span aria-hidden>🌍</span>
+                      Pre-Orders
+                    </span>
+                    <span className="rounded-sm bg-destructive px-1 py-px text-[8px] font-bold uppercase leading-tight text-destructive-foreground">
+                      Exclusive
+                    </span>
+                  </Link>
+                </li>
                 {categories.map((c) => (
                   <li key={c.slug}>
                     <Link
@@ -319,7 +349,7 @@ export function Header() {
                 {l.label}
                 {l.hot ? (
                   <span className="absolute -top-0.5 left-full ml-0.5 rounded-sm bg-destructive px-1 py-px text-[8px] font-bold uppercase leading-tight text-destructive-foreground">
-                    Hot
+                    {l.label === "Pre-Orders" ? "Exclusive" : "Hot"}
                   </span>
                 ) : null}
               </Link>
@@ -350,9 +380,14 @@ export function Header() {
                 onClick={() => setOpen(false)}
                 activeOptions={{ exact: true }}
                 activeProps={{ className: "bg-surface text-primary" }}
-                className="rounded-xl px-3 py-2.5 text-sm font-medium transition-colors hover:bg-surface"
+                className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-colors hover:bg-surface"
               >
                 {l.label}
+                {l.hot && l.label === "Pre-Orders" ? (
+                  <span className="rounded-sm bg-destructive px-1 py-px text-[8px] font-bold uppercase leading-tight text-destructive-foreground">
+                    Exclusive
+                  </span>
+                ) : null}
               </Link>
             ))}
             <div className="mt-2 grid grid-cols-2 gap-2">

@@ -64,7 +64,7 @@ const SLIDES: Slide[] = [
     text: "Hard-to-find devices sourced from verified global warehouses and delivered to Sunyani — with a clear landed price and a real delivery window.",
     primary: { label: "Explore Rare Imports", to: "/pre-orders" },
     secondary: { label: "Shop in-stock tech", to: "/shop" },
-    image: devicesImage,
+    image: "/images/pre-order-hero-optimized.png",
     alt: "Rare imported tech available through iAURA Global Pre-Orders",
     icon: Globe2,
     badge: "🌍 Ghana Exclusive: Hard-to-Find Tech Pre-Orders",

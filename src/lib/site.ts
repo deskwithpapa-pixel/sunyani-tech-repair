@@ -35,6 +35,7 @@ export const NAV_LINKS: NavLink[] = [
   { to: "/trade-in", label: "Trade-In" },
   { to: "/buy-sell", label: "Buy & Sell" },
   { to: "/deals", label: "Deals", hot: true },
+  { to: "/pre-orders", label: "Pre-Orders", hot: true },
   { to: "/contact", label: "Contact" },
 ];
 

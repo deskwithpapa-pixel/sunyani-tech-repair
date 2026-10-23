@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
+import { adminErrorMessage } from "@/lib/permissions";
 import { formatGHS, whatsappLink } from "@/lib/site";
 import { STATUS_LABEL } from "@/lib/orders";
 
@@ -37,7 +38,7 @@ export function AdminOrders() {
       if (error) throw error;
     },
     onSuccess: () => { toast.success("Order updated"); qc.invalidateQueries({ queryKey: ["admin", "orders"] }); },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(adminErrorMessage(e)),
   });
 
   const [q, setQ] = useState("");

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { z } from "zod";
 import { CheckCircle2, Loader2, MessageCircle } from "lucide-react";
@@ -47,6 +47,26 @@ const schema = z.object({
   notes: z.string().trim().max(500),
 });
 
+const orderRowSchema = z.object({
+  order_number: z.string().min(1),
+  total: z.coerce.number().finite().nonnegative(),
+});
+
+function orderErrorMessage(error: { message?: string; code?: string }): string {
+  const message = error.message ?? "";
+  if (/stock|quantity|unavailable|sold out/i.test(message)) return message;
+  if (/jwt|session|token|unauthorized/i.test(message) || error.code === "PGRST301") {
+    return "Your session expired. Please sign in again and retry.";
+  }
+  if (/row-level security|permission denied|insufficient privilege/i.test(message)) {
+    return "We couldn't place your order. Please sign in again or contact us on WhatsApp.";
+  }
+  if (/failed to fetch|network|load failed/i.test(message)) {
+    return "We couldn't reach our server. Check your connection and try again.";
+  }
+  return "Could not place your order. Please try again.";
+}
+
 function CheckoutPage() {
   const { user, loading } = useAuth();
   const { items, subtotal, clear } = useCart();
@@ -57,6 +77,9 @@ function CheckoutPage() {
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [placed, setPlaced] = useState<{ number: string; total: number } | null>(null);
+  /** Synchronous re-entry lock: React state updates are async, so a fast
+   *  double-click could otherwise fire place_order twice. */
+  const submittingRef = useRef(false);
 
   useEffect(() => {
     if (user) setForm((f) => ({ ...f, name: f.name || (user.user_metadata?.["full_name"] ?? ""), phone: f.phone || (user.user_metadata?.["phone"] ?? "") }));
@@ -114,6 +137,7 @@ function CheckoutPage() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (submittingRef.current || placed) return;
     setServerError(null);
     const parsed = schema.safeParse(form);
     const errs: Record<string, string> = {};
@@ -124,32 +148,60 @@ function CheckoutPage() {
       if (!form.landmark.trim()) errs["landmark"] = "A landmark helps our rider find you";
     }
     setErrors(errs);
-    if (Object.keys(errs).length) return;
+    if (!parsed.success || Object.keys(errs).length) return;
 
-    setSubmitting(true);
-    const { data, error } = await supabase.rpc("place_order", {
-      _items: items.map((i) => ({ product_id: i.productId, quantity: i.quantity })),
-      _delivery_method: delivery,
-      _payment_method: payment,
-      _contact_name: form.name,
-      _contact_phone: form.phone,
-      _region: needsAddress ? form.region : "",
-      _city: needsAddress ? form.city : "",
-      _area: needsAddress ? form.area : "",
-      _street_address: needsAddress ? form.street : "",
-      _landmark: needsAddress ? form.landmark : "",
-      _instructions: needsAddress ? form.instructions : "",
-      _notes: form.notes,
-    });
-    setSubmitting(false);
-    const row = Array.isArray(data) ? data[0] : null;
-    if (error || !row) {
-      setServerError(error?.message ?? "Could not place your order. Please try again.");
+    const lineItems = items.map((item) => ({
+      product_id: item.productId,
+      quantity: item.quantity,
+    }));
+    if (
+      lineItems.some(
+        (item) => !item.product_id || !Number.isInteger(item.quantity) || item.quantity < 1,
+      )
+    ) {
+      setServerError("Some items in your basket are invalid. Please review your cart and try again.");
       return;
     }
-    setPlaced({ number: row.order_number, total: Number(row.total) });
-    clear();
-    window.scrollTo({ top: 0 });
+
+    const contact = parsed.data;
+    submittingRef.current = true;
+    setSubmitting(true);
+    try {
+      // Prices, delivery fee and stock are re-validated inside the
+      // place_order RPC — the client total is never trusted.
+      const { data, error } = await supabase.rpc("place_order", {
+        _items: lineItems,
+        _delivery_method: delivery,
+        _payment_method: payment,
+        _contact_name: contact.name,
+        _contact_phone: contact.phone,
+        _region: needsAddress ? contact.region : "",
+        _city: needsAddress ? contact.city : "",
+        _area: needsAddress ? contact.area : "",
+        _street_address: needsAddress ? contact.street : "",
+        _landmark: needsAddress ? contact.landmark : "",
+        _instructions: needsAddress ? contact.instructions : "",
+        _notes: contact.notes,
+      });
+      const rows = Array.isArray(data) ? data : data ? [data] : [];
+      const row = orderRowSchema.safeParse(rows[0]);
+      if (error || !row.success) {
+        setServerError(
+          error
+            ? orderErrorMessage(error)
+            : "We couldn't confirm your order. Check your orders page before trying again, or contact us on WhatsApp.",
+        );
+        return;
+      }
+      setPlaced({ number: row.data.order_number, total: row.data.total });
+      clear();
+      window.scrollTo({ top: 0 });
+    } catch {
+      setServerError("Could not place your order. Please check your connection and try again.");
+    } finally {
+      submittingRef.current = false;
+      setSubmitting(false);
+    }
   }
 
   const field = (k: keyof typeof form, label: string, props: React.ComponentProps<typeof Input> = {}) => (
@@ -234,8 +286,9 @@ function CheckoutPage() {
             <Textarea id="notes" value={form.notes} onChange={set("notes")} rows={2} />
           </div>
           {serverError && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{serverError}</p>}
-          <Button type="submit" size="lg" className="w-full" disabled={submitting}>
-            {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Place order
+          <Button type="submit" size="lg" className="w-full" disabled={submitting || !!placed} aria-busy={submitting}>
+            {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {submitting ? "Placing order…" : "Place order"}
           </Button>
           <p className="text-xs text-muted-foreground">Final prices are confirmed from current stock when you place the order.</p>
         </aside>

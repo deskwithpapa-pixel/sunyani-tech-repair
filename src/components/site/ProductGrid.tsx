@@ -1,4 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
+import type { ReactNode } from "react";
+import { PackageSearch } from "lucide-react";
+
 import { ProductCard } from "@/components/site/ProductCard";
 import { productsQuery, wishlistQuery, type ProductFilters } from "@/lib/catalog";
 import { useAuth } from "@/lib/auth";
@@ -6,14 +9,20 @@ import { useAuth } from "@/lib/auth";
 export function ProductGrid({
   filters = {},
   exclude,
+  excludeIds,
   emptyText = "No products have been published yet. Check back soon.",
+  emptyIcon,
+  limit,
 }: {
   filters?: ProductFilters;
   exclude?: (categorySlug: string | undefined) => boolean;
+  excludeIds?: string[];
   emptyText?: string;
+  emptyIcon?: ReactNode;
+  limit?: number;
 }) {
   const { user } = useAuth();
-  const { data, isLoading, isError } = useQuery(productsQuery(filters));
+  const { data, isLoading, isError } = useQuery(productsQuery({ ...filters, ...(limit ? { limit } : {}) }));
   const { data: wishlist } = useQuery(wishlistQuery(user?.id ?? null));
   const saved = new Set((wishlist ?? []).map((w) => w.product_id));
 
@@ -29,14 +38,22 @@ export function ProductGrid({
     return <p className="text-sm text-destructive">Could not load products. Please refresh.</p>;
 
   const rows = (data ?? []).filter((p) => {
+    if (excludeIds?.includes(p.id)) return false;
     const slug = (p as { categories?: { slug: string } | null }).categories?.slug;
     return !exclude || !exclude(slug);
   });
 
   if (rows.length === 0)
     return (
-      <div className="rounded-2xl border border-dashed border-border bg-surface p-10 text-center text-sm text-muted-foreground">
-        {emptyText}
+      <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-surface p-10 text-center">
+        <span className="grid size-14 place-items-center rounded-full bg-background text-muted-foreground">
+          {emptyIcon ?? <PackageSearch className="size-6" />}
+        </span>
+        <p className="text-sm font-medium text-foreground">{emptyText}</p>
+        <p className="max-w-md text-xs text-muted-foreground">
+          We are restocking this category. Browse the full shop or talk to us on WhatsApp to check
+          availability.
+        </p>
       </div>
     );
 

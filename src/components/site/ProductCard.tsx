@@ -1,6 +1,6 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Heart, ImageIcon, ShoppingCart } from "lucide-react";
+import { Heart, ShoppingCart } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
 import { discountPercent, effectivePrice, productImage, type DbProduct } from "@/lib/catalog";
 import { formatGHS } from "@/lib/site";
+import { ProductImage } from "@/components/site/ProductImage";
 
 export function ProductCard({
   product,
@@ -19,6 +20,7 @@ export function ProductCard({
   const cart = useCart();
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const price = effectivePrice(product);
   const discount = discountPercent(product);
   const image = productImage(product);
@@ -44,7 +46,12 @@ export function ProductCard({
     },
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ["wishlist"] });
-      toast.success(result === "added" ? "Saved to your wishlist" : "Removed from your wishlist");
+      toast.success(result === "added" ? "Saved to your wishlist" : "Removed from your wishlist", {
+        action: {
+          label: "View Wishlist",
+          onClick: () => navigate({ to: "/wishlist" }),
+        },
+      });
     },
     onError: (error: Error) => {
       if (error.message === "not-signed-in") toast.error("Sign in to use your wishlist");
@@ -59,18 +66,11 @@ export function ProductCard({
         params={{ slug: product.slug }}
         className="relative block aspect-square overflow-hidden bg-surface"
       >
-        {image ? (
-          <img
-            src={image}
-            alt={product.name}
-            loading="lazy"
-            className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
-          />
-        ) : (
-          <span className="grid size-full place-items-center text-muted-foreground">
-            <ImageIcon className="size-8" />
-          </span>
-        )}
+        <ProductImage
+          src={image}
+          alt={product.name}
+          className="transition-transform duration-300 group-hover:scale-105"
+        />
         {discount > 0 ? (
           <span className="absolute left-3 top-3 rounded-md bg-brand-green px-2 py-0.5 text-[10px] font-bold text-brand-green-foreground">
             -{discount}%
@@ -86,7 +86,11 @@ export function ProductCard({
       <div className="flex flex-1 flex-col gap-2 p-4">
         <div className="flex items-start justify-between gap-2">
           <h3 className="text-sm font-semibold leading-snug">
-            <Link to="/product/$slug" params={{ slug: product.slug }} className="hover:text-primary">
+            <Link
+              to="/product/$slug"
+              params={{ slug: product.slug }}
+              className="hover:text-primary"
+            >
               {product.name}
             </Link>
           </h3>
@@ -94,7 +98,9 @@ export function ProductCard({
             type="button"
             onClick={() => toggleWishlist.mutate()}
             aria-label={
-              wishlisted ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`
+              wishlisted
+                ? `Remove ${product.name} from wishlist`
+                : `Save ${product.name} to wishlist`
             }
             aria-pressed={wishlisted}
             className="grid size-8 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:text-primary"
@@ -103,9 +109,7 @@ export function ProductCard({
           </button>
         </div>
 
-        {product.brand ? (
-          <p className="text-xs text-muted-foreground">{product.brand}</p>
-        ) : null}
+        {product.brand ? <p className="text-xs text-muted-foreground">{product.brand}</p> : null}
 
         <p className="flex flex-wrap items-baseline gap-x-2">
           <span className="whitespace-nowrap text-base font-bold">{formatGHS(price)}</span>

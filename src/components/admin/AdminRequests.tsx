@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
+import { adminErrorMessage } from "@/lib/permissions";
 
 type ReqStatus = Database["public"]["Enums"]["request_status"];
 const STATUSES: ReqStatus[] = ["submitted", "reviewing", "quoted", "accepted", "in_progress", "ready", "completed", "declined", "cancelled"];
@@ -36,7 +37,7 @@ export function AdminRequests() {
       if (error) throw error;
     },
     onSuccess: () => { toast.success("Request updated"); qc.invalidateQueries({ queryKey: ["admin", table] }); },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(adminErrorMessage(e)),
   });
 
   return (
@@ -96,7 +97,7 @@ export function AdminMessages() {
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "messages"] }),
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(adminErrorMessage(e)),
   });
   return (
     <div className="space-y-4">

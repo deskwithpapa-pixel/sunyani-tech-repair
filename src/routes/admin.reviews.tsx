@@ -2,8 +2,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { adminErrorMessage } from "@/lib/permissions";
+import { AdminGuard } from "@/components/admin/AdminGuard";
 
-export const Route = createFileRoute("/admin/reviews")({ component: Reviews });
+export const Route = createFileRoute("/admin/reviews")({
+  component: () => (
+    <AdminGuard permission="manage_reviews" title="Reviews">
+      <Reviews />
+    </AdminGuard>
+  ),
+});
 
 function Reviews() {
   const qc = useQueryClient();
@@ -21,7 +29,7 @@ function Reviews() {
       if (error) throw error;
     },
     onSuccess: () => { toast.success("Review updated"); qc.invalidateQueries({ queryKey: ["admin", "reviews"] }); },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(adminErrorMessage(e)),
   });
   return (
     <div className="space-y-4">

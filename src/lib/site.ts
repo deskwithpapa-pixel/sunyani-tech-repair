@@ -12,29 +12,38 @@ export const BUSINESS = {
   phoneTel: STORE_CONFIG.phone.raw,
   whatsapp: STORE_CONFIG.phone.raw,
   email: STORE_CONFIG.email,
-  hours: "Mon — Sat · 08:00 — 18:00 (placeholder — confirm actual hours)",
+  hours: "Mon – Sat · 8:00 AM – 6:00 PM",
 } as const;
 
 export const whatsappLink = (message = "Hello iAURA Mobile, I'd like to make an enquiry.") =>
   `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(message)}`;
 
 /** Main purple navigation bar — matches the reference design. */
-export const NAV_LINKS = [
+export type NavLink = {
+  to: string;
+  label: string;
+  hot?: boolean;
+  /** Present when `to` points at a dynamic route such as /category/$slug. */
+  params?: { slug: string };
+};
+
+export const NAV_LINKS: NavLink[] = [
   { to: "/", label: "Home" },
-  { to: "/shop", label: "Smartphones" },
+  { to: "/category/$slug", label: "Smartphones", params: { slug: "smartphones" } },
   { to: "/accessories", label: "Accessories" },
   { to: "/repairs", label: "Repairs" },
   { to: "/trade-in", label: "Trade-In" },
   { to: "/buy-sell", label: "Buy & Sell" },
-  { to: "/shop", label: "Deals", hot: true },
+  { to: "/deals", label: "Deals", hot: true },
   { to: "/contact", label: "Contact" },
-] as const;
+];
 
 /** Secondary links kept reachable from the footer / mobile menu. */
-export const SECONDARY_NAV = [
+export const SECONDARY_NAV: NavLink[] = [
   { to: "/blog", label: "Blog" },
   { to: "/about", label: "About" },
-] as const;
+  { to: "/wishlist", label: "Wishlist" },
+];
 
 export type Category = {
   slug: string;
@@ -43,15 +52,106 @@ export type Category = {
   emoji: string;
 };
 
+/**
+ * Static mirror of the `categories` table — used as a fallback when the
+ * database is unreachable. The live list is loaded from Supabase.
+ */
 export const CATEGORIES: Category[] = [
-  { slug: "smartphones", name: "Smartphones", description: "New and pre-owned devices", emoji: "📱" },
-  { slug: "chargers-cables", name: "Chargers & Cables", description: "Fast charging, durable cables", emoji: "🔌" },
-  { slug: "cases", name: "Phone Cases", description: "Protection with style", emoji: "🛡️" },
-  { slug: "screen-protectors", name: "Screen Protectors", description: "Tempered glass & film", emoji: "✨" },
-  { slug: "earbuds", name: "Earbuds", description: "Wireless audio", emoji: "🎧" },
-  { slug: "power-banks", name: "Power Banks", description: "Portable power", emoji: "🔋" },
-  { slug: "smartwatches", name: "Smartwatches", description: "Wearable technology", emoji: "⌚" },
-  { slug: "accessories", name: "Other Accessories", description: "Everyday essentials", emoji: "🧩" },
+  {
+    slug: "smartphones",
+    name: "Smartphones",
+    description: "Latest phones from Apple, Samsung, Tecno and more",
+    emoji: "📱",
+  },
+  {
+    slug: "electronics-tech",
+    name: "Electronics & Tech",
+    description: "Smartphones, Laptops, Audio",
+    emoji: "📱",
+  },
+  {
+    slug: "chargers-cables",
+    name: "Chargers & Cables",
+    description: "Fast chargers, USB-C cables and adapters",
+    emoji: "🔌",
+  },
+  {
+    slug: "cases",
+    name: "Phone Cases",
+    description: "Shockproof, clear and rugged covers",
+    emoji: "🛡️",
+  },
+  {
+    slug: "screen-protectors",
+    name: "Screen Protectors",
+    description: "Tempered glass and hydrogel films",
+    emoji: "✨",
+  },
+  {
+    slug: "earbuds",
+    name: "Earbuds & Headphones",
+    description: "Wireless earbuds and over-ear headphones",
+    emoji: "🎧",
+  },
+  {
+    slug: "power-banks",
+    name: "Power Banks",
+    description: "10,000mAh to 30,000mAh power banks",
+    emoji: "🔋",
+  },
+  {
+    slug: "smartwatches",
+    name: "Smartwatches",
+    description: "Fitness trackers and smart watches",
+    emoji: "⌚",
+  },
+  {
+    slug: "accessories",
+    name: "Other Accessories",
+    description: "Car chargers, holders and everyday add-ons",
+    emoji: "🧩",
+  },
+  {
+    slug: "tech-repair-parts",
+    name: "Tech Repair & Spare Parts",
+    description: "Replacement Screens, Batteries, Toolkits",
+    emoji: "🛠️",
+  },
+  {
+    slug: "mens-fashion",
+    name: "Men's Fashion",
+    description: "Shirts, Trousers, Sneakers, Watches",
+    emoji: "👔",
+  },
+  {
+    slug: "womens-fashion",
+    name: "Women's Fashion",
+    description: "Dresses, Handbags, Heels",
+    emoji: "👗",
+  },
+  {
+    slug: "health-beauty",
+    name: "Health & Beauty",
+    description: "Fragrances, Skincare",
+    emoji: "💄",
+  },
+  {
+    slug: "home-kitchen",
+    name: "Home & Kitchen",
+    description: "Small Appliances, Decor",
+    emoji: "🏠",
+  },
+];
+
+/** Slugs that make up the accessories department. */
+export const ACCESSORY_SLUGS = [
+  "chargers-cables",
+  "cases",
+  "screen-protectors",
+  "earbuds",
+  "power-banks",
+  "smartwatches",
+  "accessories",
 ];
 
 export type Product = {
@@ -66,24 +166,111 @@ export type Product = {
 
 /** SAMPLE catalog data only — replace with real inventory from the database. */
 export const SAMPLE_PRODUCTS: Product[] = [
-  { id: "sp-01", name: "Sample Smartphone A", category: "smartphones", price: null, emoji: "📱", badge: "Sample", sample: true },
-  { id: "sp-02", name: "Sample Fast Charger 20W", category: "chargers-cables", price: null, emoji: "🔌", sample: true },
-  { id: "sp-03", name: "Sample Braided USB-C Cable", category: "chargers-cables", price: null, emoji: "🧵", sample: true },
-  { id: "sp-04", name: "Sample Shockproof Case", category: "cases", price: null, emoji: "🛡️", sample: true },
-  { id: "sp-05", name: "Sample Tempered Glass Protector", category: "screen-protectors", price: null, emoji: "✨", sample: true },
-  { id: "sp-06", name: "Sample Wireless Earbuds", category: "earbuds", price: null, emoji: "🎧", badge: "Sample", sample: true },
-  { id: "sp-07", name: "Sample 20,000mAh Power Bank", category: "power-banks", price: null, emoji: "🔋", sample: true },
-  { id: "sp-08", name: "Sample Smartwatch Series X", category: "smartwatches", price: null, emoji: "⌚", sample: true },
-  { id: "sp-09", name: "Sample Car Charger", category: "accessories", price: null, emoji: "🚗", sample: true },
-  { id: "sp-10", name: "Sample Phone Holder", category: "accessories", price: null, emoji: "🧩", sample: true },
-  { id: "sp-11", name: "Sample Smartphone B", category: "smartphones", price: null, emoji: "📱", sample: true },
-  { id: "sp-12", name: "Sample Wireless Charging Pad", category: "chargers-cables", price: null, emoji: "🔆", sample: true },
+  {
+    id: "sp-01",
+    name: "Sample Smartphone A",
+    category: "smartphones",
+    price: null,
+    emoji: "📱",
+    badge: "Sample",
+    sample: true,
+  },
+  {
+    id: "sp-02",
+    name: "Sample Fast Charger 20W",
+    category: "chargers-cables",
+    price: null,
+    emoji: "🔌",
+    sample: true,
+  },
+  {
+    id: "sp-03",
+    name: "Sample Braided USB-C Cable",
+    category: "chargers-cables",
+    price: null,
+    emoji: "🧵",
+    sample: true,
+  },
+  {
+    id: "sp-04",
+    name: "Sample Shockproof Case",
+    category: "cases",
+    price: null,
+    emoji: "🛡️",
+    sample: true,
+  },
+  {
+    id: "sp-05",
+    name: "Sample Tempered Glass Protector",
+    category: "screen-protectors",
+    price: null,
+    emoji: "✨",
+    sample: true,
+  },
+  {
+    id: "sp-06",
+    name: "Sample Wireless Earbuds",
+    category: "earbuds",
+    price: null,
+    emoji: "🎧",
+    badge: "Sample",
+    sample: true,
+  },
+  {
+    id: "sp-07",
+    name: "Sample 20,000mAh Power Bank",
+    category: "power-banks",
+    price: null,
+    emoji: "🔋",
+    sample: true,
+  },
+  {
+    id: "sp-08",
+    name: "Sample Smartwatch Series X",
+    category: "smartwatches",
+    price: null,
+    emoji: "⌚",
+    sample: true,
+  },
+  {
+    id: "sp-09",
+    name: "Sample Car Charger",
+    category: "accessories",
+    price: null,
+    emoji: "🚗",
+    sample: true,
+  },
+  {
+    id: "sp-10",
+    name: "Sample Phone Holder",
+    category: "accessories",
+    price: null,
+    emoji: "🧩",
+    sample: true,
+  },
+  {
+    id: "sp-11",
+    name: "Sample Smartphone B",
+    category: "smartphones",
+    price: null,
+    emoji: "📱",
+    sample: true,
+  },
+  {
+    id: "sp-12",
+    name: "Sample Wireless Charging Pad",
+    category: "chargers-cables",
+    price: null,
+    emoji: "🔆",
+    sample: true,
+  },
 ];
 
 export const SERVICES = [
   {
     title: "Phone Repairs",
-    description: "Screen replacement, battery, charging port, water damage and board-level diagnostics.",
+    description:
+      "Screen replacement, battery, charging port, water damage and board-level diagnostics.",
     to: "/repairs",
     icon: "wrench",
   },
@@ -183,18 +370,28 @@ export const TOP_BAR_LINKS = [
   { label: "Sell on iAURA", to: "/buy-sell" },
 ] as const;
 
-export type Shortcut = { name: string; icon: string; to: string };
+export type Shortcut = { name: string; icon: string; to: string; categorySlug?: string };
 
 export const CATEGORY_SHORTCUTS: Shortcut[] = [
-  { name: "Smartphones", icon: "smartphone", to: "/shop" },
+  { name: "Smartphones", icon: "smartphone", to: "/shop", categorySlug: "smartphones" },
   { name: "Phone Accessories", icon: "plug", to: "/accessories" },
-  { name: "Chargers & Cables", icon: "cable", to: "/accessories" },
-  { name: "Earbuds & Headphones", icon: "headphones", to: "/accessories" },
-  { name: "Power Banks", icon: "battery-charging", to: "/accessories" },
-  { name: "Phone Cases", icon: "shield", to: "/accessories" },
-  { name: "Screen Protectors", icon: "sparkles", to: "/accessories" },
-  { name: "Other Accessories", icon: "package", to: "/accessories" },
-  { name: "Deals", icon: "percent", to: "/shop" },
+  { name: "Chargers & Cables", icon: "cable", to: "/accessories", categorySlug: "chargers-cables" },
+  { name: "Earbuds & Headphones", icon: "headphones", to: "/accessories", categorySlug: "earbuds" },
+  {
+    name: "Power Banks",
+    icon: "battery-charging",
+    to: "/accessories",
+    categorySlug: "power-banks",
+  },
+  { name: "Phone Cases", icon: "shield", to: "/accessories", categorySlug: "cases" },
+  {
+    name: "Screen Protectors",
+    icon: "sparkles",
+    to: "/accessories",
+    categorySlug: "screen-protectors",
+  },
+  { name: "Other Accessories", icon: "package", to: "/accessories", categorySlug: "accessories" },
+  { name: "Deals", icon: "percent", to: "/deals" },
 ];
 
 export type FlashItem = {
@@ -206,7 +403,6 @@ export type FlashItem = {
   discount: number;
   rating: number;
   reviews: number;
-  sample: true;
 };
 
 export const TRUST_BADGES = [
@@ -215,24 +411,51 @@ export const TRUST_BADGES = [
   { icon: "headset", title: "Talk to a human", text: "Call or WhatsApp us any day" },
 ] as const;
 
-import pPhone from "@/assets/p-phone.jpg";
-import pEarbuds from "@/assets/p-earbuds.jpg";
-import pWatch from "@/assets/p-watch.jpg";
-import pPowerbank from "@/assets/p-powerbank.jpg";
-import pCase from "@/assets/p-case.jpg";
-import pCable from "@/assets/p-cable.jpg";
-
 /**
  * SAMPLE flash-sale items — placeholder prices, discounts and ratings for
  * layout only. Replace with real inventory from the database.
  */
 export const FLASH_SALES: FlashItem[] = [
-  { id: "fs-01", name: "Sample Smartphone X20", image: pPhone, price: 1299, oldPrice: 1599, discount: 19, rating: 4.5, reviews: 24, sample: true },
-  { id: "fs-02", name: "Sample Wireless Earbuds Pro", image: pEarbuds, price: 249, oldPrice: 349, discount: 29, rating: 4.4, reviews: 18, sample: true },
-  { id: "fs-03", name: "Sample Smartwatch Series 6", image: pWatch, price: 499, oldPrice: 650, discount: 23, rating: 4.6, reviews: 12, sample: true },
-  { id: "fs-04", name: "Sample 20,000mAh Power Bank", image: pPowerbank, price: 189, oldPrice: 260, discount: 27, rating: 4.3, reviews: 31, sample: true },
-  { id: "fs-05", name: "Sample Shockproof Case", image: pCase, price: 59, oldPrice: 85, discount: 31, rating: 4.2, reviews: 40, sample: true },
-  { id: "fs-06", name: "Sample Braided USB-C Cable", image: pCable, price: 39, oldPrice: 60, discount: 35, rating: 4.1, reviews: 22, sample: true },
+  {
+    id: "fs-01",
+    name: "iPhone 15 Pro",
+    image: "https://images.unsplash.com/photo-1695653422715-996ec3a0e03a",
+    price: 14500,
+    oldPrice: 15000,
+    discount: 3,
+    rating: 4.8,
+    reviews: 120,
+  },
+  {
+    id: "fs-02",
+    name: "Samsung Galaxy S24",
+    image: "https://images.unsplash.com/photo-1707010729792-51368c7e6c46",
+    price: 12000,
+    oldPrice: 12500,
+    discount: 4,
+    rating: 4.7,
+    reviews: 95,
+  },
+  {
+    id: "fs-03",
+    name: "Sony WH-1000XM5",
+    image: "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb",
+    price: 2300,
+    oldPrice: 2500,
+    discount: 8,
+    rating: 4.9,
+    reviews: 210,
+  },
+  {
+    id: "fs-04",
+    name: "Classic Suit",
+    image: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35",
+    price: 800,
+    oldPrice: 900,
+    discount: 11,
+    rating: 4.6,
+    reviews: 45,
+  },
 ];
 
 export const formatGHS = (n: number) =>

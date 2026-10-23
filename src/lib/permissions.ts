@@ -15,3 +15,16 @@ export function roleCan(role: AdminRole | null, perm: Permission) {
 }
 
 export const ROLE_LABEL: Record<AdminRole, string> = { super_admin: "Super Admin", admin: "Admin", staff: "Staff" };
+
+/**
+ * Turns Postgres/RLS failures into a message staff can act on. Write access is
+ * enforced by row level security, so a rejected mutation usually means the
+ * signed-in account lacks the permission (or the session expired).
+ */
+export function adminErrorMessage(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error ?? "");
+  if (/row-level security|permission denied|insufficient privilege|jwt|not authorized/i.test(message)) {
+    return "You don't have permission to make this change. Ask a store admin for access.";
+  }
+  return message || "Something went wrong. Please try again.";
+}

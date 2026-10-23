@@ -81,6 +81,23 @@ export const myRequestsQuery = (kind: RequestKind, userId: string) =>
 
 const clean = (v: string, max: number) => v.trim().slice(0, max) || null;
 
+/**
+ * Turns storage/RLS/network failures from public request forms into a message a
+ * customer can act on, mirroring the admin-side error mapping. The database owns
+ * write access, so a rejected insert usually means the session expired or the
+ * connection dropped mid-request.
+ */
+export function requestErrorMessage(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error ?? "");
+  if (/row-level security|permission denied|insufficient privilege|jwt|not authorized/i.test(message)) {
+    return "We couldn't save your request. Please refresh the page and try again, or contact us on WhatsApp.";
+  }
+  if (/failed to fetch|networkerror|network request failed|load failed|fetch/i.test(message)) {
+    return "We couldn't reach our server. Check your connection and try again.";
+  }
+  return "Something went wrong sending your request. Please try again or call us.";
+}
+
 export async function submitRepairRequest(input: {
   userId: string | null;
   name: string;
@@ -173,6 +190,23 @@ export async function submitSellRequest(input: {
     .single();
   if (error) throw error;
   return data.tracking_code;
+}
+
+export async function submitContactMessage(input: {
+  name: string;
+  phone: string;
+  email?: string;
+  subject?: string;
+  message: string;
+}): Promise<void> {
+  const { error } = await supabase.from("contact_messages").insert({
+    name: input.name.trim().slice(0, 100),
+    phone: clean(input.phone, 20),
+    email: clean(input.email ?? "", 255),
+    subject: clean(input.subject ?? "Website enquiry", 150),
+    message: input.message.trim().slice(0, 2000),
+  });
+  if (error) throw error;
 }
 
 export const DEVICE_CONDITIONS = [

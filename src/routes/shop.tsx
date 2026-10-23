@@ -1,11 +1,18 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { Container } from "@/components/site/Section";
 import { ProductGrid } from "@/components/site/ProductGrid";
-import { CATEGORIES } from "@/lib/site";
+import { useCategoryOptions } from "@/lib/catalog";
 
 export const Route = createFileRoute("/shop")({
+  validateSearch: (search: Record<string, unknown>): { q?: string; category?: string } => ({
+    ...(typeof search["q"] === "string" && search["q"]
+      ? { q: search["q"].slice(0, 80) }
+      : {}),
+    ...(typeof search["category"] === "string" && search["category"]
+      ? { category: search["category"].slice(0, 80) }
+      : {}),
+  }),
   head: () => ({
     meta: [
       { title: "Shop Phones & Accessories | iAURA Mobile Sunyani" },
@@ -27,8 +34,18 @@ export const Route = createFileRoute("/shop")({
 });
 
 function ShopPage() {
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<string>("all");
+  const navigate = useNavigate();
+  const { q = "", category = "all" } = Route.useSearch();
+  const { categories, idForSlug } = useCategoryOptions();
+
+  const updateSearch = (next: { q?: string; category?: string }) =>
+    navigate({
+      to: "/shop",
+      search: { q: next.q ?? q, category: next.category ?? category },
+      replace: true,
+    });
+
+  const categoryId = category === "all" ? undefined : (idForSlug(category) ?? undefined);
 
   return (
     <div className="py-10 sm:py-14">
@@ -48,8 +65,8 @@ function ShopPage() {
             <input
               id="shop-search"
               type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              value={q}
+              onChange={(e) => updateSearch({ q: e.target.value })}
               placeholder="Search products…"
               className="h-12 w-full rounded-xl border border-input bg-background pl-10 pr-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
@@ -60,11 +77,11 @@ function ShopPage() {
             <select
               id="shop-category"
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
+              onChange={(e) => updateSearch({ category: e.target.value })}
               className="h-12 w-full rounded-xl border border-input bg-background pl-10 pr-8 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-64"
             >
               <option value="all">All categories</option>
-              {CATEGORIES.map((c) => (
+              {categories.map((c) => (
                 <option key={c.slug} value={c.slug}>{c.name}</option>
               ))}
             </select>
@@ -74,8 +91,8 @@ function ShopPage() {
         <div className="mt-6">
           <ProductGrid
             filters={{
-              ...(query.trim() ? { search: query.trim() } : {}),
-              ...(category === "all" ? {} : { categorySlug: category }),
+              ...(q.trim() ? { search: q.trim() } : {}),
+              ...(categoryId ? { categoryId } : {}),
             }}
             emptyText="No products match yet. Try another search or category."
           />

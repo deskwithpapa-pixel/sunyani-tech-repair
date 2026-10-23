@@ -3,9 +3,17 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { adminErrorMessage } from "@/lib/permissions";
+import { AdminGuard } from "@/components/admin/AdminGuard";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/admin/categories")({ component: Categories });
+export const Route = createFileRoute("/admin/categories")({
+  component: () => (
+    <AdminGuard permission="manage_products" title="Categories">
+      <Categories />
+    </AdminGuard>
+  ),
+});
 
 const slugify = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -29,7 +37,7 @@ function Categories() {
       if (error) throw error;
     },
     onSuccess: () => { setName(""); toast.success("Category added"); done(); },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(adminErrorMessage(e)),
   });
   const update = useMutation({
     mutationFn: async ({ id, patch }: { id: string; patch: { name?: string; is_active?: boolean; sort_order?: number } }) => {
@@ -37,7 +45,7 @@ function Categories() {
       if (error) throw error;
     },
     onSuccess: done,
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(adminErrorMessage(e)),
   });
   const list = cats.data ?? [];
   const move = (i: number, dir: -1 | 1) => {

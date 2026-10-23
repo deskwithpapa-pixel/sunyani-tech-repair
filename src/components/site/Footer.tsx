@@ -1,8 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { MapPin, Phone } from "lucide-react";
-import { BUSINESS, CATEGORIES, NAV_LINKS } from "@/lib/site";
+import { BUSINESS, NAV_LINKS } from "@/lib/site";
+import { useCategoryOptions } from "@/lib/catalog";
 
 export function Footer() {
+  const { categories } = useCategoryOptions();
+
   return (
     <footer className="border-t border-border bg-surface">
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
@@ -39,7 +42,11 @@ export function Footer() {
             <ul className="mt-4 space-y-2.5 text-sm">
               {NAV_LINKS.map((l) => (
                 <li key={l.label}>
-                  <Link to={l.to} className="text-muted-foreground transition-colors hover:text-foreground">
+                  <Link
+                    to={l.to}
+                    {...(l.params ? { params: l.params } : {})}
+                    className="text-muted-foreground transition-colors hover:text-foreground"
+                  >
                     {l.label}
                   </Link>
                 </li>
@@ -50,9 +57,13 @@ export function Footer() {
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-foreground">Shop</p>
             <ul className="mt-4 space-y-2.5 text-sm">
-              {CATEGORIES.slice(0, 6).map((c) => (
+              {categories.slice(0, 6).map((c) => (
                 <li key={c.slug}>
-                  <Link to="/shop" className="text-muted-foreground transition-colors hover:text-foreground">
+                  <Link
+                    to="/category/$slug"
+                    params={{ slug: c.slug }}
+                    className="text-muted-foreground transition-colors hover:text-foreground"
+                  >
                     {c.name}
                   </Link>
                 </li>

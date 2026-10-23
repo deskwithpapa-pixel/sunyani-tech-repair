@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { CheckCircle2, Loader2, MessageCircle } from "lucide-react";
+import { toast } from "sonner";
 import { Container, Section, SectionHeading } from "@/components/site/Section";
 import { BUSINESS, DEVICE_BRANDS, whatsappLink } from "@/lib/site";
 import { DEVICE_CONDITIONS, STORAGE_OPTIONS, submitSellRequest } from "@/lib/requests";
@@ -41,7 +42,13 @@ function BuySellPage() {
 
   const submit = useMutation({
     mutationFn: submitSellRequest,
-    onSuccess: (code) => setTrackingCode(code),
+    onSuccess: (code) => {
+      setTrackingCode(code);
+      toast.success("Sell request received", {
+        description: `Your tracking code is ${code}.`,
+      });
+    },
+    onError: () => toast.error("Could not send your sell request. Please try again."),
   });
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {

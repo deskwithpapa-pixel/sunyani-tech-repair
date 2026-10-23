@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
-    "build": "vite build",
-    "build:dev": "vite build --mode development",
-    "preview": "vite preview",
+    "build": "vite build && node scripts/normalize-cloudflare-paths.mjs",
+    "build:dev": "vite build --mode development && node scripts/normalize-cloudflare-paths.mjs",
+    "preview": "wrangler dev --cwd .output",
+    "deploy": "wrangler deploy",
     "lint": "eslint .",
     "format": "prettier --write ."
   },
@@ -83,6 +84,7 @@
     "prettier": "^3.7.3",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.56.1",
-    "vite": "^8.2.0"
+    "vite": "^8.2.0",
+    "wrangler": "4.151.3"
   }
 }

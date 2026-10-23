@@ -1,8 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { AdminGuard } from "@/components/admin/AdminGuard";
 
-export const Route = createFileRoute("/admin/activity")({ component: Activity });
+export const Route = createFileRoute("/admin/activity")({
+  component: () => (
+    <AdminGuard permission="view_reports" title="Activity log">
+      <Activity />
+    </AdminGuard>
+  ),
+});
 
 function Activity() {
   const log = useQuery({

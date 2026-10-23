@@ -1,7 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ChevronRight } from "lucide-react";
+
 import { Container, Section, SectionHeading, PlaceholderNote } from "@/components/site/Section";
 import { ProductGrid } from "@/components/site/ProductGrid";
-import { CATEGORIES } from "@/lib/site";
+import { useCategoryOptions } from "@/lib/catalog";
+import { ACCESSORY_SLUGS } from "@/lib/site";
 
 export const Route = createFileRoute("/accessories")({
   head: () => ({
@@ -10,7 +13,7 @@ export const Route = createFileRoute("/accessories")({
       {
         name: "description",
         content:
-          "Chargers, cables, phone cases, screen protectors, earbuds, power banks and smartwatches at iAURA Mobile, Sunyani, Ghana.",
+          "Chargers, cables, phone cases, screen protectors, earbuds, power banks and smartwatches at iAURA Mobile in Sunyani, Ghana.",
       },
       { property: "og:title", content: "Phone Accessories | iAURA Mobile" },
       {
@@ -22,16 +25,23 @@ export const Route = createFileRoute("/accessories")({
   component: AccessoriesPage,
 });
 
-const ACCESSORY_SLUGS = ["chargers-cables", "cases", "screen-protectors", "earbuds", "power-banks", "smartwatches"];
-
 function AccessoriesPage() {
+  const { categories } = useCategoryOptions();
+
+  const accessoryCategories = categories.filter((c) => ACCESSORY_SLUGS.includes(c.slug));
+  const accessoryIds = accessoryCategories.map((c) => c.id).filter((id): id is string => Boolean(id));
 
   return (
     <>
       <div className="border-b border-border bg-surface">
         <Container className="py-12 sm:py-16">
-          <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground">
-            <Link to="/" className="hover:text-foreground">Home</Link> <span aria-hidden="true">/</span> Accessories
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground"
+          >
+            <Link to="/" className="hover:text-foreground">Home</Link>
+            <ChevronRight className="size-3" aria-hidden="true" />
+            <span className="text-foreground">Accessories</span>
           </nav>
           <h1 className="mt-3 font-display text-3xl font-extrabold sm:text-4xl">Accessories</h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
@@ -41,27 +51,43 @@ function AccessoriesPage() {
         </Container>
       </div>
 
-      <Section>
-        <SectionHeading eyebrow="Categories" title="What we stock" />
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {CATEGORIES.filter((c) => ACCESSORY_SLUGS.includes(c.slug)).map((c) => (
-            <div key={c.slug} className="rounded-2xl border border-border bg-card p-5 text-center shadow-[var(--shadow-card)]">
-              <span className="text-3xl" aria-hidden="true">{c.emoji}</span>
-              <p className="mt-3 text-sm font-semibold">{c.name}</p>
-            </div>
-          ))}
-        </div>
-      </Section>
+      {accessoryCategories.length > 0 ? (
+        <Section>
+          <SectionHeading eyebrow="Categories" title="What we stock" />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {accessoryCategories.map((c) => (
+              <Link
+                key={c.slug}
+                to="/category/$slug"
+                params={{ slug: c.slug }}
+                className="group rounded-2xl border border-border bg-card p-5 text-center shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-lift)]"
+              >
+                <span className="text-3xl" aria-hidden="true">{c.emoji}</span>
+                <p className="mt-3 text-sm font-semibold">{c.name}</p>
+                {c.description ? (
+                  <p className="mt-1 text-xs leading-snug text-muted-foreground">{c.description}</p>
+                ) : null}
+              </Link>
+            ))}
+          </div>
+        </Section>
+      ) : null}
 
       <Section muted>
         <SectionHeading
           eyebrow="Catalog preview"
-          title="Sample accessory listings"
-          description="Sample entries only — real products and prices follow once the catalog is verified."
+          title="Accessory listings"
+          description="Everything currently published in the accessory categories."
         />
-        <ProductGrid exclude={(slug) => slug === "smartphones"} />
+        <ProductGrid
+          filters={accessoryIds.length > 0 ? { categoryIds: accessoryIds } : {}}
+          emptyText="No products found in the accessory categories"
+        />
         <div className="mt-6">
-          <PlaceholderNote>No real product names, prices or stock levels have been published yet.</PlaceholderNote>
+          <PlaceholderNote>
+            Stock levels and pricing are updated as inventory is verified. Message us on WhatsApp to
+            confirm availability for a specific item.
+          </PlaceholderNote>
         </div>
       </Section>
     </>

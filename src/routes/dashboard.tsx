@@ -48,6 +48,7 @@ function DashboardPage() {
           <p className="text-sm text-muted-foreground">{user.email}</p>
         </div>
         <div className="flex gap-2">
+          <Button asChild variant="outline"><Link to="/wishlist">My wishlist</Link></Button>
           <Button asChild variant="outline"><Link to="/track-order">Track an order</Link></Button>
           <Button variant="ghost" onClick={() => signOut()}>Sign out</Button>
         </div>

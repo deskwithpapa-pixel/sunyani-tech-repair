@@ -1,9 +1,18 @@
-import { queryOptions } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
+import { CATEGORIES as FALLBACK_CATEGORIES } from "@/lib/site";
 
 export type Category = Database["public"]["Tables"]["categories"]["Row"];
 export type DbProduct = Database["public"]["Tables"]["products"]["Row"];
+
+/** Public bucket used for uploaded product imagery. */
+export const PRODUCT_IMAGE_BUCKET = "products";
+
+/** Supabase project URL (e.g. https://abc.supabase.co) — never a secret. */
+const SUPABASE_URL = (
+  import.meta.env["VITE_SUPABASE_URL"] ?? process.env["SUPABASE_URL"] ?? ""
+).replace(/\/+$/, "");
 
 export const effectivePrice = (p: Pick<DbProduct, "price" | "sale_price">) =>
   p.sale_price != null && p.sale_price < p.price ? p.sale_price : p.price;
@@ -13,7 +22,58 @@ export const discountPercent = (p: Pick<DbProduct, "price" | "sale_price">) =>
     ? Math.round(((p.price - p.sale_price) / p.price) * 100)
     : 0;
 
-export const productImage = (p: Pick<DbProduct, "images">) => p.images?.[0] ?? null;
+/**
+ * Normalises a stored image reference into a renderable URL.
+ *
+ * Handles absolute URLs (http/https/data), public Supabase storage URLs and
+ * bare storage paths (e.g. `abc-123.png` -> public storage object URL).
+ * Returns null when the value is empty or cannot be resolved.
+ */
+export const resolveImageUrl = (raw: string | null | undefined): string | null => {
+  const value = (raw ?? "").trim();
+  if (!value) return null;
+
+  if (/^(https?:|data:|blob:)/i.test(value)) return value;
+  if (value.startsWith("//")) return `https:${value}`;
+  if (value.startsWith("/")) return value;
+
+  if (!SUPABASE_URL) return null;
+
+  const path = value.replace(/^\/+/, "");
+  if (!path) return null;
+  return `${SUPABASE_URL}/storage/v1/object/public/${PRODUCT_IMAGE_BUCKET}/${path}`;
+};
+
+type ImageSource = {
+  images?: string[] | null;
+  image_url?: string | null;
+};
+
+/**
+ * Resolves the primary image for a product.
+ * Falls back through `images[]` then `image_url` and returns null when the
+ * product has no usable image so callers can render a placeholder.
+ */
+export const productImage = (p: ImageSource): string | null => {
+  const fromArray = (p.images ?? [])
+    .map((img) => resolveImageUrl(img))
+    .find((img): img is string => Boolean(img));
+  if (fromArray) return fromArray;
+  return resolveImageUrl(p.image_url);
+};
+
+/** All usable images for a product, de-duplicated and in order. */
+export const productImages = (p: ImageSource): string[] => {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of [...(p.images ?? []), p.image_url ?? null]) {
+    const url = resolveImageUrl(raw);
+    if (!url || seen.has(url)) continue;
+    seen.add(url);
+    out.push(url);
+  }
+  return out;
+};
 
 export const categoriesQuery = queryOptions({
   queryKey: ["categories"],
@@ -21,6 +81,7 @@ export const categoriesQuery = queryOptions({
     const { data, error } = await supabase
       .from("categories")
       .select("*")
+      .eq("is_active", true)
       .order("sort_order", { ascending: true });
     if (error) throw error;
     return data ?? [];
@@ -28,8 +89,103 @@ export const categoriesQuery = queryOptions({
   staleTime: 5 * 60_000,
 });
 
+/** Resolves a single category (by slug) so products can be filtered by its id. */
+export const categoryQuery = (slug: string) =>
+  queryOptions({
+    queryKey: ["category", slug],
+    queryFn: async (): Promise<Category | null> => {
+      const { data, error } = await supabase
+        .from("categories")
+        .select("*")
+        .eq("slug", slug)
+        .eq("is_active", true)
+        .maybeSingle();
+      if (error) throw error;
+      return data ?? null;
+    },
+    staleTime: 5 * 60_000,
+  });
+
+export type CategoryOption = {
+  id: string | null;
+  slug: string;
+  name: string;
+  description: string | null;
+  /** Lucide icon name from the database (may be empty). */
+  icon: string | null;
+  /** Emoji used as a visual fallback in menus. */
+  emoji: string;
+};
+
+const STATIC_SLUGS = new Set(FALLBACK_CATEGORIES.map((c) => c.slug));
+
+const emojiFor = (slug: string) => FALLBACK_CATEGORIES.find((c) => c.slug === slug)?.emoji ?? "📦";
+
+/**
+ * Categories for navigation and filters.
+ *
+ * Reads the live `categories` table (de-duplicated by name so a renamed
+ * legacy row cannot show twice) and falls back to the static list in
+ * `src/lib/site.ts` while the database is unreachable.
+ */
+export const useCategoryOptions = () => {
+  const { data, isPending, isError } = useQuery(categoriesQuery);
+
+  const fromDb: CategoryOption[] = [];
+  for (const c of data ?? []) {
+    const key = c.name.trim().toLowerCase();
+    const existing = fromDb.find((o) => o.name.trim().toLowerCase() === key);
+    if (!existing) {
+      fromDb.push({
+        id: c.id,
+        slug: c.slug,
+        name: c.name,
+        description: c.description,
+        icon: c.icon,
+        emoji: emojiFor(c.slug),
+      });
+      continue;
+    }
+    // Prefer the slug that matches the static list so both stay in sync.
+    if (STATIC_SLUGS.has(c.slug) && !STATIC_SLUGS.has(existing.slug)) {
+      existing.id = c.id;
+      existing.slug = c.slug;
+      existing.name = c.name;
+      existing.description = c.description;
+      existing.icon = c.icon;
+      existing.emoji = emojiFor(c.slug);
+    }
+  }
+
+  const categories: CategoryOption[] =
+    fromDb.length > 0
+      ? fromDb
+      : FALLBACK_CATEGORIES.map((c) => ({
+          id: null,
+          slug: c.slug,
+          name: c.name,
+          description: c.description,
+          icon: null,
+          emoji: c.emoji,
+        }));
+
+  return {
+    categories,
+    isPending,
+    isError,
+    /** Resolves a category id by slug — used for strict product filtering. */
+    idForSlug: (slug: string | undefined) =>
+      slug ? (categories.find((c) => c.slug === slug)?.id ?? null) : null,
+  };
+};
+
 export type ProductFilters = {
   search?: string;
+  /** Filter by resolved category id — strict, server-side isolation. */
+  categoryId?: string;
+  /** Filter across several resolved category ids. */
+  categoryIds?: string[];
+  /** Fallback slug filter (client side) when no category id is available. */
   categorySlug?: string;
   brand?: string;
   minPrice?: number;
@@ -38,6 +194,8 @@ export type ProductFilters = {
   sort?: "newest" | "price-asc" | "price-desc" | "name";
   featured?: boolean;
   flashDeal?: boolean;
+  /** Products on sale (sale_price set) or flagged as featured flash items. */
+  onSale?: boolean;
   limit?: number;
 };
 
@@ -51,12 +209,17 @@ export const productsQuery = (filters: ProductFilters = {}) =>
         const term = `%${filters.search}%`;
         q = q.or(`name.ilike.${term},brand.ilike.${term},description.ilike.${term}`);
       }
+      if (filters.categoryId) q = q.eq("category_id", filters.categoryId);
+      if (filters.categoryIds?.length) q = q.in("category_id", filters.categoryIds);
       if (filters.brand) q = q.eq("brand", filters.brand);
       if (filters.minPrice != null) q = q.gte("price", filters.minPrice);
       if (filters.maxPrice != null) q = q.lte("price", filters.maxPrice);
       if (filters.inStockOnly) q = q.gt("stock_quantity", 0);
       if (filters.featured) q = q.eq("is_featured", true);
       if (filters.flashDeal) q = q.eq("is_flash_deal", true);
+      if (filters.onSale && !filters.search) {
+        q = q.or("sale_price.not.is.null,is_flash_deal.eq.true");
+      }
       if (filters.limit) q = q.limit(filters.limit);
 
       switch (filters.sort) {

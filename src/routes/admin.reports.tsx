@@ -2,10 +2,17 @@ import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { AdminGuard } from "@/components/admin/AdminGuard";
 import { formatGHS } from "@/lib/site";
 import { STATUS_LABEL } from "@/lib/orders";
 
-export const Route = createFileRoute("/admin/reports")({ component: Reports });
+export const Route = createFileRoute("/admin/reports")({
+  component: () => (
+    <AdminGuard permission="view_reports" title="Reports">
+      <Reports />
+    </AdminGuard>
+  ),
+});
 
 function Reports() {
   const [days, setDays] = useState(30);

@@ -2,10 +2,17 @@ import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { AdminGuard } from "@/components/admin/AdminGuard";
 import { formatGHS } from "@/lib/site";
 import { STATUS_LABEL } from "@/lib/orders";
 
-export const Route = createFileRoute("/admin/customers")({ component: Customers });
+export const Route = createFileRoute("/admin/customers")({
+  component: () => (
+    <AdminGuard permission="manage_customers" title="Customers">
+      <Customers />
+    </AdminGuard>
+  ),
+});
 
 function Customers() {
   const [q, setQ] = useState("");

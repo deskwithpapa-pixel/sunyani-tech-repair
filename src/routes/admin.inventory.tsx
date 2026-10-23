@@ -3,9 +3,17 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { adminErrorMessage } from "@/lib/permissions";
+import { AdminGuard } from "@/components/admin/AdminGuard";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/admin/inventory")({ component: Inventory });
+export const Route = createFileRoute("/admin/inventory")({
+  component: () => (
+    <AdminGuard permission="manage_inventory" title="Inventory">
+      <Inventory />
+    </AdminGuard>
+  ),
+});
 
 function Inventory() {
   const qc = useQueryClient();
@@ -25,7 +33,7 @@ function Inventory() {
       if (error) throw error;
     },
     onSuccess: (_d, v) => { toast.success("Stock updated"); setEdits((e) => { const n = { ...e }; delete n[v.id]; return n; }); qc.invalidateQueries({ queryKey: ["admin"] }); },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(adminErrorMessage(e)),
   });
   const list = (items.data ?? []).filter((p) => !onlyLow || p.stock_quantity <= 3);
 

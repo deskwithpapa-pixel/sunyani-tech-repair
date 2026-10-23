@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { toast } from "sonner";
 import { Container, Section, PlaceholderNote } from "@/components/site/Section";
+import { submitContactMessage } from "@/lib/requests";
 import { BUSINESS, whatsappLink } from "@/lib/site";
 
 export const Route = createFileRoute("/contact")({
@@ -28,9 +30,12 @@ type Errors = Partial<Record<"name" | "phone" | "message", string>>;
 function ContactPage() {
   const [errors, setErrors] = useState<Errors>({});
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [waHref, setWaHref] = useState("");
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (sending) return;
     const data = new FormData(e.currentTarget);
     const get = (k: string) => String(data.get(k) ?? "").trim();
     const next: Errors = {};
@@ -40,14 +45,26 @@ function ContactPage() {
     setErrors(next);
     if (Object.keys(next).length) return;
 
-    window.open(
-      whatsappLink(
-        `Enquiry from the iAURA Mobile website:\nName: ${get("name")}\nPhone: ${get("phone")}\nMessage: ${get("message")}`,
-      ),
-      "_blank",
-      "noopener",
-    );
-    setSent(true);
+    const composed = `Enquiry from the iAURA Mobile website:\nName: ${get("name")}\nPhone: ${get("phone")}\nMessage: ${get("message")}`;
+    setSending(true);
+    try {
+      await submitContactMessage({
+        name: get("name"),
+        phone: get("phone"),
+        message: get("message"),
+      });
+      setWaHref(whatsappLink(composed));
+      setSent(true);
+      toast.success("Message sent", {
+        description: "We saved your enquiry and will get back to you shortly.",
+      });
+    } catch {
+      toast.error("Couldn't send your message", {
+        description: `Please check your connection and try again, or call ${BUSINESS.phoneDisplay}.`,
+      });
+    } finally {
+      setSending(false);
+    }
   }
 
   const fieldClass =
@@ -105,14 +122,25 @@ function ContactPage() {
             {sent ? (
               <div className="rounded-2xl border border-border bg-card p-8 shadow-[var(--shadow-card)]">
                 <CheckCircle2 className="size-8 text-brand-green" />
-                <h2 className="mt-4 text-xl font-bold">Message ready to send</h2>
+                <h2 className="mt-4 text-xl font-bold">Message sent</h2>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                  We opened WhatsApp with your message prepared — press send and we'll reply. You
-                  can also call {BUSINESS.phoneDisplay}.
+                  Thanks for reaching out. We saved your enquiry and will get back to you shortly.
+                  For a faster reply you can also continue on WhatsApp, or call{" "}
+                  {BUSINESS.phoneDisplay}.
                 </p>
-                <button type="button" onClick={() => setSent(false)} className="mt-6 rounded-xl border border-border px-5 py-2.5 text-sm font-semibold hover:bg-surface">
-                  Write another message
-                </button>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <a
+                    href={waHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90"
+                  >
+                    Continue on WhatsApp
+                  </a>
+                  <button type="button" onClick={() => setSent(false)} className="rounded-xl border border-border px-5 py-2.5 text-sm font-semibold hover:bg-surface">
+                    Write another message
+                  </button>
+                </div>
               </div>
             ) : (
               <form onSubmit={onSubmit} noValidate className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-card)] sm:p-8">
@@ -134,12 +162,12 @@ function ContactPage() {
                     {errors.message && <p className="mt-1.5 text-xs text-destructive">{errors.message}</p>}
                   </div>
                 </div>
-                <button type="submit" className="mt-6 w-full rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:w-auto">
-                  Send message
+                <button type="submit" disabled={sending} aria-busy={sending} className="mt-6 w-full rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60 sm:w-auto">
+                  {sending ? "Sending…" : "Send message"}
                 </button>
                 <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-                  Messages are delivered through WhatsApp for now. Saving enquiries in the customer
-                  database is being added next.
+                  Your message is saved for our team, and you can follow up on WhatsApp for a
+                  faster reply.
                 </p>
               </form>
             )}

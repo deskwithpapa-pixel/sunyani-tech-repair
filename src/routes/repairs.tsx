@@ -2,9 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { CheckCircle2, Loader2, MessageCircle } from "lucide-react";
+import { toast } from "sonner";
 import { Container, Section, SectionHeading, PlaceholderNote } from "@/components/site/Section";
 import { BUSINESS, DEVICE_BRANDS, REPAIR_ISSUES, whatsappLink } from "@/lib/site";
-import { submitRepairRequest } from "@/lib/requests";
+import { requestErrorMessage, submitRepairRequest } from "@/lib/requests";
 import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/repairs")({
@@ -42,11 +43,21 @@ function RepairsPage() {
 
   const submit = useMutation({
     mutationFn: submitRepairRequest,
-    onSuccess: (code) => setTrackingCode(code),
+    onSuccess: (code) => {
+      setTrackingCode(code);
+      toast.success("Repair request sent", {
+        description: `Your tracking code is ${code}. Keep it to follow the repair.`,
+      });
+    },
+    onError: (error: Error) =>
+      toast.error("Could not send your repair request", {
+        description: requestErrorMessage(error),
+      }),
   });
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submit.isPending) return;
     const form = e.currentTarget;
     const data = new FormData(form);
     const get = (k: string) => String(data.get(k) ?? "").trim();
@@ -197,17 +208,18 @@ function RepairsPage() {
 
                 {submit.isError && (
                   <p role="alert" className="mt-4 text-sm text-destructive">
-                    Something went wrong sending your request. Please try again or call {BUSINESS.phoneDisplay}.
+                    {requestErrorMessage(submit.error)}
                   </p>
                 )}
 
                 <button
                   type="submit"
                   disabled={submit.isPending}
+                  aria-busy={submit.isPending}
                   className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60 sm:w-auto"
                 >
                   {submit.isPending && <Loader2 className="size-4 animate-spin" />}
-                  Send repair request
+                  {submit.isPending ? "Sending request…" : "Send repair request"}
                 </button>
 
                 <p className="mt-4 text-xs leading-relaxed text-muted-foreground">

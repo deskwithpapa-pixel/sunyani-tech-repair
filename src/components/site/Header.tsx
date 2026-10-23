@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useId, useState, type FormEvent } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   ChevronDown,
   Heart,
@@ -17,10 +18,17 @@ import {
   LayoutDashboard,
   LogOut,
 } from "lucide-react";
-import { BUSINESS, CATEGORIES, NAV_LINKS, SECONDARY_NAV, whatsappLink } from "@/lib/site";
+import { BUSINESS, NAV_LINKS, SECONDARY_NAV, formatGHS, whatsappLink } from "@/lib/site";
+import { useCategoryOptions, wishlistQuery } from "@/lib/catalog";
 import { useAuth } from "@/lib/auth";
+import { useCart } from "@/lib/cart";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export function AnnouncementBar() {
   return (
@@ -31,7 +39,10 @@ export function AnnouncementBar() {
             <MapPin className="size-3.5 text-brand-green" />
             {BUSINESS.address}
           </span>
-          <a href={`tel:${BUSINESS.phoneTel}`} className="flex items-center gap-1.5 hover:text-foreground">
+          <a
+            href={`tel:${BUSINESS.phoneTel}`}
+            className="flex items-center gap-1.5 hover:text-foreground"
+          >
             <Phone className="size-3.5 text-primary" />
             {BUSINESS.phone.local}
           </a>
@@ -73,7 +84,9 @@ function Logo() {
       <span className="leading-tight">
         <span className="block font-display text-xl font-extrabold tracking-tight">
           <span className="text-brand-green">i</span>AURA{" "}
-          <span className="rounded-md bg-brand-green px-1.5 text-brand-green-foreground">MOBILE</span>
+          <span className="rounded-md bg-brand-green px-1.5 text-brand-green-foreground">
+            MOBILE
+          </span>
         </span>
         <span className="block text-[10px] font-medium tracking-wide text-muted-foreground">
           {BUSINESS.tagline}
@@ -83,32 +96,63 @@ function Logo() {
   );
 }
 
-function SearchBar({ className = "" }: { className?: string }) {
+function SearchBar({
+  className = "",
+  categories,
+}: {
+  className?: string;
+  categories: { slug: string; name: string }[];
+}) {
+  const navigate = useNavigate();
+  const [term, setTerm] = useState("");
+  const [category, setCategory] = useState("all");
+  const uid = useId().replace(/:/g, "");
+  const searchId = `site-search-${uid}`;
+  const categoryId = `search-cat-${uid}`;
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const query = term.trim();
+    navigate({
+      to: "/shop",
+      search: {
+        ...(query ? { q: query } : {}),
+        ...(category !== "all" ? { category } : {}),
+      },
+    });
+  }
+
   return (
     <form
       role="search"
-      onSubmit={(e) => e.preventDefault()}
+      onSubmit={onSubmit}
       className={`flex h-12 w-full items-stretch overflow-hidden rounded-xl border border-input bg-background ${className}`}
     >
-      <label htmlFor="site-search" className="sr-only">
+      <label htmlFor={searchId} className="sr-only">
         Search products, brands and categories
       </label>
       <input
-        id="site-search"
+        id={searchId}
         type="search"
+        value={term}
+        onChange={(e) => setTerm(e.target.value)}
         placeholder="Search products, brands and categories..."
         className="min-w-0 flex-1 px-4 text-sm outline-none"
       />
-      <label htmlFor="search-cat" className="sr-only">
+      <label htmlFor={categoryId} className="sr-only">
         Category
       </label>
       <select
-        id="search-cat"
+        id={categoryId}
+        value={category}
+        onChange={(e) => setCategory(e.target.value)}
         className="hidden border-l border-input bg-background px-3 text-sm text-muted-foreground outline-none sm:block"
       >
-        <option>All Categories</option>
-        {CATEGORIES.map((c) => (
-          <option key={c.slug}>{c.name}</option>
+        <option value="all">All Categories</option>
+        {categories.map((c) => (
+          <option key={c.slug} value={c.slug}>
+            {c.name}
+          </option>
         ))}
       </select>
       <button
@@ -126,7 +170,13 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const [cats, setCats] = useState(false);
   const { user, isAdmin, signOut } = useAuth();
+  const { categories } = useCategoryOptions();
+  const { count: cartCount, subtotal: cartSubtotal } = useCart();
+  const { data: wishlistItems } = useQuery(wishlistQuery(user?.id ?? null));
   const navigate = useNavigate();
+
+  const wishlistCount =
+    wishlistItems?.filter((item) => item.products?.status === "active").length ?? 0;
 
   const handleSignOut = async () => {
     await signOut();
@@ -139,7 +189,7 @@ export function Header() {
         <Logo />
 
         <div className="hidden flex-1 lg:block">
-          <SearchBar />
+          <SearchBar categories={categories} />
         </div>
 
         <div className="flex items-center gap-1 sm:gap-4">
@@ -149,7 +199,9 @@ export function Header() {
                 <button className="hidden items-center gap-2 text-left sm:flex">
                   <User className="size-6 text-muted-foreground" />
                   <span className="leading-tight">
-                    <span className="block text-sm font-semibold max-w-[150px] truncate">{user.email}</span>
+                    <span className="block text-sm font-semibold max-w-[150px] truncate">
+                      {user.email}
+                    </span>
                     <span className="block text-xs text-muted-foreground">My Account</span>
                   </span>
                 </button>
@@ -179,21 +231,30 @@ export function Header() {
             </Link>
           )}
 
-          <Link to="/dashboard" className="hidden items-center gap-2 md:flex" aria-label="Wishlist">
+          <Link to="/wishlist" className="hidden items-center gap-2 md:flex" aria-label="Wishlist">
             <span className="relative">
               <Heart className="size-6 text-muted-foreground" />
-              <span className="absolute -right-2 -top-2 grid size-4 place-items-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
-                0
-              </span>
+              {wishlistCount > 0 ? (
+                <span className="absolute -right-2 -top-2 grid size-4 place-items-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+                  {wishlistCount > 99 ? "99+" : wishlistCount}
+                </span>
+              ) : null}
             </span>
             <span className="text-sm font-semibold">Wishlist</span>
           </Link>
 
-          <Link to="/cart" className="flex items-center gap-2" aria-label="Cart">
+          <Link
+            to="/cart"
+            className="flex items-center gap-2"
+            aria-label={`Cart, ${cartCount} item${cartCount === 1 ? "" : "s"}, ${formatGHS(cartSubtotal)}`}
+          >
             <ShoppingCart className="size-6 text-muted-foreground" />
             <span className="hidden leading-tight sm:block">
               <span className="block text-sm font-semibold">Cart</span>
-              <span className="block text-xs font-bold text-brand-green">0.00</span>
+              <span className="block text-xs font-bold text-brand-green">
+                {cartCount > 0 ? `${cartCount} · ` : ""}
+                {formatGHS(cartSubtotal)}
+              </span>
             </span>
           </Link>
 
@@ -210,7 +271,7 @@ export function Header() {
       </div>
 
       <div className="px-4 pb-3 sm:px-6 lg:hidden">
-        <SearchBar />
+        <SearchBar categories={categories} />
       </div>
 
       {/* Purple main navigation */}
@@ -230,11 +291,12 @@ export function Header() {
               <ChevronDown className={`size-4 transition-transform ${cats ? "rotate-180" : ""}`} />
             </button>
             {cats ? (
-              <ul className="absolute left-0 top-full z-50 w-64 overflow-hidden rounded-xl border border-border bg-background py-1 text-foreground shadow-lift">
-                {CATEGORIES.map((c) => (
+              <ul className="absolute left-0 top-full z-50 max-h-[70vh] w-64 overflow-y-auto rounded-xl border border-border bg-background py-1 text-foreground shadow-lift">
+                {categories.map((c) => (
                   <li key={c.slug}>
                     <Link
-                      to="/shop"
+                      to="/category/$slug"
+                      params={{ slug: c.slug }}
                       onClick={() => setCats(false)}
                       className="flex items-center gap-2 px-4 py-2.5 text-sm transition-colors hover:bg-surface"
                     >
@@ -252,12 +314,13 @@ export function Header() {
               <Link
                 key={l.label}
                 to={l.to}
+                {...(l.params ? { params: l.params } : {})}
                 activeOptions={{ exact: true }}
                 activeProps={{ className: "text-brand-green" }}
                 className="relative py-4 text-sm font-semibold transition-colors hover:text-brand-green"
               >
                 {l.label}
-                {"hot" in l && l.hot ? (
+                {l.hot ? (
                   <span className="absolute -top-0.5 left-full ml-0.5 rounded-sm bg-destructive px-1 py-px text-[8px] font-bold uppercase leading-tight text-destructive-foreground">
                     Hot
                   </span>
@@ -278,11 +341,15 @@ export function Header() {
 
       {open ? (
         <div className="border-t border-border bg-background lg:hidden">
-          <nav aria-label="Mobile" className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-3 sm:px-6">
+          <nav
+            aria-label="Mobile"
+            className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-3 sm:px-6"
+          >
             {[...NAV_LINKS, ...SECONDARY_NAV].map((l) => (
               <Link
                 key={l.label}
                 to={l.to}
+                {...(l.params ? { params: l.params } : {})}
                 onClick={() => setOpen(false)}
                 activeOptions={{ exact: true }}
                 activeProps={{ className: "bg-surface text-primary" }}

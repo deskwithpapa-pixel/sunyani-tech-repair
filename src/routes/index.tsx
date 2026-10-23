@@ -27,7 +27,7 @@ import { BRANDS, BUSINESS, CATEGORY_SHORTCUTS, SERVICES, whatsappLink } from "@/
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "iAURA Mobile — Phone Repairs & Accessories in Sunyani, Ghana" },
+      { title: "iAURA Mobile" },
       {
         name: "description",
         content:

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="iAURA Mobile">
+  <defs>
+    <linearGradient id="brand" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#773788" />
+      <stop offset="1" stop-color="#4e2160" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#brand)" />
+  <circle cx="46" cy="18" r="4" fill="#1fed3b" />
+  <text
+    x="31"
+    y="47"
+    text-anchor="middle"
+    font-family="Poppins, Arial, sans-serif"
+    font-size="34"
+    font-weight="800"
+    fill="#ffffff"
+  >iA</text>
+  <rect x="14" y="52" width="36" height="3" rx="1.5" fill="#1fed3b" />
+</svg>

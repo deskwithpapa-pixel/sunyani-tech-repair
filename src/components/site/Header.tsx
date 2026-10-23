@@ -77,10 +77,7 @@ export function AnnouncementBar() {
 
 function Logo() {
   return (
-    <Link to="/" className="flex items-center gap-2.5" aria-label="iAURA Mobile home">
-      <span className="brand-gradient grid size-10 place-items-center rounded-xl font-display text-lg font-extrabold text-primary-foreground">
-        i
-      </span>
+    <Link to="/" className="flex items-center" aria-label="iAURA Mobile home">
       <span className="leading-tight">
         <span className="block font-display text-xl font-extrabold tracking-tight">
           <span className="text-brand-green">i</span>AURA{" "}

@@ -11,10 +11,7 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <div className="flex items-center gap-2.5">
-              <span className="brand-gradient grid size-9 place-items-center rounded-xl font-display text-base font-extrabold text-primary-foreground">
-                i
-              </span>
+            <div className="flex items-center">
               <span className="font-display text-lg font-extrabold tracking-tight">
                 iAURA<span className="text-brand-green">.</span>
               </span>

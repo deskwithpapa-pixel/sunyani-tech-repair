@@ -12,7 +12,9 @@ export const PRODUCT_IMAGE_BUCKET = "products";
 /** Supabase project URL (e.g. https://abc.supabase.co) — never a secret. */
 const SUPABASE_URL = (
   import.meta.env["VITE_SUPABASE_URL"] ?? process.env["SUPABASE_URL"] ?? ""
-).replace(/\/+$/, "");
+)
+  .trim()
+  .replace(/\/+$/, "");
 
 export const effectivePrice = (p: Pick<DbProduct, "price" | "sale_price">) =>
   p.sale_price != null && p.sale_price < p.price ? p.sale_price : p.price;

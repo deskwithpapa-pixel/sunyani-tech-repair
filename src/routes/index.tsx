@@ -31,13 +31,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "iAURA Mobile in Sunyani, Ghana: professional phone repairs, chargers, cases, earbuds, power banks, smartwatches and devices. Your Tech. Restored.",
+          "Ghana's Premier E-Commerce Platform for Rare Tech Imports, Smart Innovations, and Fast Doorstep Delivery Across All 16 Regions — iAURA Mobile in Sunyani, Ghana: professional phone repairs, chargers, cases, earbuds, power banks, smartwatches and devices. Your Tech. Restored.",
       },
       { property: "og:title", content: "iAURA Mobile — Your Tech. Restored." },
       {
         property: "og:description",
         content:
-          "Professional phone repairs, quality accessories, devices and trusted mobile technology solutions in Sunyani, Ghana.",
+          "Ghana's Premier E-Commerce Platform for Rare Tech Imports, Smart Innovations, and Fast Doorstep Delivery Across All 16 Regions. Professional phone repairs, quality accessories, devices and trusted mobile technology solutions in Sunyani, Ghana.",
       },
     ],
   }),

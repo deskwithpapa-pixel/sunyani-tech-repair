@@ -17,7 +17,7 @@ export function Footer() {
               </span>
             </div>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-              {BUSINESS.tagline} Professional mobile repairs, accessories and devices in{" "}
+              {BUSINESS.tagline} Ghana's Premier E-Commerce Platform for Rare Tech Imports, Smart Innovations, and Fast Doorstep Delivery Across All 16 Regions. Professional mobile repairs, accessories and devices in{" "}
               {BUSINESS.city}, {BUSINESS.country}.
             </p>
             <div className="mt-4 space-y-2 text-sm text-muted-foreground">

@@ -107,7 +107,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@type": "LocalBusiness",
           name: "iAURA Mobile",
           description:
-            "Professional mobile phone repairs, accessories and devices in Sunyani, Ghana.",
+            "Ghana's Premier E-Commerce Platform for Rare Tech Imports, Smart Innovations, and Fast Doorstep Delivery Across All 16 Regions. Professional mobile phone repairs, accessories and devices in Sunyani, Ghana.",
           telephone: "+233201801617",
           address: {
             "@type": "PostalAddress",

@@ -28,17 +28,17 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/pre-orders")({
   head: () => ({
     meta: [
-      { title: "Global Pre-Orders | Rare Tech Delivered to Ghana | iAURA Mobile" },
+      { title: "Global Pre-Orders | Rare Tech Imports to Ghana | iAURA Mobile" },
       {
         name: "description",
         content:
-          "Pre-order hard-to-find tech from global warehouses and have it delivered to Sunyani, Ghana. Clear landed prices, verified authenticity and 10-21 day delivery windows.",
+          "Ghana's Premier E-Commerce Platform for Rare Tech Imports. Pre-order hard-to-find tech from global warehouses with fast doorstep delivery across all 16 regions of Ghana. Clear landed prices, verified authenticity and 10-21 day delivery windows.",
       },
       { property: "og:title", content: "Global Pre-Orders | iAURA Mobile" },
       {
         property: "og:description",
         content:
-          "Ghana exclusive access to rare imports — spatial computers, foldables, gaming handhelds and creator gear.",
+          "Ghana's Premier E-Commerce Platform for Rare Tech Imports, Smart Innovations, and Fast Doorstep Delivery Across All 16 Regions — Ghana exclusive access to rare imports — spatial computers, foldables, gaming handhelds and creator gear.",
       },
     ],
   }),

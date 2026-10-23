@@ -2,7 +2,7 @@ import { useState, type SyntheticEvent } from "react";
 import { VideoOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const VIDEO_SRC = "/videos/ADS%201.mp4";
+const VIDEO_SRC = "/videos/ads-1.mp4";
 
 export function PromoVideoBanner({ className }: { className?: string }) {
   const [hasError, setHasError] = useState(false);

@@ -34,6 +34,7 @@ import { Route as TradeInRouteImport } from './routes/trade-in'
 import { Route as WishlistRouteImport } from './routes/wishlist'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminActivityRouteImport } from './routes/admin.activity'
+import { Route as AdminBulkImportRouteImport } from './routes/admin.bulk-import'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
 import { Route as AdminCustomersRouteImport } from './routes/admin.customers'
 import { Route as AdminInventoryRouteImport } from './routes/admin.inventory'
@@ -173,6 +174,11 @@ const AdminActivityRoute = AdminActivityRouteImport.update({
   path: '/activity',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminBulkImportRoute = AdminBulkImportRouteImport.update({
+  id: '/bulk-import',
+  path: '/bulk-import',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminCategoriesRoute = AdminCategoriesRouteImport.update({
   id: '/categories',
   path: '/categories',
@@ -264,6 +270,7 @@ export interface FileRoutesByFullPath {
   '/trade-in': typeof TradeInRoute
   '/wishlist': typeof WishlistRoute
   '/admin/activity': typeof AdminActivityRoute
+  '/admin/bulk-import': typeof AdminBulkImportRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/inventory': typeof AdminInventoryRoute
@@ -303,6 +310,7 @@ export interface FileRoutesByTo {
   '/trade-in': typeof TradeInRoute
   '/wishlist': typeof WishlistRoute
   '/admin/activity': typeof AdminActivityRoute
+  '/admin/bulk-import': typeof AdminBulkImportRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/inventory': typeof AdminInventoryRoute
@@ -344,6 +352,7 @@ export interface FileRoutesById {
   '/trade-in': typeof TradeInRoute
   '/wishlist': typeof WishlistRoute
   '/admin/activity': typeof AdminActivityRoute
+  '/admin/bulk-import': typeof AdminBulkImportRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/inventory': typeof AdminInventoryRoute
@@ -386,6 +395,7 @@ export interface FileRouteTypes {
     | '/trade-in'
     | '/wishlist'
     | '/admin/activity'
+    | '/admin/bulk-import'
     | '/admin/categories'
     | '/admin/customers'
     | '/admin/inventory'
@@ -425,6 +435,7 @@ export interface FileRouteTypes {
     | '/trade-in'
     | '/wishlist'
     | '/admin/activity'
+    | '/admin/bulk-import'
     | '/admin/categories'
     | '/admin/customers'
     | '/admin/inventory'
@@ -465,6 +476,7 @@ export interface FileRouteTypes {
     | '/trade-in'
     | '/wishlist'
     | '/admin/activity'
+    | '/admin/bulk-import'
     | '/admin/categories'
     | '/admin/customers'
     | '/admin/inventory'
@@ -686,6 +698,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminActivityRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/bulk-import': {
+      id: '/admin/bulk-import'
+      path: '/bulk-import'
+      fullPath: '/admin/bulk-import'
+      preLoaderRoute: typeof AdminBulkImportRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/categories': {
       id: '/admin/categories'
       path: '/categories'
@@ -782,6 +801,7 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminActivityRoute: typeof AdminActivityRoute
+  AdminBulkImportRoute: typeof AdminBulkImportRoute
   AdminCategoriesRoute: typeof AdminCategoriesRoute
   AdminCustomersRoute: typeof AdminCustomersRoute
   AdminInventoryRoute: typeof AdminInventoryRoute
@@ -798,6 +818,7 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminActivityRoute: AdminActivityRoute,
+  AdminBulkImportRoute: AdminBulkImportRoute,
   AdminCategoriesRoute: AdminCategoriesRoute,
   AdminCustomersRoute: AdminCustomersRoute,
   AdminInventoryRoute: AdminInventoryRoute,

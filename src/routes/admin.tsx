@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
-import { Loader2, LayoutDashboard, ShoppingBag, Package, Boxes, Users, Tags, Wrench, Star, Mail, BarChart3, History, Search, Settings } from "lucide-react";
+import { Loader2, LayoutDashboard, ShoppingBag, Package, Boxes, Users, Tags, Wrench, Star, Mail, BarChart3, History, Search, Settings, Upload } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { ROLE_LABEL, type Permission } from "@/lib/permissions";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,7 @@ const NAV: { to: string; label: string; icon: typeof Package; perm?: Permission 
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { to: "/admin/orders", label: "Orders", icon: ShoppingBag, perm: "manage_orders" },
   { to: "/admin/products", label: "Products", icon: Package, perm: "manage_products" },
+  { to: "/admin/bulk-import", label: "Bulk import", icon: Upload, perm: "manage_products" },
   { to: "/admin/inventory", label: "Inventory", icon: Boxes, perm: "manage_inventory" },
   { to: "/admin/customers", label: "Customers", icon: Users, perm: "manage_customers" },
   { to: "/admin/categories", label: "Categories", icon: Tags, perm: "manage_products" },

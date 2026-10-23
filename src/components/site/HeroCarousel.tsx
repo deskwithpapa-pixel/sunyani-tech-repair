@@ -6,8 +6,13 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Globe2,
+  Package,
   Percent,
+  Plane,
+  ShieldCheck,
   Smartphone,
+  Sparkles,
   Wrench,
   Zap,
 } from "lucide-react";
@@ -33,12 +38,12 @@ type Slide = {
   text: string;
   primary: {
     label: string;
-    to: "/shop" | "/deals" | "/repairs" | "/category/$slug";
+    to: "/shop" | "/deals" | "/repairs" | "/pre-orders" | "/category/$slug";
     params?: { slug: string };
   };
   secondary: {
     label: string;
-    to: "/shop" | "/deals" | "/repairs" | "/category/$slug";
+    to: "/shop" | "/deals" | "/repairs" | "/pre-orders" | "/category/$slug";
     params?: { slug: string };
   };
   image: string;
@@ -46,9 +51,24 @@ type Slide = {
   icon: typeof Smartphone;
   badge?: string;
   countdown?: boolean;
+  theme?: "preorder";
 };
 
 const SLIDES: Slide[] = [
+  {
+    id: "global-preorders",
+    theme: "preorder",
+    eyebrow: "Global Pre-Orders",
+    title: "Rare tech,",
+    highlight: "delivered to Ghana.",
+    text: "Hard-to-find devices sourced from verified global warehouses and delivered to Sunyani — with a clear landed price and a real delivery window.",
+    primary: { label: "Explore Rare Imports", to: "/pre-orders" },
+    secondary: { label: "Shop in-stock tech", to: "/shop" },
+    image: devicesImage,
+    alt: "Rare imported tech available through iAURA Global Pre-Orders",
+    icon: Globe2,
+    badge: "🌍 Ghana Exclusive: Hard-to-Find Tech Pre-Orders",
+  },
   {
     id: "flash-sale",
     eyebrow: "Flash Sale",
@@ -300,6 +320,7 @@ export function HeroCarousel({ className }: { className?: string }) {
 
   const slide = SLIDES[index] ?? DEFAULT_SLIDE;
   const Icon = slide.icon;
+  const isPreorder = slide.theme === "preorder";
 
   return (
     <section
@@ -326,21 +347,57 @@ export function HeroCarousel({ className }: { className?: string }) {
         pointerStart.current = null;
       }}
     >
-      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl bg-background shadow-[var(--shadow-card)]">
-        <div
-          className="pointer-events-none absolute -left-16 -top-16 size-48 rounded-full bg-brand-green/20 blur-2xl"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute bottom-0 right-0 size-56 rounded-full bg-primary/10 blur-3xl"
-          aria-hidden="true"
-        />
+      <div
+        className={cn(
+          "relative mx-auto max-w-7xl overflow-hidden rounded-3xl shadow-[var(--shadow-card)]",
+          isPreorder
+            ? "bg-gradient-to-br from-indigo-950 via-purple-900 to-fuchsia-800"
+            : "bg-background",
+        )}
+      >
+        {isPreorder ? (
+          <>
+            <div
+              className="pointer-events-none absolute -left-20 -top-20 size-64 rounded-full bg-amber-300/20 blur-3xl"
+              aria-hidden="true"
+            />
+            <div
+              className="pointer-events-none absolute -bottom-24 right-0 size-72 rounded-full bg-fuchsia-500/25 blur-3xl"
+              aria-hidden="true"
+            />
+            <div
+              className="pointer-events-none absolute inset-0 opacity-[0.12]"
+              aria-hidden="true"
+              style={{
+                backgroundImage:
+                  "radial-gradient(circle at 1px 1px, white 1px, transparent 0)",
+                backgroundSize: "24px 24px",
+              }}
+            />
+          </>
+        ) : (
+          <>
+            <div
+              className="pointer-events-none absolute -left-16 -top-16 size-48 rounded-full bg-brand-green/20 blur-2xl"
+              aria-hidden="true"
+            />
+            <div
+              className="pointer-events-none absolute bottom-0 right-0 size-56 rounded-full bg-primary/10 blur-3xl"
+              aria-hidden="true"
+            />
+          </>
+        )}
 
         <button
           type="button"
           aria-label="Previous slide"
           onClick={prev}
-          className="absolute left-3 top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-brand-green text-brand-green-foreground shadow-[var(--shadow-card)] transition-transform hover:scale-105 sm:left-4 sm:size-10"
+          className={cn(
+            "absolute left-3 top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-full shadow-[var(--shadow-card)] transition-transform hover:scale-105 sm:left-4 sm:size-10",
+            isPreorder
+              ? "bg-amber-300 text-indigo-950"
+              : "bg-brand-green text-brand-green-foreground",
+          )}
         >
           <ChevronLeft className="size-5" />
         </button>
@@ -348,7 +405,12 @@ export function HeroCarousel({ className }: { className?: string }) {
           type="button"
           aria-label="Next slide"
           onClick={next}
-          className="absolute right-3 top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-brand-green text-brand-green-foreground shadow-[var(--shadow-card)] transition-transform hover:scale-105 sm:right-4 sm:size-10"
+          className={cn(
+            "absolute right-3 top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-full shadow-[var(--shadow-card)] transition-transform hover:scale-105 sm:right-4 sm:size-10",
+            isPreorder
+              ? "bg-amber-300 text-indigo-950"
+              : "bg-brand-green text-brand-green-foreground",
+          )}
         >
           <ChevronRight className="size-5" />
         </button>
@@ -358,25 +420,53 @@ export function HeroCarousel({ className }: { className?: string }) {
           className="grid items-center gap-8 px-6 py-10 sm:px-12 lg:grid-cols-2 lg:gap-12 lg:py-14"
         >
           <div className="relative">
-            <span className="inline-flex items-center gap-2 rounded-full bg-brand-green/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-green">
+            <span
+              className={cn(
+                "inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider",
+                isPreorder
+                  ? "border border-white/20 bg-white/10 text-white backdrop-blur-sm"
+                  : "bg-brand-green/15 text-brand-green",
+              )}
+            >
               <Icon className="size-3.5" aria-hidden="true" />
               {slide.eyebrow}
             </span>
 
             {slide.badge ? (
-              <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-destructive px-3 py-1 text-xs font-bold uppercase tracking-wider text-destructive-foreground">
-                <Zap className="size-3.5" aria-hidden="true" />
+              <span
+                className={cn(
+                  "mt-4 inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider",
+                  isPreorder
+                    ? "bg-amber-300 text-indigo-950"
+                    : "bg-destructive text-destructive-foreground",
+                )}
+              >
+                {isPreorder ? (
+                  <Globe2 className="size-3.5" aria-hidden="true" />
+                ) : (
+                  <Zap className="size-3.5" aria-hidden="true" />
+                )}
                 {slide.badge}
               </span>
             ) : null}
 
-            <h2 className="mt-4 font-display text-3xl font-extrabold leading-[1.1] text-balance sm:text-4xl lg:text-5xl">
+            <h2
+              className={cn(
+                "mt-4 font-display text-3xl font-extrabold leading-[1.1] text-balance sm:text-4xl lg:text-5xl",
+                isPreorder && "text-white",
+              )}
+            >
               {slide.title}
               <br />
-              <span className="text-primary">{slide.highlight}</span>
+              <span className={isPreorder ? "text-amber-300" : "text-primary"}>{slide.highlight}</span>
             </h2>
 
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
+            <p
+              className={cn(
+                "mt-4 max-w-md text-sm leading-relaxed sm:text-base",
+                isPreorder ? "text-white/75" : "text-muted-foreground",
+              )}
+            >
               {slide.text}
             </p>
 
@@ -392,11 +482,35 @@ export function HeroCarousel({ className }: { className?: string }) {
               </div>
             ) : null}
 
+            {isPreorder ? (
+              <div className="mt-5 flex flex-wrap gap-2">
+                {[
+                  { icon: Clock, text: "7-21 day window" },
+                  { icon: Package, text: "Landed price included" },
+                  { icon: ShieldCheck, text: "Verified imports" },
+                  { icon: Plane, text: "Global warehouse" },
+                ].map((item) => (
+                  <span
+                    key={item.text}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur-sm"
+                  >
+                    <item.icon className="size-3.5" aria-hidden="true" />
+                    {item.text}
+                  </span>
+                ))}
+              </div>
+            ) : null}
+
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
                 to={slide.primary.to}
                 {...(slide.primary.params ? { params: slide.primary.params } : {})}
-                className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-transform hover:scale-[1.02] active:scale-[0.98]"
+                className={cn(
+                  "inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-transform hover:scale-[1.02] active:scale-[0.98]",
+                  isPreorder
+                    ? "bg-amber-300 text-indigo-950"
+                    : "bg-primary text-primary-foreground",
+                )}
               >
                 {slide.primary.label}
                 <ArrowRight className="size-4" />
@@ -404,20 +518,33 @@ export function HeroCarousel({ className }: { className?: string }) {
               <Link
                 to={slide.secondary.to}
                 {...(slide.secondary.params ? { params: slide.secondary.params } : {})}
-                className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-6 py-3 text-sm font-semibold transition-colors hover:bg-surface"
+                className={cn(
+                  "inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-colors",
+                  isPreorder
+                    ? "border border-white/25 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20"
+                    : "border border-border bg-background hover:bg-surface",
+                )}
               >
                 {slide.secondary.label}
               </Link>
             </div>
           </div>
 
-          <div className="relative overflow-hidden rounded-2xl bg-surface">
+          <div
+            className={cn(
+              "relative overflow-hidden rounded-2xl",
+              isPreorder ? "bg-white/5 ring-1 ring-white/15" : "bg-surface",
+            )}
+          >
             <img
               src={slide.image}
               alt={slide.alt}
               loading="lazy"
-              className="aspect-[4/3] w-full object-cover"
+              className={cn("aspect-[4/3] w-full object-cover", isPreorder && "opacity-95")}
             />
+            {isPreorder ? (
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-indigo-950/80 to-transparent" />
+            ) : null}
           </div>
         </div>
 
@@ -436,7 +563,13 @@ export function HeroCarousel({ className }: { className?: string }) {
               onClick={() => goTo(i)}
               className={cn(
                 "h-2.5 rounded-full transition-all",
-                i === index ? "w-8 bg-brand-green" : "w-2.5 bg-input hover:bg-brand-green/50",
+                i === index
+                  ? isPreorder
+                    ? "w-8 bg-amber-300"
+                    : "w-8 bg-brand-green"
+                  : isPreorder
+                    ? "w-2.5 bg-white/40 hover:bg-amber-300/70"
+                    : "w-2.5 bg-input hover:bg-brand-green/50",
               )}
             />
           ))}

@@ -22,6 +22,7 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DealsRouteImport } from './routes/deals'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PreOrdersRouteImport } from './routes/pre-orders'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as RepairsRouteImport } from './routes/repairs'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -108,6 +109,11 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PreOrdersRoute = PreOrdersRouteImport.update({
+  id: '/pre-orders',
+  path: '/pre-orders',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RegisterRoute = RegisterRouteImport.update({
@@ -235,6 +241,7 @@ export interface FileRoutesByFullPath {
   '/deals': typeof DealsRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/pre-orders': typeof PreOrdersRoute
   '/register': typeof RegisterRoute
   '/repairs': typeof RepairsRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -271,6 +278,7 @@ export interface FileRoutesByTo {
   '/deals': typeof DealsRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/pre-orders': typeof PreOrdersRoute
   '/register': typeof RegisterRoute
   '/repairs': typeof RepairsRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -309,6 +317,7 @@ export interface FileRoutesById {
   '/deals': typeof DealsRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/pre-orders': typeof PreOrdersRoute
   '/register': typeof RegisterRoute
   '/repairs': typeof RepairsRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -348,6 +357,7 @@ export interface FileRouteTypes {
     | '/deals'
     | '/forgot-password'
     | '/login'
+    | '/pre-orders'
     | '/register'
     | '/repairs'
     | '/reset-password'
@@ -384,6 +394,7 @@ export interface FileRouteTypes {
     | '/deals'
     | '/forgot-password'
     | '/login'
+    | '/pre-orders'
     | '/register'
     | '/repairs'
     | '/reset-password'
@@ -421,6 +432,7 @@ export interface FileRouteTypes {
     | '/deals'
     | '/forgot-password'
     | '/login'
+    | '/pre-orders'
     | '/register'
     | '/repairs'
     | '/reset-password'
@@ -459,6 +471,7 @@ export interface RootRouteChildren {
   DealsRoute: typeof DealsRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
+  PreOrdersRoute: typeof PreOrdersRoute
   RegisterRoute: typeof RegisterRoute
   RepairsRoute: typeof RepairsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -562,6 +575,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pre-orders': {
+      id: '/pre-orders'
+      path: '/pre-orders'
+      fullPath: '/pre-orders'
+      preLoaderRoute: typeof PreOrdersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/register': {
@@ -767,6 +787,7 @@ const rootRouteChildren: RootRouteChildren = {
   DealsRoute: DealsRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
+  PreOrdersRoute: PreOrdersRoute,
   RegisterRoute: RegisterRoute,
   RepairsRoute: RepairsRoute,
   ResetPasswordRoute: ResetPasswordRoute,

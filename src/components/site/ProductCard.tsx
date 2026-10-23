@@ -60,7 +60,7 @@ export function ProductCard({
   });
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-card)] transition-shadow duration-200 hover:shadow-[var(--shadow-lift)]">
+    <article className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-shadow duration-200 hover:shadow-[var(--shadow-lift)] md:rounded-2xl md:shadow-[var(--shadow-card)]">
       <Link
         to="/product/$slug"
         params={{ slug: product.slug }}
@@ -83,9 +83,9 @@ export function ProductCard({
         ) : null}
       </Link>
 
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="text-sm font-semibold leading-snug">
+      <div className="flex flex-1 flex-col gap-1.5 p-2.5 sm:gap-2 sm:p-4">
+        <div className="flex items-start justify-between gap-1.5 sm:gap-2">
+          <h3 className="text-xs font-semibold leading-snug line-clamp-2 sm:text-sm">
             <Link
               to="/product/$slug"
               params={{ slug: product.slug }}
@@ -103,28 +103,28 @@ export function ProductCard({
                 : `Save ${product.name} to wishlist`
             }
             aria-pressed={wishlisted}
-            className="grid size-8 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:text-primary"
+            className="grid size-6 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:text-primary sm:size-8"
           >
-            <Heart className={`size-4 ${wishlisted ? "fill-primary text-primary" : ""}`} />
+            <Heart className={`size-3.5 sm:size-4 ${wishlisted ? "fill-primary text-primary" : ""}`} />
           </button>
         </div>
 
-        {product.brand ? <p className="text-xs text-muted-foreground">{product.brand}</p> : null}
+        {product.brand ? <p className="hidden text-xs text-muted-foreground sm:block">{product.brand}</p> : null}
 
-        <p className="flex flex-wrap items-baseline gap-x-2">
-          <span className="whitespace-nowrap text-base font-bold">{formatGHS(price)}</span>
+        <p className="flex flex-wrap items-baseline gap-x-1.5 sm:gap-x-2">
+          <span className="whitespace-nowrap text-sm font-bold sm:text-base">{formatGHS(price)}</span>
           {discount > 0 ? (
-            <span className="whitespace-nowrap text-xs text-muted-foreground line-through">
+            <span className="whitespace-nowrap text-[10px] text-muted-foreground line-through sm:text-xs">
               {formatGHS(product.price)}
             </span>
           ) : null}
         </p>
 
-        <div className="mt-auto flex gap-2 pt-2">
+        <div className="mt-auto flex gap-1.5 pt-1.5 sm:gap-2 sm:pt-2">
           <Link
             to="/product/$slug"
             params={{ slug: product.slug }}
-            className="flex-1 rounded-xl border border-border px-3 py-2 text-center text-xs font-semibold transition-colors hover:bg-surface"
+            className="hidden flex-1 rounded-xl border border-border px-3 py-2 text-center text-xs font-semibold transition-colors hover:bg-surface sm:block"
           >
             Details
           </Link>
@@ -143,9 +143,9 @@ export function ProductCard({
               toast.success(`${product.name} added to cart`);
             }}
             aria-label={`Add ${product.name} to cart`}
-            className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            className="grid size-7 place-items-center rounded-lg bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:size-9 sm:rounded-xl"
           >
-            <ShoppingCart className="size-4" />
+            <ShoppingCart className="size-3.5 sm:size-4" />
           </button>
         </div>
       </div>

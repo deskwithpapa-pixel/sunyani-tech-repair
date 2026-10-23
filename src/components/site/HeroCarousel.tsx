@@ -326,7 +326,7 @@ export function HeroCarousel({ className }: { className?: string }) {
     <section
       aria-label="Featured highlights"
       aria-roledescription="carousel"
-      className={cn("bg-surface px-4 pt-6 sm:px-6 lg:px-8", className)}
+      className={cn("bg-surface px-3 pt-3 sm:px-6 lg:px-8 md:pt-6", className)}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -349,7 +349,7 @@ export function HeroCarousel({ className }: { className?: string }) {
     >
       <div
         className={cn(
-          "relative mx-auto max-w-7xl overflow-hidden rounded-3xl shadow-[var(--shadow-card)]",
+          "relative mx-auto max-w-7xl overflow-hidden rounded-2xl shadow-sm md:rounded-3xl md:shadow-[var(--shadow-card)]",
           isPreorder
             ? "bg-gradient-to-br from-indigo-950 via-purple-900 to-fuchsia-800"
             : "bg-background",
@@ -417,7 +417,7 @@ export function HeroCarousel({ className }: { className?: string }) {
 
         <div
           key={slide.id}
-          className="grid items-center gap-8 px-6 py-10 sm:px-12 lg:grid-cols-2 lg:gap-12 lg:py-14"
+          className="grid items-center gap-4 px-4 py-6 sm:px-8 md:gap-8 lg:grid-cols-2 lg:gap-12 lg:px-12 lg:py-14"
         >
           <div className="relative">
             <span
@@ -452,7 +452,7 @@ export function HeroCarousel({ className }: { className?: string }) {
 
             <h2
               className={cn(
-                "mt-4 font-display text-3xl font-extrabold leading-[1.1] text-balance sm:text-4xl lg:text-5xl",
+                "mt-3 font-display text-2xl font-extrabold leading-[1.1] text-balance sm:text-3xl md:mt-4 md:text-4xl lg:text-5xl",
                 isPreorder && "text-white",
               )}
             >
@@ -463,7 +463,7 @@ export function HeroCarousel({ className }: { className?: string }) {
 
             <p
               className={cn(
-                "mt-4 max-w-md text-sm leading-relaxed sm:text-base",
+                "mt-2 max-w-md text-xs leading-relaxed sm:text-sm md:mt-4 md:text-base",
                 isPreorder ? "text-white/75" : "text-muted-foreground",
               )}
             >
@@ -501,12 +501,12 @@ export function HeroCarousel({ className }: { className?: string }) {
               </div>
             ) : null}
 
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-4 flex flex-wrap gap-2 md:mt-6 md:gap-3">
               <Link
                 to={slide.primary.to}
                 {...(slide.primary.params ? { params: slide.primary.params } : {})}
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-transform hover:scale-[1.02] active:scale-[0.98]",
+                  "inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold transition-transform hover:scale-[1.02] active:scale-[0.98] md:px-6 md:py-3 md:text-sm",
                   isPreorder
                     ? "bg-amber-300 text-indigo-950"
                     : "bg-primary text-primary-foreground",
@@ -519,7 +519,7 @@ export function HeroCarousel({ className }: { className?: string }) {
                 to={slide.secondary.to}
                 {...(slide.secondary.params ? { params: slide.secondary.params } : {})}
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-colors",
+                  "inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold transition-colors md:px-6 md:py-3 md:text-sm",
                   isPreorder
                     ? "border border-white/25 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20"
                     : "border border-border bg-background hover:bg-surface",

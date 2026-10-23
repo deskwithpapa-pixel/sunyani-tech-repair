@@ -60,27 +60,27 @@ const SHORTCUT_ICONS = {
 
 function CategoryShortcuts() {
   return (
-    <div className="bg-surface px-4 pt-6 sm:px-6 lg:px-8">
-      <div className="relative mx-auto max-w-7xl rounded-3xl bg-background px-6 py-8 shadow-[var(--shadow-card)]">
-        <div className="grid grid-cols-3 gap-y-6 sm:grid-cols-5 lg:grid-cols-9">
-          {CATEGORY_SHORTCUTS.map((c) => {
+    <div className="bg-surface px-3 pt-4 sm:px-6 lg:px-8 md:pt-6">
+      <div className="relative mx-auto max-w-7xl rounded-2xl bg-background px-3 py-4 shadow-sm md:rounded-3xl md:px-6 md:py-8 md:shadow-[var(--shadow-card)]">
+        <div className="grid grid-cols-4 gap-y-4 sm:grid-cols-5 lg:grid-cols-9 md:gap-y-6">
+          {CATEGORY_SHORTCUTS.slice(0, 8).map((c) => {
             const Icon = SHORTCUT_ICONS[c.icon as keyof typeof SHORTCUT_ICONS] ?? Package;
             const isDeal = c.icon === "percent";
             const inner = (
               <>
                 <span
-                  className={`grid size-16 place-items-center rounded-full transition-all group-hover:-translate-y-0.5 group-hover:shadow-[var(--shadow-lift)] sm:size-20 ${
+                  className={`grid size-12 place-items-center rounded-full transition-all group-hover:-translate-y-0.5 group-hover:shadow-[var(--shadow-lift)] sm:size-16 md:size-20 ${
                     isDeal
                       ? "bg-destructive text-destructive-foreground"
                       : "bg-brand-green/15 text-primary"
                   }`}
                 >
-                  <Icon className="size-7" />
+                  <Icon className="size-5 sm:size-6 md:size-7" />
                 </span>
-                <span className="max-w-20 text-xs font-semibold leading-tight">{c.name}</span>
+                <span className="max-w-16 text-[10px] font-semibold leading-tight text-center sm:max-w-20 sm:text-xs">{c.name}</span>
               </>
             );
-            const className = "group flex flex-col items-center gap-2.5 text-center";
+            const className = "group flex flex-col items-center gap-1.5 text-center md:gap-2.5";
             return c.categorySlug ? (
               <Link
                 key={c.name}
@@ -126,7 +126,7 @@ function TrustStrip() {
     { icon: Headset, title: "24/7 Support", text: <>We're always here to help</> },
   ];
   return (
-    <div className="bg-surface px-4 py-6 sm:px-6 lg:px-8">
+    <div className="hidden bg-surface px-4 py-6 sm:px-6 lg:px-8 md:block">
       <div className="mx-auto grid max-w-7xl gap-6 rounded-3xl bg-background px-6 py-8 shadow-[var(--shadow-card)] sm:grid-cols-3">
         {items.map((t) => (
           <div key={t.title} className="flex items-center gap-4">
@@ -161,7 +161,7 @@ function HomePage() {
       <TrustStrip />
 
       {/* Services */}
-      <Section>
+      <Section className="hidden md:block">
         <SectionHeading
           eyebrow="What we do"
           title="Services built around your device"
@@ -200,16 +200,21 @@ function HomePage() {
           title="Featured products"
           description="Our latest arrivals — genuine devices and accessories, with live prices and stock."
           action={
-            <Link to="/shop" className="text-sm font-semibold text-primary hover:underline">
+            <Link to="/shop" className="hidden text-sm font-semibold text-primary hover:underline md:inline">
               Browse the shop
             </Link>
           }
         />
         <ProductGrid filters={{ limit: 8 }} />
+        <div className="mt-4 text-center md:hidden">
+          <Link to="/shop" className="text-sm font-semibold text-primary hover:underline">
+            Browse the shop
+          </Link>
+        </div>
       </Section>
 
       {/* Repair CTA */}
-      <Section>
+      <Section className="hidden md:block">
         <div className="brand-gradient overflow-hidden rounded-3xl px-6 py-12 text-primary-foreground sm:px-12">
           <div className="flex flex-col items-start gap-8 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-xl">
@@ -242,7 +247,7 @@ function HomePage() {
       </Section>
 
       {/* Brands */}
-      <Section muted>
+      <Section muted className="hidden md:block">
         <SectionHeading
           align="center"
           eyebrow="Devices"
@@ -262,7 +267,7 @@ function HomePage() {
       </Section>
 
       {/* Final CTA */}
-      <Section>
+      <Section className="hidden md:block">
         <div className="rounded-3xl border border-border bg-card px-6 py-12 text-center shadow-[var(--shadow-card)] sm:px-12">
           <h2 className="text-2xl font-bold text-balance sm:text-3xl">
             Visit us in {BUSINESS.city} — {BUSINESS.tagline}

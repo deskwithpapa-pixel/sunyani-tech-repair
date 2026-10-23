@@ -28,9 +28,9 @@ export function ProductGrid({
 
   if (isLoading)
     return (
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-surface" />
+          <div key={i} className="aspect-[3/4] animate-pulse rounded-xl bg-surface md:rounded-2xl" />
         ))}
       </div>
     );
@@ -58,7 +58,7 @@ export function ProductGrid({
     );
 
   return (
-    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
       {rows.map((p) => (
         <ProductCard key={p.id} product={p} wishlisted={saved.has(p.id)} />
       ))}

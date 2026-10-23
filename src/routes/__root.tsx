@@ -158,9 +158,11 @@ function RootComponent() {
         <CartProvider>
           <ScrollToTop />
           <div className="flex min-h-screen flex-col">
-            <AnnouncementBar />
+            <div className="hidden md:block">
+              <AnnouncementBar />
+            </div>
             <Header />
-            <main className="flex-1">
+            <main className="flex-1 pb-14 md:pb-0">
               <Outlet />
             </main>
             <Footer />

@@ -24,6 +24,8 @@ import {
   MapPinned,
   Sparkles,
   LayoutGrid,
+  Home,
+  Grid,
 } from "lucide-react";
 import { BUSINESS, NAV_LINKS, SECONDARY_NAV, formatGHS, whatsappLink } from "@/lib/site";
 import { useCategoryOptions, wishlistQuery } from "@/lib/catalog";
@@ -31,11 +33,12 @@ import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
 import { Button } from "@/components/ui/button";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 
 export function AnnouncementBar() {
   return (
@@ -203,70 +206,157 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-background shadow-card">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-3 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-50 bg-background shadow-sm">
+      {/* Mobile App Bar - 56px */}
+      <div className="flex h-14 items-center justify-between gap-2 px-3 md:hidden">
         <Logo />
-
-        <div className="hidden flex-1 lg:block">
-          <SearchBar categories={categories} />
-        </div>
-
-        <div className="flex items-center gap-1 sm:gap-4">
-          {user ? (
-            <div className="relative hidden sm:block" ref={(el) => { /* use effect below */ }}>
-              <MyAccountDropdown user={user} isAdmin={isAdmin} signOut={handleSignOut} />
-            </div>
-          ) : (
-            <Link to="/login" className="hidden items-center gap-2 text-left sm:flex">
-              <User className="size-6 text-muted-foreground" />
-              <span className="leading-tight">
-                <span className="block text-sm font-semibold">My Account</span>
-                <span className="block text-xs text-muted-foreground">Sign in / Register</span>
-              </span>
-            </Link>
-          )}
-
-          <Link to="/wishlist" className="hidden items-center gap-2 md:flex" aria-label="Wishlist">
-            <span className="relative">
-              <Heart className="size-6 text-muted-foreground" />
-              {wishlistCount > 0 ? (
-                <span className="absolute -right-2 -top-2 grid size-4 place-items-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
-                  {wishlistCount > 99 ? "99+" : wishlistCount}
-                </span>
-              ) : null}
-            </span>
-            <span className="text-sm font-semibold">Wishlist</span>
+        <div className="flex items-center gap-1">
+          <Link
+            to="/shop"
+            aria-label="Search"
+            className="grid size-9 place-items-center rounded-lg text-foreground"
+          >
+            <Search className="size-5" />
           </Link>
-
           <Link
             to="/cart"
-            className="flex items-center gap-2"
-            aria-label={`Cart, ${cartCount} item${cartCount === 1 ? "" : "s"}, ${formatGHS(cartSubtotal)}`}
+            aria-label={`Cart, ${cartCount} items`}
+            className="relative grid size-9 place-items-center rounded-lg text-foreground"
           >
-            <ShoppingCart className="size-6 text-muted-foreground" />
-            <span className="hidden leading-tight sm:block">
-              <span className="block text-sm font-semibold">Cart</span>
-              <span className="block text-xs font-bold text-brand-green">
-                {cartCount > 0 ? `${cartCount} · ` : ""}
-                {formatGHS(cartSubtotal)}
+            <ShoppingCart className="size-5" />
+            {cartCount > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 grid min-w-4 h-4 place-items-center rounded-full bg-brand-green px-1 text-[9px] font-bold text-brand-green-foreground">
+                {cartCount > 99 ? "99" : cartCount}
               </span>
-            </span>
+            )}
           </Link>
-
-          <button
-            type="button"
-            aria-label={open ? "Close menu" : "Open menu"}
-            aria-expanded={open}
-            onClick={() => setOpen((v) => !v)}
-            className="grid size-10 place-items-center rounded-xl text-foreground lg:hidden"
-          >
-            {open ? <X className="size-5" /> : <Menu className="size-5" />}
-          </button>
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+              <button
+                type="button"
+                aria-label="Menu"
+                className="grid size-9 place-items-center rounded-lg text-foreground"
+              >
+                <Menu className="size-5" />
+              </button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-[85vw] max-w-sm p-0">
+              <SheetHeader className="border-b border-border p-4">
+                <SheetTitle className="text-left">
+                  <Logo />
+                </SheetTitle>
+              </SheetHeader>
+              <nav className="flex flex-col overflow-y-auto">
+                {user ? (
+                  <div className="border-b border-border p-3">
+                    <p className="mb-2 px-2 text-xs font-semibold text-muted-foreground">My Account</p>
+                    <Link to="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm">
+                      <LayoutGrid className="size-4" /> Dashboard
+                    </Link>
+                    <Link to="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm">
+                      <Package className="size-4" /> Orders
+                    </Link>
+                    <Link to="/account" search={{ tab: "pre-orders" }} onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm">
+                      <Sparkles className="size-4" /> Pre-Orders
+                    </Link>
+                    <Link to="/wishlist" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm">
+                      <Heart className="size-4" /> Wishlist
+                    </Link>
+                    {isAdmin && (
+                      <Link to="/admin" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm">
+                        <LayoutDashboard className="size-4" /> Admin
+                      </Link>
+                    )}
+                    <button onClick={() => { setOpen(false); handleSignOut(); }} className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm">
+                      <LogOut className="size-4" /> Sign Out
+                    </button>
+                  </div>
+                ) : (
+                  <div className="border-b border-border p-3">
+                    <Link to="/login" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-semibold">
+                      <User className="size-4" /> Sign in / Register
+                    </Link>
+                  </div>
+                )}
+                <div className="p-3">
+                  <p className="mb-2 px-2 text-xs font-semibold text-muted-foreground">Menu</p>
+                  {[...NAV_LINKS, ...SECONDARY_NAV].map((l) => (
+                    <Link
+                      key={l.label}
+                      to={l.to}
+                      {...(l.params ? { params: l.params } : {})}
+                      onClick={() => setOpen(false)}
+                      className="flex items-center justify-between rounded-lg px-2 py-2 text-sm"
+                    >
+                      {l.label}
+                      {l.hot && l.label === "Pre-Orders" ? (
+                        <span className="rounded-sm bg-destructive px-1 py-px text-[8px] font-bold uppercase text-destructive-foreground">Hot</span>
+                      ) : null}
+                    </Link>
+                  ))}
+                </div>
+              </nav>
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
 
-      <div className="px-4 pb-3 sm:px-6 lg:hidden">
-        <SearchBar categories={categories} />
+      {/* Desktop Header */}
+      <div className="hidden md:block">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-3 sm:px-6 lg:px-8">
+          <Logo />
+
+          <div className="hidden flex-1 lg:block">
+            <SearchBar categories={categories} />
+          </div>
+
+          <div className="flex items-center gap-1 sm:gap-4">
+            {user ? (
+              <div className="relative hidden sm:block">
+                <MyAccountDropdown user={user} isAdmin={isAdmin} signOut={handleSignOut} />
+              </div>
+            ) : (
+              <Link to="/login" className="hidden items-center gap-2 text-left sm:flex">
+                <User className="size-6 text-muted-foreground" />
+                <span className="leading-tight">
+                  <span className="block text-sm font-semibold">My Account</span>
+                  <span className="block text-xs text-muted-foreground">Sign in / Register</span>
+                </span>
+              </Link>
+            )}
+
+            <Link to="/wishlist" className="hidden items-center gap-2 md:flex" aria-label="Wishlist">
+              <span className="relative">
+                <Heart className="size-6 text-muted-foreground" />
+                {wishlistCount > 0 ? (
+                  <span className="absolute -right-2 -top-2 grid size-4 place-items-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+                    {wishlistCount > 99 ? "99+" : wishlistCount}
+                  </span>
+                ) : null}
+              </span>
+              <span className="text-sm font-semibold">Wishlist</span>
+            </Link>
+
+            <Link
+              to="/cart"
+              className="flex items-center gap-2"
+              aria-label={`Cart, ${cartCount} item${cartCount === 1 ? "" : "s"}, ${formatGHS(cartSubtotal)}`}
+            >
+              <ShoppingCart className="size-6 text-muted-foreground" />
+              <span className="hidden leading-tight sm:block">
+                <span className="block text-sm font-semibold">Cart</span>
+                <span className="block text-xs font-bold text-brand-green">
+                  {cartCount > 0 ? `${cartCount} · ` : ""}
+                  {formatGHS(cartSubtotal)}
+                </span>
+              </span>
+            </Link>
+          </div>
+        </div>
+
+        <div className="px-4 pb-3 sm:px-6 lg:hidden">
+          <SearchBar categories={categories} />
+        </div>
       </div>
 
       {/* Purple main navigation */}

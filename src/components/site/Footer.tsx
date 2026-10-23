@@ -1,93 +1,186 @@
 import { Link } from "@tanstack/react-router";
-import { MapPin, Phone } from "lucide-react";
-import { BUSINESS, NAV_LINKS } from "@/lib/site";
+import { MapPin, Phone, MessageCircle } from "lucide-react";
+import { BUSINESS, NAV_LINKS, whatsappLink } from "@/lib/site";
 import { useCategoryOptions } from "@/lib/catalog";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 
 export function Footer() {
   const { categories } = useCategoryOptions();
 
   return (
-    <footer className="border-t border-border bg-surface">
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <div className="flex items-center">
-              <span className="font-display text-lg font-extrabold tracking-tight">
-                iAURA<span className="text-brand-green">.</span>
-              </span>
-            </div>
-            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-              {BUSINESS.tagline} Ghana's Premier E-Commerce Platform for Rare Tech Imports, Smart Innovations, and Fast Doorstep Delivery Across All 16 Regions. Professional mobile repairs, accessories and devices in{" "}
-              {BUSINESS.city}, {BUSINESS.country}.
-            </p>
-            <div className="mt-4 space-y-2 text-sm text-muted-foreground">
-              <p className="flex items-start gap-2">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-primary" />
-                {BUSINESS.address}
+    <>
+      <footer className="border-t border-border bg-surface pb-16 md:pb-0">
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+          {/* Mobile - Accordion */}
+          <div className="md:hidden">
+            <div className="mb-6">
+              <div className="flex items-center">
+                <span className="font-display text-lg font-extrabold tracking-tight">
+                  iAURA<span className="text-brand-green">.</span>
+                </span>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                {BUSINESS.tagline}
               </p>
-              <p className="flex items-center gap-2">
-                <Phone className="size-4 shrink-0 text-primary" />
-                <a href={`tel:${BUSINESS.phoneTel}`} className="hover:text-foreground">
-                  {BUSINESS.phoneDisplay}
-                </a>
+              <div className="mt-3 space-y-1.5 text-xs text-muted-foreground">
+                <p className="flex items-start gap-2">
+                  <MapPin className="mt-0.5 size-3.5 shrink-0 text-primary" />
+                  {BUSINESS.address}
+                </p>
+                <p className="flex items-center gap-2">
+                  <Phone className="size-3.5 shrink-0 text-primary" />
+                  <a href={`tel:${BUSINESS.phoneTel}`} className="hover:text-foreground">
+                    {BUSINESS.phoneDisplay}
+                  </a>
+                </p>
+              </div>
+            </div>
+
+            <Accordion type="multiple" className="w-full">
+              <AccordionItem value="about">
+                <AccordionTrigger className="text-sm font-semibold">About Us</AccordionTrigger>
+                <AccordionContent>
+                  <ul className="space-y-2 text-sm">
+                    <li><Link to="/contact" className="text-muted-foreground">Contact us</Link></li>
+                    <li><Link to="/track-order" className="text-muted-foreground">Track an order</Link></li>
+                    <li><Link to="/track-repair" className="text-muted-foreground">Track a repair</Link></li>
+                  </ul>
+                </AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="store">
+                <AccordionTrigger className="text-sm font-semibold">Store Locations</AccordionTrigger>
+                <AccordionContent>
+                  <p className="text-sm text-muted-foreground">
+                    {BUSINESS.address}, {BUSINESS.city}, {BUSINESS.country}
+                  </p>
+                  <p className="mt-2 text-xs text-muted-foreground">Hours: {BUSINESS.hours}</p>
+                </AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="policies">
+                <AccordionTrigger className="text-sm font-semibold">Policies</AccordionTrigger>
+                <AccordionContent>
+                  <ul className="space-y-2 text-sm">
+                    <li><Link to="/login" className="text-muted-foreground">Sign in</Link></li>
+                    <li><Link to="/register" className="text-muted-foreground">Create account</Link></li>
+                    {categories.slice(0, 4).map((c) => (
+                      <li key={c.slug}>
+                        <Link to="/category/$slug" params={{ slug: c.slug }} className="text-muted-foreground">
+                          {c.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+          </div>
+
+          {/* Desktop */}
+          <div className="hidden gap-10 md:grid sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <div className="flex items-center">
+                <span className="font-display text-lg font-extrabold tracking-tight">
+                  iAURA<span className="text-brand-green">.</span>
+                </span>
+              </div>
+              <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+                {BUSINESS.tagline} Ghana's Premier E-Commerce Platform for Rare Tech Imports, Smart Innovations, and Fast Doorstep Delivery Across All 16 Regions. Professional mobile repairs, accessories and devices in{" "}
+                {BUSINESS.city}, {BUSINESS.country}.
+              </p>
+              <div className="mt-4 space-y-2 text-sm text-muted-foreground">
+                <p className="flex items-start gap-2">
+                  <MapPin className="mt-0.5 size-4 shrink-0 text-primary" />
+                  {BUSINESS.address}
+                </p>
+                <p className="flex items-center gap-2">
+                  <Phone className="size-4 shrink-0 text-primary" />
+                  <a href={`tel:${BUSINESS.phoneTel}`} className="hover:text-foreground">
+                    {BUSINESS.phoneDisplay}
+                  </a>
+                </p>
+              </div>
+            </div>
+
+            <nav aria-label="Explore">
+              <p className="text-xs font-semibold uppercase tracking-wider text-foreground">Explore</p>
+              <ul className="mt-4 space-y-2.5 text-sm">
+                {NAV_LINKS.map((l) => (
+                  <li key={l.label}>
+                    <Link
+                      to={l.to}
+                      {...(l.params ? { params: l.params } : {})}
+                      className="text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-foreground">Shop</p>
+              <ul className="mt-4 space-y-2.5 text-sm">
+                {categories.slice(0, 6).map((c) => (
+                  <li key={c.slug}>
+                    <Link
+                      to="/category/$slug"
+                      params={{ slug: c.slug }}
+                      className="text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      {c.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-foreground">Account & Support</p>
+              <ul className="mt-4 space-y-2.5 text-sm">
+                <li><Link to="/login" className="text-muted-foreground transition-colors hover:text-foreground">Sign in</Link></li>
+                <li><Link to="/register" className="text-muted-foreground transition-colors hover:text-foreground">Create account</Link></li>
+                <li><Link to="/track-repair" className="text-muted-foreground transition-colors hover:text-foreground">Track a repair</Link></li>
+                <li><Link to="/track-order" className="text-muted-foreground transition-colors hover:text-foreground">Track an order</Link></li>
+                <li><Link to="/contact" className="text-muted-foreground transition-colors hover:text-foreground">Contact us</Link></li>
+              </ul>
+              <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
+                Opening hours: {BUSINESS.hours}
               </p>
             </div>
           </div>
 
-          <nav aria-label="Explore">
-            <p className="text-xs font-semibold uppercase tracking-wider text-foreground">Explore</p>
-            <ul className="mt-4 space-y-2.5 text-sm">
-              {NAV_LINKS.map((l) => (
-                <li key={l.label}>
-                  <Link
-                    to={l.to}
-                    {...(l.params ? { params: l.params } : {})}
-                    className="text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-foreground">Shop</p>
-            <ul className="mt-4 space-y-2.5 text-sm">
-              {categories.slice(0, 6).map((c) => (
-                <li key={c.slug}>
-                  <Link
-                    to="/category/$slug"
-                    params={{ slug: c.slug }}
-                    className="text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    {c.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-foreground">Account & Support</p>
-            <ul className="mt-4 space-y-2.5 text-sm">
-              <li><Link to="/login" className="text-muted-foreground transition-colors hover:text-foreground">Sign in</Link></li>
-              <li><Link to="/register" className="text-muted-foreground transition-colors hover:text-foreground">Create account</Link></li>
-              <li><Link to="/track-repair" className="text-muted-foreground transition-colors hover:text-foreground">Track a repair</Link></li>
-              <li><Link to="/track-order" className="text-muted-foreground transition-colors hover:text-foreground">Track an order</Link></li>
-              <li><Link to="/contact" className="text-muted-foreground transition-colors hover:text-foreground">Contact us</Link></li>
-            </ul>
-            <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-              Opening hours: {BUSINESS.hours}
-            </p>
+          <div className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-border pt-4 text-xs text-muted-foreground md:mt-12 md:pt-6 sm:flex-row">
+            <p>© {new Date().getFullYear()} {BUSINESS.name}. All rights reserved.</p>
+            <p>{BUSINESS.city} · {BUSINESS.region} · {BUSINESS.country}</p>
           </div>
         </div>
+      </footer>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row">
-          <p>© {new Date().getFullYear()} {BUSINESS.name}. All rights reserved.</p>
-          <p>{BUSINESS.city} · {BUSINESS.region} · {BUSINESS.country}</p>
-        </div>
+      {/* Mobile fixed bottom contact bar */}
+      <div className="fixed bottom-0 left-0 right-0 z-50 grid grid-cols-2 border-t border-border bg-background md:hidden">
+        <a
+          href={whatsappLink()}
+          target="_blank"
+          rel="noreferrer"
+          className="flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-brand-green"
+        >
+          <MessageCircle className="size-4" />
+          WhatsApp
+        </a>
+        <a
+          href={`tel:${BUSINESS.phoneTel}`}
+          className="flex items-center justify-center gap-2 border-l border-border py-2.5 text-sm font-semibold"
+        >
+          <Phone className="size-4" />
+          Call
+        </a>
       </div>
-    </footer>
+    </>
   );
 }

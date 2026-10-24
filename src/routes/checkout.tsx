@@ -14,9 +14,9 @@ import { Textarea } from "@/components/ui/textarea";
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
-      { title: "Checkout — iAURA Mobile Sunyani" },
+      { title: "Checkout  iAURA Mobile Sunyani" },
       { name: "description", content: "Complete your iAURA Mobile order: store pickup in Sunyani, local delivery or nationwide dispatch. Pay cash or Mobile Money." },
-      { property: "og:title", content: "Checkout — iAURA Mobile" },
+      { property: "og:title", content: "Checkout  iAURA Mobile" },
       { property: "og:description", content: "Pickup in Sunyani or delivery across Ghana. Cash or Mobile Money." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -27,9 +27,9 @@ export const Route = createFileRoute("/checkout")({
 
 type Delivery = "pickup" | "sunyani" | "nationwide";
 const DELIVERY: { id: Delivery; label: string; desc: string }[] = [
-  { id: "pickup", label: "Store pickup — Free", desc: BUSINESS.address },
-  { id: "sunyani", label: "Sunyani delivery — GH₵ 15", desc: "Same/next day. Free on orders over GH₵ 200." },
-  { id: "nationwide", label: "Nationwide dispatch — GH₵ 35", desc: "Sent via bus/courier parcel service." },
+  { id: "pickup", label: "Store pickup  Free", desc: BUSINESS.address },
+  { id: "sunyani", label: "Sunyani delivery  GH 15", desc: "Same/next day. Free on orders over GH 200." },
+  { id: "nationwide", label: "Nationwide dispatch  GH 35", desc: "Sent via bus/courier parcel service." },
 ];
 const REGIONS = ["Bono", "Bono East", "Ahafo", "Ashanti", "Greater Accra", "Eastern", "Western", "Western North", "Central", "Volta", "Oti", "Northern", "Savannah", "North East", "Upper East", "Upper West"];
 
@@ -88,20 +88,30 @@ function CheckoutPage() {
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
 
   if (placed) {
-    const msg = `Hello iAURA Mobile, I just placed order ${placed.number} (${formatGHS(placed.total)}) — name: ${form.name}.`;
+    const placedNeedsAddress = form.area || form.city || form.region ? delivery !== "pickup" : delivery !== "pickup";
+    const itemsText = items.map((i) => `- ${i.name} x ${i.quantity} - ${formatGHS(i.price * i.quantity)}`).join("\n");
+    const deliveryText = delivery === "pickup" ? "Store pickup" : delivery === "sunyani" ? "Sunyani delivery" : "Nationwide dispatch";
+    const paymentText = payment === "momo" ? "MoMo Direct" : "Pay on Delivery";
+    const momoRef = payment === "momo" ? placed.number : "";
+    const msg = ` *NEW iAURA MOBILE ORDER*\n----------------------------------\n*Items:*\n${itemsText}\n----------------------------------\n*Total:* ${formatGHS(placed.total)}\n\n *Customer Details:*\n- Name: ${form.name}\n- Phone: ${form.phone}\n- Delivery Location: ${placedNeedsAddress ? `${form.area}, ${form.city}, ${form.region}${form.street ? ", " + form.street : ""}${form.landmark ? " (Near: " + form.landmark + ")" : ""}` : deliveryText}\n- Payment Choice: ${paymentText}\n- MoMo Transaction Ref (if paid): ${momoRef}\n----------------------------------\nPlease confirm my order and delivery arrangement!`;
     return (
       <section className="mx-auto max-w-xl px-4 py-16 text-center">
         <CheckCircle2 className="mx-auto h-16 w-16 text-primary" />
         <h1 className="mt-4 font-display text-3xl font-bold">Order received</h1>
         <p className="mt-2 text-muted-foreground">Your order number is</p>
         <p className="mt-1 font-mono text-2xl font-bold">{placed.number}</p>
-        <p className="mt-2 text-sm">Total {formatGHS(placed.total)} · Status: <span className="rounded-full bg-muted px-2 py-0.5">Pending</span></p>
+        <p className="mt-2 text-sm">Total {formatGHS(placed.total)}  Status: <span className="rounded-full bg-muted px-2 py-0.5">Pending</span></p>
         {payment === "momo" && (
-          <p className="mt-4 rounded-xl bg-muted p-3 text-sm">Send Mobile Money to <b>{BUSINESS.phoneDisplay}</b> using reference <b>{placed.number}</b>. We confirm payment before dispatch.</p>
+          <div className="mt-4 rounded-xl bg-muted p-4 text-sm text-left space-y-1">
+            <p className="font-semibold text-center">MTN MoMo / Telecel Cash</p>
+            <p>MTN MoMo: <b>0595061092</b> (Papa Kweku Andoh)</p>
+            <p>Telecel Cash: <b>0201801637</b> (Papa Kweku Andoh)</p>
+            <p className="text-center pt-1">Reference: <b>{placed.number}</b></p>
+          </div>
         )}
         <p className="mt-4 text-sm text-muted-foreground">We will call or WhatsApp you to confirm your order.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Button asChild><a href={whatsappLink(msg)} target="_blank" rel="noreferrer"><MessageCircle className="mr-2 h-4 w-4" />Message us on WhatsApp</a></Button>
+          <Button asChild><a href={`https://wa.me/233201801637?text=${encodeURIComponent(msg)}`} target="_blank" rel="noreferrer"><MessageCircle className="mr-2 h-4 w-4" />Confirm & Send Order via WhatsApp</a></Button>
           <Button asChild variant="outline"><Link to="/track-order">Track your order</Link></Button>
         </div>
       </section>
@@ -122,7 +132,7 @@ function CheckoutPage() {
     return (
       <section className="mx-auto max-w-xl px-4 py-20 text-center">
         <h1 className="font-display text-3xl font-bold">Sign in to check out</h1>
-        <p className="mt-2 text-muted-foreground">{loading ? "Checking your account…" : "An account lets you track your order. Your basket is saved."}</p>
+        <p className="mt-2 text-muted-foreground">{loading ? "Checking your account" : "An account lets you track your order. Your basket is saved."}</p>
         <div className="mt-6 flex justify-center gap-3">
           <Button asChild><Link to="/login">Sign in</Link></Button>
           <Button asChild variant="outline"><Link to="/register">Create account</Link></Button>
@@ -135,7 +145,7 @@ function CheckoutPage() {
   const total = subtotal + deliveryFee;
   const needsAddress = delivery !== "pickup";
 
-  async function submit(e: React.FormEvent) {
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (submittingRef.current || placed) return;
     setServerError(null);
@@ -168,7 +178,7 @@ function CheckoutPage() {
     setSubmitting(true);
     try {
       // Prices, delivery fee and stock are re-validated inside the
-      // place_order RPC — the client total is never trusted.
+      // place_order RPC  the client total is never trusted.
       const { data, error } = await supabase.rpc("place_order", {
         _items: lineItems,
         _delivery_method: delivery,
@@ -258,13 +268,21 @@ function CheckoutPage() {
           <fieldset className="rounded-2xl border bg-card p-6 shadow-sm">
             <legend className="px-1 font-display font-semibold">3. Payment</legend>
             <div className="space-y-3">
-              {([["cash", "Cash on pickup / delivery", "Pay when you receive your items."], ["momo", "Mobile Money (MTN, Telecel, AT)", `Send to ${BUSINESS.phoneDisplay} with your order number as reference. We confirm before dispatch.`]] as const).map(([id, label, desc]) => (
+              {([["cash", "Pay on Delivery", "Pay cash when you receive your items."], ["momo", "MoMo Direct", "Pay via Mobile Money before delivery/pickup confirmation."] ] as const).map(([id, label, desc]) => (
                 <label key={id} className={`flex cursor-pointer gap-3 rounded-xl border p-4 ${payment === id ? "border-primary bg-primary/5" : ""}`}>
                   <input type="radio" name="payment" checked={payment === id} onChange={() => setPayment(id)} className="mt-1" />
                   <span><span className="block font-medium">{label}</span><span className="text-sm text-muted-foreground">{desc}</span></span>
                 </label>
               ))}
             </div>
+            {payment === "momo" && (
+              <div className="mt-4 rounded-xl bg-muted p-4 text-sm space-y-1">
+                <p className="font-semibold">Pay to:</p>
+                <p>MTN MoMo: <b>0595061092</b> (Papa Kweku Andoh)</p>
+                <p>Telecel Cash: <b>0201801637</b> (Papa Kweku Andoh)</p>
+                <p className="text-xs text-muted-foreground pt-1">Use your order number as reference after placing the order.</p>
+              </div>
+            )}
             <p className="mt-3 text-xs text-muted-foreground">No card or online payment is taken on this site.</p>
           </fieldset>
         </div>
@@ -273,7 +291,7 @@ function CheckoutPage() {
           <h2 className="font-display text-lg font-semibold">4. Review order</h2>
           <ul className="space-y-2 text-sm">
             {items.map((i) => (
-              <li key={i.productId} className="flex justify-between gap-2"><span>{i.quantity} × {i.name}</span><span>{formatGHS(i.price * i.quantity)}</span></li>
+              <li key={i.productId} className="flex justify-between gap-2"><span>{i.quantity}  {i.name}</span><span>{formatGHS(i.price * i.quantity)}</span></li>
             ))}
           </ul>
           <div className="space-y-1 border-t pt-3 text-sm">
@@ -288,7 +306,7 @@ function CheckoutPage() {
           {serverError && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{serverError}</p>}
           <Button type="submit" size="lg" className="w-full" disabled={submitting || !!placed} aria-busy={submitting}>
             {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {submitting ? "Placing order…" : "Place order"}
+            {submitting ? "Placing order" : "Place order"}
           </Button>
           <p className="text-xs text-muted-foreground">Final prices are confirmed from current stock when you place the order.</p>
         </aside>

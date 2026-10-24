@@ -16,13 +16,27 @@ const SUPABASE_URL = (
   .trim()
   .replace(/\/+$/, "");
 
-export const effectivePrice = (p: Pick<DbProduct, "price" | "sale_price">) =>
-  p.sale_price != null && p.sale_price < p.price ? p.sale_price : p.price;
+export const effectivePrice = (p: Pick<DbProduct, "price" | "sale_price" | "compare_at_price">) => {
+  if (p.sale_price != null && p.sale_price < p.price) return p.sale_price;
+  if (p.compare_at_price != null && p.compare_at_price > p.price) return p.price;
+  return p.price;
+};
 
-export const discountPercent = (p: Pick<DbProduct, "price" | "sale_price">) =>
-  p.sale_price != null && p.sale_price < p.price
-    ? Math.round(((p.price - p.sale_price) / p.price) * 100)
-    : 0;
+export const discountPercent = (p: Pick<DbProduct, "price" | "sale_price" | "compare_at_price">) => {
+  if (p.sale_price != null && p.sale_price < p.price) {
+    return Math.round(((p.price - p.sale_price) / p.price) * 100);
+  }
+  if (p.compare_at_price != null && p.compare_at_price > p.price) {
+    return Math.round(((p.compare_at_price - p.price) / p.compare_at_price) * 100);
+  }
+  return 0;
+};
+
+export const getOriginalPrice = (p: Pick<DbProduct, "price" | "sale_price" | "compare_at_price">) => {
+  if (p.sale_price != null && p.sale_price < p.price) return p.price;
+  if (p.compare_at_price != null && p.compare_at_price > p.price) return p.compare_at_price;
+  return null;
+};
 
 /**
  * Normalises a stored image reference into a renderable URL.

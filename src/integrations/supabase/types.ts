@@ -395,6 +395,7 @@ export type Database = {
         Row: {
           brand: string | null
           category_id: string | null
+          compare_at_price: number | null
           created_at: string
           description: string | null
           flash_deal_ends_at: string | null
@@ -415,6 +416,7 @@ export type Database = {
         Insert: {
           brand?: string | null
           category_id?: string | null
+          compare_at_price?: number | null
           created_at?: string
           description?: string | null
           flash_deal_ends_at?: string | null
@@ -435,6 +437,7 @@ export type Database = {
         Update: {
           brand?: string | null
           category_id?: string | null
+          compare_at_price?: number | null
           created_at?: string
           description?: string | null
           flash_deal_ends_at?: string | null

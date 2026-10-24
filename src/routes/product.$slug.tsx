@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronRight, Heart, ShoppingCart, Zap } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -12,11 +13,14 @@ import { useCart } from "@/lib/cart";
 import {
   discountPercent,
   effectivePrice,
+  getOriginalPrice,
   productImage,
+  productImages,
   productQuery,
   wishlistQuery,
 } from "@/lib/catalog";
 import { formatGHS } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/product/$slug")({
   head: ({ params }) => ({
@@ -123,11 +127,15 @@ function ProductPage() {
 
   const price = effectivePrice(p);
   const discount = discountPercent(p);
-  const image = productImage(p);
+  const originalPrice = getOriginalPrice(p);
+  const images = productImages(p);
+  const image = images[0] ?? productImage(p);
   const out = p.stock_quantity <= 0;
   const categorySlug = p.categories?.slug;
   const categoryName = p.categories?.name;
   const saved = (wishlistItems ?? []).some((item) => item.product_id === p.id);
+  const [activeImage, setActiveImage] = useState<string | null>(null);
+  const displayImage = activeImage ?? image;
 
   const addToCart = () => {
     cart.add({
@@ -143,8 +151,33 @@ function ProductPage() {
   return (
     <>
       <Container className="grid gap-10 py-12 md:grid-cols-2">
-        <div className="aspect-square overflow-hidden rounded-2xl bg-surface">
-          <ProductImage src={image} alt={p.name} loading="eager" />
+        <div>
+          <div className="relative aspect-square overflow-hidden rounded-2xl bg-surface">
+            {discount > 0 ? (
+              <span className="absolute left-3 top-3 z-10 rounded-md bg-brand-green px-2 py-0.5 text-xs font-bold text-brand-green-foreground">
+                -{discount}% OFF
+              </span>
+            ) : null}
+            <ProductImage src={displayImage} alt={p.name} loading="eager" />
+          </div>
+          {images.length > 1 ? (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {images.slice(0, 4).map((img, idx) => (
+                <button
+                  key={img + idx}
+                  type="button"
+                  onClick={() => setActiveImage(img)}
+                  className={cn(
+                    "relative h-16 w-16 overflow-hidden rounded-lg border bg-surface transition-all sm:h-20 sm:w-20",
+                    displayImage === img ? "border-primary ring-1 ring-primary" : "border-border hover:border-primary/60",
+                  )}
+                  aria-label={`View image ${idx + 1} of ${p.name}`}
+                >
+                  <ProductImage src={img} alt={`${p.name} thumbnail ${idx + 1}`} />
+                </button>
+              ))}
+            </div>
+          ) : null}
         </div>
         <div>
           <nav
@@ -168,16 +201,21 @@ function ProductPage() {
           {p.brand ? <p className="mt-1 text-sm text-muted-foreground">{p.brand}</p> : null}
 
           <p className="mt-4 flex flex-wrap items-baseline gap-3">
-            <span className="text-2xl font-bold">{formatGHS(price)}</span>
-            {discount > 0 ? (
-              <span className="text-sm text-muted-foreground line-through">{formatGHS(p.price)}</span>
+            <span className="text-2xl font-bold text-brand-green">{formatGHS(price)}</span>
+            {originalPrice != null && discount > 0 ? (
+              <span className="text-sm text-muted-foreground line-through">{formatGHS(originalPrice)}</span>
             ) : null}
             {discount > 0 ? (
               <span className="rounded-md bg-brand-green px-2 py-0.5 text-[10px] font-bold text-brand-green-foreground">
-                -{discount}%
+                -{discount}% OFF
               </span>
             ) : null}
           </p>
+          {originalPrice != null && discount > 0 ? (
+            <p className="mt-1 text-xs text-muted-foreground">
+              You save {formatGHS(originalPrice - price)}
+            </p>
+          ) : null}
 
           <p className="mt-2 text-sm">
             {out ? (

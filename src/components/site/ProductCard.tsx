@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
-import { discountPercent, effectivePrice, productImage, type DbProduct } from "@/lib/catalog";
+import { discountPercent, effectivePrice, getOriginalPrice, productImage, type DbProduct } from "@/lib/catalog";
 import { formatGHS } from "@/lib/site";
 import { ProductImage } from "@/components/site/ProductImage";
 
@@ -23,6 +23,7 @@ export function ProductCard({
   const navigate = useNavigate();
   const price = effectivePrice(product);
   const discount = discountPercent(product);
+  const originalPrice = getOriginalPrice(product);
   const image = productImage(product);
   const outOfStock = product.stock_quantity <= 0;
 
@@ -73,7 +74,7 @@ export function ProductCard({
         />
         {discount > 0 ? (
           <span className="absolute left-3 top-3 rounded-md bg-brand-green px-2 py-0.5 text-[10px] font-bold text-brand-green-foreground">
-            -{discount}%
+            -{discount}% OFF
           </span>
         ) : null}
         {outOfStock ? (
@@ -112,10 +113,10 @@ export function ProductCard({
         {product.brand ? <p className="hidden text-xs text-muted-foreground sm:block">{product.brand}</p> : null}
 
         <p className="flex flex-wrap items-baseline gap-x-1.5 sm:gap-x-2">
-          <span className="whitespace-nowrap text-sm font-bold sm:text-base">{formatGHS(price)}</span>
-          {discount > 0 ? (
+          <span className="whitespace-nowrap text-sm font-bold text-brand-green sm:text-base">{formatGHS(price)}</span>
+          {originalPrice != null && discount > 0 ? (
             <span className="whitespace-nowrap text-[10px] text-muted-foreground line-through sm:text-xs">
-              {formatGHS(product.price)}
+              {formatGHS(originalPrice)}
             </span>
           ) : null}
         </p>

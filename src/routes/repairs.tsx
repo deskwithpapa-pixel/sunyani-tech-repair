@@ -7,6 +7,7 @@ import { Container, Section, SectionHeading, PlaceholderNote } from "@/component
 import { BUSINESS, DEVICE_BRANDS, REPAIR_ISSUES, whatsappLink } from "@/lib/site";
 import { requestErrorMessage, submitRepairRequest } from "@/lib/requests";
 import { useAuth } from "@/lib/auth";
+import { RequestImageUpload } from "@/components/site/RequestImageUpload";
 
 export const Route = createFileRoute("/repairs")({
   head: () => ({
@@ -40,6 +41,7 @@ function RepairsPage() {
   const { user } = useAuth();
   const [errors, setErrors] = useState<Errors>({});
   const [trackingCode, setTrackingCode] = useState<string | null>(null);
+  const [imageUrls, setImageUrls] = useState<string[]>([]);
 
   const submit = useMutation({
     mutationFn: submitRepairRequest,
@@ -87,6 +89,7 @@ function RepairsPage() {
       issue: get("issue"),
       description: get("description"),
       preferredDate: get("date"),
+      imageUrls,
     });
   }
 
@@ -203,6 +206,15 @@ function RepairsPage() {
                   <div>
                     <label htmlFor="date" className="mb-1.5 block text-sm font-medium">Preferred date</label>
                     <input id="date" name="date" type="date" className={fieldClass} />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <RequestImageUpload
+                      urls={imageUrls}
+                      onChange={setImageUrls}
+                      maxFiles={5}
+                      label="Photos of Damage / Issue"
+                    />
                   </div>
                 </div>
 

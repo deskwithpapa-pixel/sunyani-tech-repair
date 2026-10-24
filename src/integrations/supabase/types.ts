@@ -552,6 +552,7 @@ export type Database = {
           device_model: string | null
           email: string | null
           id: string
+          image_urls: string[] | null
           issue: string
           phone: string
           photo_url: string | null
@@ -570,6 +571,7 @@ export type Database = {
           device_model?: string | null
           email?: string | null
           id?: string
+          image_urls?: string[] | null
           issue: string
           phone: string
           photo_url?: string | null
@@ -588,6 +590,7 @@ export type Database = {
           device_model?: string | null
           email?: string | null
           id?: string
+          image_urls?: string[] | null
           issue?: string
           phone?: string
           photo_url?: string | null
@@ -655,6 +658,7 @@ export type Database = {
           email: string | null
           faults: string | null
           id: string
+          image_urls: string[] | null
           phone: string
           photo_url: string | null
           status: Database["public"]["Enums"]["request_status"]
@@ -674,6 +678,7 @@ export type Database = {
           email?: string | null
           faults?: string | null
           id?: string
+          image_urls?: string[] | null
           phone: string
           photo_url?: string | null
           status?: Database["public"]["Enums"]["request_status"]
@@ -693,6 +698,7 @@ export type Database = {
           email?: string | null
           faults?: string | null
           id?: string
+          image_urls?: string[] | null
           phone?: string
           photo_url?: string | null
           status?: Database["public"]["Enums"]["request_status"]
@@ -715,6 +721,7 @@ export type Database = {
           email: string | null
           faults: string | null
           id: string
+          image_urls: string[] | null
           phone: string
           photo_url: string | null
           status: Database["public"]["Enums"]["request_status"]
@@ -734,6 +741,7 @@ export type Database = {
           email?: string | null
           faults?: string | null
           id?: string
+          image_urls?: string[] | null
           phone: string
           photo_url?: string | null
           status?: Database["public"]["Enums"]["request_status"]
@@ -753,6 +761,7 @@ export type Database = {
           email?: string | null
           faults?: string | null
           id?: string
+          image_urls?: string[] | null
           phone?: string
           photo_url?: string | null
           status?: Database["public"]["Enums"]["request_status"]

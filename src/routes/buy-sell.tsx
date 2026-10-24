@@ -7,6 +7,7 @@ import { Container, Section, SectionHeading } from "@/components/site/Section";
 import { BUSINESS, DEVICE_BRANDS, whatsappLink } from "@/lib/site";
 import { DEVICE_CONDITIONS, STORAGE_OPTIONS, submitSellRequest } from "@/lib/requests";
 import { useAuth } from "@/lib/auth";
+import { RequestImageUpload } from "@/components/site/RequestImageUpload";
 
 export const Route = createFileRoute("/buy-sell")({
   head: () => ({
@@ -39,6 +40,7 @@ function BuySellPage() {
   const { user } = useAuth();
   const [errors, setErrors] = useState<Errors>({});
   const [trackingCode, setTrackingCode] = useState<string | null>(null);
+  const [imageUrls, setImageUrls] = useState<string[]>([]);
 
   const submit = useMutation({
     mutationFn: submitSellRequest,
@@ -79,6 +81,11 @@ function BuySellPage() {
       return;
     }
 
+    if (imageUrls.length === 0) {
+      toast.error("Please add at least 1 photo of the device");
+      return;
+    }
+
     submit.mutate({
       userId: user?.id ?? null,
       name: get("name"),
@@ -90,6 +97,7 @@ function BuySellPage() {
       condition: get("condition"),
       askingPrice,
       faults: get("faults"),
+      imageUrls,
     });
   }
 
@@ -205,6 +213,15 @@ function BuySellPage() {
                   <div className="sm:col-span-2">
                     <label htmlFor="faults" className="mb-1.5 block text-sm font-medium">Any faults or damage?</label>
                     <textarea id="faults" name="faults" rows={3} maxLength={2000} placeholder="Cracks, battery issues, buttons not working…" className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <RequestImageUpload
+                      urls={imageUrls}
+                      onChange={setImageUrls}
+                      maxFiles={5}
+                      label="Device Photos *"
+                    />
                   </div>
                 </div>
 

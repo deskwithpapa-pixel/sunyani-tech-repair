@@ -108,6 +108,7 @@ export async function submitRepairRequest(input: {
   issue: string;
   description?: string;
   preferredDate?: string;
+  imageUrls?: string[];
 }): Promise<string> {
   const { data, error } = await supabase
     .from("repair_requests")
@@ -121,6 +122,7 @@ export async function submitRepairRequest(input: {
       issue: input.issue,
       description: clean(input.description ?? "", 2000),
       preferred_date: input.preferredDate || null,
+      image_urls: input.imageUrls && input.imageUrls.length > 0 ? input.imageUrls : null,
     })
     .select("tracking_code")
     .single();
@@ -139,6 +141,7 @@ export async function submitTradeInRequest(input: {
   condition: string;
   accessories?: string;
   faults?: string;
+  imageUrls?: string[];
 }): Promise<string> {
   const { data, error } = await supabase
     .from("trade_in_requests")
@@ -153,6 +156,7 @@ export async function submitTradeInRequest(input: {
       condition: input.condition,
       accessories: clean(input.accessories ?? "", 500),
       faults: clean(input.faults ?? "", 2000),
+      image_urls: input.imageUrls && input.imageUrls.length > 0 ? input.imageUrls : null,
     })
     .select("tracking_code")
     .single();
@@ -171,6 +175,7 @@ export async function submitSellRequest(input: {
   condition: string;
   askingPrice?: number | null;
   faults?: string;
+  imageUrls?: string[];
 }): Promise<string> {
   const { data, error } = await supabase
     .from("sell_requests")
@@ -185,6 +190,7 @@ export async function submitSellRequest(input: {
       condition: input.condition,
       asking_price: input.askingPrice ?? null,
       faults: clean(input.faults ?? "", 2000),
+      image_urls: input.imageUrls && input.imageUrls.length > 0 ? input.imageUrls : null,
     })
     .select("tracking_code")
     .single();

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -31,6 +31,8 @@ export function AdminProducts() {
   const qc = useQueryClient();
   const [editing, setEditing] = useState<{ id: string | null; form: Form } | null>(null);
   const [search, setSearch] = useState("");
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [categoryFilter, setCategoryFilter] = useState("");
 
   const products = useQuery({
     queryKey: ["admin", "products"],
@@ -43,7 +45,7 @@ export function AdminProducts() {
   const categories = useQuery({
     queryKey: ["admin", "categories"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("categories").select("id, name").order("sort_order");
+      const { data, error } = await supabase.from("categories").select("id, name, slug").order("sort_order");
       if (error) throw error;
       return data;
     },
@@ -84,6 +86,36 @@ export function AdminProducts() {
       if (error) throw error;
     },
     onSuccess: () => { toast.success("Product archived"); qc.invalidateQueries({ queryKey: ["admin", "products"] }); },
+    onError: (e: Error) => toast.error(adminErrorMessage(e)),
+  });
+
+  const bulkDelete = useMutation({
+    mutationFn: async (ids: string[]) => {
+      if (ids.length === 0) throw new Error("No products selected");
+      const { error } = await supabase.from("products").delete().in("id", ids);
+      if (error) throw error;
+    },
+    onSuccess: (_, ids) => {
+      toast.success(`${ids.length} product${ids.length === 1 ? "" : "s"} deleted`);
+      setSelectedIds([]);
+      qc.invalidateQueries({ queryKey: ["admin", "products"] });
+      qc.invalidateQueries({ queryKey: ["products"] });
+    },
+    onError: (e: Error) => toast.error(adminErrorMessage(e)),
+  });
+
+  const categoryBulkDelete = useMutation({
+    mutationFn: async ({ categoryId, categoryName }: { categoryId: string; categoryName: string }) => {
+      const { error } = await supabase.from("products").delete().eq("category_id", categoryId);
+      if (error) throw error;
+      return categoryName;
+    },
+    onSuccess: (categoryName, vars) => {
+      toast.success(`All products in ${categoryName} deleted`);
+      setSelectedIds([]);
+      qc.invalidateQueries({ queryKey: ["admin", "products"] });
+      qc.invalidateQueries({ queryKey: ["products"] });
+    },
     onError: (e: Error) => toast.error(adminErrorMessage(e)),
   });
 
@@ -152,24 +184,85 @@ export function AdminProducts() {
   }
 
   const q = search.toLowerCase();
-  const list = (products.data ?? []).filter((p) => !q || p.name.toLowerCase().includes(q) || (p.sku ?? "").toLowerCase().includes(q));
+  const filteredByCategory = useMemo(() => {
+    if (!categoryFilter) return products.data ?? [];
+    return (products.data ?? []).filter((p) => p.category_id === categoryFilter);
+  }, [products.data, categoryFilter]);
+  const list = filteredByCategory.filter((p) => !q || p.name.toLowerCase().includes(q) || (p.sku ?? "").toLowerCase().includes(q));
+  const selectedInList = list.filter((p) => selectedIds.includes(p.id));
+  const allSelected = list.length > 0 && selectedInList.length === list.length;
+  const toggleAll = () => {
+    if (allSelected) {
+      setSelectedIds((prev) => prev.filter((id) => !list.some((p) => p.id === id)));
+    } else {
+      setSelectedIds((prev) => Array.from(new Set([...prev, ...list.map((p) => p.id)])));
+    }
+  };
+  const toggleOne = (id: string) => {
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+  const selectedCategory = categories.data?.find((c) => c.id === categoryFilter);
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap justify-between gap-3">
-        <Input placeholder="Search name or SKU" value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-xs" />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <Input placeholder="Search name or SKU" value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-xs" />
+          <select
+            value={categoryFilter}
+            onChange={(e) => {
+              setCategoryFilter(e.target.value);
+              setSelectedIds([]);
+            }}
+            className="h-10 rounded-md border bg-background px-3 text-sm"
+          >
+            <option value="">All categories</option>
+            {categories.data?.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+          {categoryFilter && selectedCategory ? (
+            <Button
+              variant="destructive"
+              size="sm"
+              disabled={categoryBulkDelete.isPending || filteredByCategory.length === 0}
+              onClick={() => {
+                if (confirm(`Are you sure you want to delete all ${filteredByCategory.length} products in ${selectedCategory.name}?`)) {
+                  categoryBulkDelete.mutate({ categoryId: categoryFilter, categoryName: selectedCategory.name });
+                }
+              }}
+            >
+              {categoryBulkDelete.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />}
+              Delete All {selectedCategory.name} Products
+            </Button>
+          ) : null}
+        </div>
         <Button onClick={() => setEditing({ id: null, form: empty })}><Plus className="mr-2 h-4 w-4" />Add product</Button>
       </div>
       {products.isLoading && <div className="h-40 animate-pulse rounded-2xl bg-muted" />}
       {products.isError && <p role="alert" className="text-sm text-destructive">Could not load products.</p>}
-      {products.data && list.length === 0 && <p className="rounded-2xl border bg-card p-8 text-center text-muted-foreground">No products yet. Add your first one.</p>}
+      {products.data && list.length === 0 && <p className="rounded-2xl border bg-card p-8 text-center text-muted-foreground">No products found.</p>}
       {list.length > 0 && (
         <div className="overflow-x-auto rounded-2xl border bg-card">
           <table className="w-full text-sm">
-            <thead className="bg-muted/50 text-left"><tr><th className="p-3">Product</th><th className="p-3">Price</th><th className="p-3">Stock</th><th className="p-3">Status</th><th className="p-3" /></tr></thead>
+            <thead className="bg-muted/50 text-left"><tr>
+              <th className="p-3 w-10">
+                <input type="checkbox" checked={allSelected} onChange={toggleAll} aria-label="Select all products" />
+              </th>
+              <th className="p-3">Product</th>
+              <th className="p-3">Price</th>
+              <th className="p-3">Stock</th>
+              <th className="p-3">Status</th>
+              <th className="p-3" />
+            </tr></thead>
             <tbody>
               {list.map((p) => (
                 <tr key={p.id} className="border-t">
+                  <td className="p-3">
+                    <input type="checkbox" checked={selectedIds.includes(p.id)} onChange={() => toggleOne(p.id)} aria-label={`Select ${p.name}`} />
+                  </td>
                   <td className="p-3"><div className="font-medium">{p.name}</div><div className="text-xs text-muted-foreground">{p.sku ?? p.slug}</div></td>
                   <td className="p-3">{p.sale_price != null ? <><b>{formatGHS(Number(p.sale_price))}</b> <s className="text-xs text-muted-foreground">{formatGHS(Number(p.price))}</s></> : formatGHS(Number(p.price))}</td>
                   <td className={`p-3 ${p.stock_quantity <= 3 ? "font-semibold text-destructive" : ""}`}>{p.stock_quantity}</td>
@@ -182,6 +275,24 @@ export function AdminProducts() {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+      {selectedIds.length > 0 && (
+        <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-full border bg-card px-4 py-2 shadow-lg flex items-center gap-3">
+          <span className="text-sm">{selectedIds.length} selected</span>
+          <Button
+            size="sm"
+            variant="destructive"
+            disabled={bulkDelete.isPending}
+            onClick={() => {
+              if (confirm(`Are you sure you want to delete ${selectedIds.length} selected product${selectedIds.length === 1 ? "" : "s"}?`)) {
+                bulkDelete.mutate(selectedIds);
+              }
+            }}
+          >
+            {bulkDelete.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />}
+            Delete Selected ({selectedIds.length})
+          </Button>
         </div>
       )}
     </div>

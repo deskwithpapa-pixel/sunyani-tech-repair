@@ -89,11 +89,17 @@ function CheckoutPage() {
 
   if (placed) {
     const placedNeedsAddress = form.area || form.city || form.region ? delivery !== "pickup" : delivery !== "pickup";
-    const itemsText = items.map((i) => `- ${i.name} x ${i.quantity} - ${formatGHS(i.price * i.quantity)}`).join("\n");
+    const hasPreorder = items.some((item) => item.isPreorder);
+    const itemsText = items
+      .map(
+        (i) =>
+          `- ${i.isPreorder ? "[PRE-ORDER] " : ""}${i.name} x ${i.quantity} - ${formatGHS(i.price * i.quantity)}`,
+      )
+      .join("\n");
     const deliveryText = delivery === "pickup" ? "Store pickup" : delivery === "sunyani" ? "Sunyani delivery" : "Nationwide dispatch";
     const paymentText = payment === "momo" ? "MoMo Direct" : "Pay on Delivery";
     const momoRef = payment === "momo" ? placed.number : "";
-    const msg = ` *NEW iAURA MOBILE ORDER*\n----------------------------------\n*Items:*\n${itemsText}\n----------------------------------\n*Total:* ${formatGHS(placed.total)}\n\n *Customer Details:*\n- Name: ${form.name}\n- Phone: ${form.phone}\n- Delivery Location: ${placedNeedsAddress ? `${form.area}, ${form.city}, ${form.region}${form.street ? ", " + form.street : ""}${form.landmark ? " (Near: " + form.landmark + ")" : ""}` : deliveryText}\n- Payment Choice: ${paymentText}\n- MoMo Transaction Ref (if paid): ${momoRef}\n----------------------------------\nPlease confirm my order and delivery arrangement!`;
+    const msg = `${hasPreorder ? "[PRE-ORDER]\n" : ""} *NEW iAURA MOBILE ORDER*\n----------------------------------\n*Items:*\n${itemsText}\n----------------------------------\n*Total:* ${formatGHS(placed.total)}\n\n *Customer Details:*\n- Name: ${form.name}\n- Phone: ${form.phone}\n- Delivery Location: ${placedNeedsAddress ? `${form.area}, ${form.city}, ${form.region}${form.street ? ", " + form.street : ""}${form.landmark ? " (Near: " + form.landmark + ")" : ""}` : deliveryText}\n- Payment Choice: ${paymentText}\n- MoMo Transaction Ref (if paid): ${momoRef}\n----------------------------------\nPlease confirm my order and delivery arrangement!`;
     return (
       <section className="mx-auto max-w-xl px-4 py-16 text-center">
         <CheckCircle2 className="mx-auto h-16 w-16 text-primary" />

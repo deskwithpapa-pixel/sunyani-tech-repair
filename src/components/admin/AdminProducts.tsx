@@ -11,19 +11,22 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ProductImageUpload } from "@/components/admin/ProductImageUpload";
+import { Switch } from "@/components/ui/switch";
 
 type Product = Database["public"]["Tables"]["products"]["Row"];
 type Status = Database["public"]["Enums"]["product_status"];
+type ListingFilter = "" | "preorder" | "originals";
 
 const slugify = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
-const empty = { name: "", slug: "", sku: "", category_id: "", brand: "", description: "", price: "", sale_price: "", stock_quantity: "0", images: [] as string[], status: "draft" as Status, is_featured: false, is_flash_deal: false, flash_deal_ends_at: "" };
+const empty = { name: "", slug: "", sku: "", category_id: "", brand: "", description: "", price: "", sale_price: "", stock_quantity: "0", images: [] as string[], status: "draft" as Status, is_featured: false, is_flash_deal: false, is_preorder: false, is_original: false, flash_deal_ends_at: "" };
 type Form = typeof empty;
 
 const toForm = (p: Product): Form => ({
   name: p.name, slug: p.slug, sku: p.sku ?? "", category_id: p.category_id ?? "", brand: p.brand ?? "", description: p.description ?? "",
   price: String(p.price), sale_price: p.sale_price == null ? "" : String(p.sale_price), stock_quantity: String(p.stock_quantity),
   images: (p.images ?? []) as string[], status: p.status, is_featured: p.is_featured, is_flash_deal: p.is_flash_deal,
+  is_preorder: p.is_preorder, is_original: p.is_original,
   flash_deal_ends_at: p.flash_deal_ends_at ? p.flash_deal_ends_at.slice(0, 16) : "",
 });
 
@@ -33,6 +36,7 @@ export function AdminProducts() {
   const [search, setSearch] = useState("");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [categoryFilter, setCategoryFilter] = useState("");
+  const [listingFilter, setListingFilter] = useState<ListingFilter>("");
 
   const products = useQuery({
     queryKey: ["admin", "products"],
@@ -66,6 +70,7 @@ export function AdminProducts() {
         price, sale_price: sale, stock_quantity: stock,
         images: form.images,
         status: form.status, is_featured: form.is_featured, is_flash_deal: form.is_flash_deal,
+        is_preorder: form.is_preorder, is_original: form.is_original,
         flash_deal_ends_at: form.is_flash_deal && form.flash_deal_ends_at ? new Date(form.flash_deal_ends_at).toISOString() : null,
       };
       const { error } = id ? await supabase.from("products").update(row).eq("id", id) : await supabase.from("products").insert({ ...row, specifications: {} });
@@ -174,7 +179,20 @@ export function AdminProducts() {
           <label className="flex items-center gap-2"><input type="checkbox" checked={f.is_featured} onChange={(e) => set("is_featured", e.target.checked)} />Featured</label>
           <label className="flex items-center gap-2"><input type="checkbox" checked={f.is_flash_deal} onChange={(e) => set("is_flash_deal", e.target.checked)} />Flash deal</label>
           {f.is_flash_deal && <div className="flex items-center gap-2"><Label htmlFor="flash">Ends</Label><Input id="flash" type="datetime-local" value={f.flash_deal_ends_at} onChange={(e) => set("flash_deal_ends_at", e.target.value)} className="w-auto" /></div>}
+          <div className="flex items-center gap-2">
+            <Switch id="is_preorder" checked={f.is_preorder} onCheckedChange={(checked) => set("is_preorder", checked)} />
+            <Label htmlFor="is_preorder">Pre-order item</Label>
+          </div>
+          <div className="flex items-center gap-2">
+            <Switch id="is_original" checked={f.is_original} onCheckedChange={(checked) => set("is_original", checked)} />
+            <Label htmlFor="is_original">Originals (pure quality)</Label>
+          </div>
         </div>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          Assign a category above to control where this product appears under the Pre-Order and
+          Originals filters. Pre-order items show in the Pre-Order catalogue; Originals items show
+          the 100% authentic badge and gallery.
+        </p>
         <div className="flex gap-3">
           <Button type="submit" disabled={save.isPending}>{save.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Save product</Button>
           <Button type="button" variant="outline" onClick={() => setEditing(null)}>Cancel</Button>
@@ -188,7 +206,11 @@ export function AdminProducts() {
     if (!categoryFilter) return products.data ?? [];
     return (products.data ?? []).filter((p) => p.category_id === categoryFilter);
   }, [products.data, categoryFilter]);
-  const list = filteredByCategory.filter((p) => !q || p.name.toLowerCase().includes(q) || (p.sku ?? "").toLowerCase().includes(q));
+  const list = filteredByCategory.filter((p) => {
+    if (listingFilter === "preorder" && !p.is_preorder) return false;
+    if (listingFilter === "originals" && !p.is_original) return false;
+    return !q || p.name.toLowerCase().includes(q) || (p.sku ?? "").toLowerCase().includes(q);
+  });
   const selectedInList = list.filter((p) => selectedIds.includes(p.id));
   const allSelected = list.length > 0 && selectedInList.length === list.length;
   const toggleAll = () => {
@@ -222,6 +244,19 @@ export function AdminProducts() {
                 {c.name}
               </option>
             ))}
+          </select>
+          <select
+            value={listingFilter}
+            onChange={(e) => {
+              setListingFilter(e.target.value as ListingFilter);
+              setSelectedIds([]);
+            }}
+            aria-label="Filter by listing type"
+            className="h-10 rounded-md border bg-background px-3 text-sm"
+          >
+            <option value="">All listings</option>
+            <option value="preorder">Pre-Order only</option>
+            <option value="originals">Originals only</option>
           </select>
           {categoryFilter && selectedCategory ? (
             <Button
@@ -263,7 +298,24 @@ export function AdminProducts() {
                   <td className="p-3">
                     <input type="checkbox" checked={selectedIds.includes(p.id)} onChange={() => toggleOne(p.id)} aria-label={`Select ${p.name}`} />
                   </td>
-                  <td className="p-3"><div className="font-medium">{p.name}</div><div className="text-xs text-muted-foreground">{p.sku ?? p.slug}</div></td>
+                  <td className="p-3">
+                    <div className="font-medium">{p.name}</div>
+                    <div className="text-xs text-muted-foreground">{p.sku ?? p.slug}</div>
+                    {p.is_preorder || p.is_original ? (
+                      <div className="mt-1 flex flex-wrap gap-1">
+                        {p.is_preorder ? (
+                          <span className="rounded-sm bg-indigo-950 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-200">
+                            Pre-Order
+                          </span>
+                        ) : null}
+                        {p.is_original ? (
+                          <span className="rounded-sm bg-amber-300 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-950">
+                            Originals
+                          </span>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </td>
                   <td className="p-3">{p.sale_price != null ? <><b>{formatGHS(Number(p.sale_price))}</b> <s className="text-xs text-muted-foreground">{formatGHS(Number(p.price))}</s></> : formatGHS(Number(p.price))}</td>
                   <td className={`p-3 ${p.stock_quantity <= 3 ? "font-semibold text-destructive" : ""}`}>{p.stock_quantity}</td>
                   <td className="p-3 capitalize">{p.status}</td>

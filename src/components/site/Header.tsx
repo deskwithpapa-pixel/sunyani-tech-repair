@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
+  BadgeCheck,
   ChevronDown,
   Heart,
   LifeBuoy,
@@ -288,7 +289,12 @@ export function Header() {
                       onClick={() => setOpen(false)}
                       className="flex items-center justify-between rounded-lg px-2 py-2 text-sm"
                     >
-                      {l.label}
+                      <span className="inline-flex items-center gap-1.5">
+                        {l.premium ? (
+                          <BadgeCheck className="size-3.5 text-amber-500" aria-hidden="true" />
+                        ) : null}
+                        {l.label}
+                      </span>
                       {l.hot && l.label === "Pre-Orders" ? (
                         <span className="rounded-sm bg-destructive px-1 py-px text-[8px] font-bold uppercase text-destructive-foreground">Hot</span>
                       ) : null}
@@ -379,7 +385,22 @@ export function Header() {
               <ul className="absolute left-0 top-full z-50 max-h-[70vh] w-64 overflow-y-auto rounded-xl border border-border bg-background py-1 text-foreground shadow-lift">
                 <li>
                   <Link
-                    to="/pre-orders"
+                    to="/originals"
+                    onClick={() => setCats(false)}
+                    className="flex items-center justify-between gap-2 px-4 py-2.5 text-sm transition-colors hover:bg-surface"
+                  >
+                    <span className="flex items-center gap-2">
+                      <BadgeCheck className="size-4 text-amber-500" aria-hidden="true" />
+                      Originals
+                    </span>
+                    <span className="rounded-sm bg-amber-300 px-1 py-px text-[8px] font-bold uppercase leading-tight text-amber-950">
+                      Gold
+                    </span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/pre-order"
                     onClick={() => setCats(false)}
                     className="flex items-center justify-between gap-2 px-4 py-2.5 text-sm transition-colors hover:bg-surface"
                   >
@@ -417,8 +438,11 @@ export function Header() {
                 {...(l.params ? { params: l.params } : {})}
                 activeOptions={{ exact: true }}
                 activeProps={{ className: "text-brand-green" }}
-                className="relative py-4 text-sm font-semibold transition-colors hover:text-brand-green"
+                className="relative inline-flex items-center gap-1.5 py-4 text-sm font-semibold transition-colors hover:text-brand-green"
               >
+                {l.premium ? (
+                  <BadgeCheck className="size-3.5 text-amber-300" aria-hidden="true" />
+                ) : null}
                 {l.label}
                 {l.hot ? (
                   <span className="absolute -top-0.5 left-full ml-0.5 rounded-sm bg-destructive px-1 py-px text-[8px] font-bold uppercase leading-tight text-destructive-foreground">
@@ -489,7 +513,12 @@ export function Header() {
                 activeProps={{ className: "bg-surface text-primary" }}
                 className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-colors hover:bg-surface"
               >
-                {l.label}
+                <span className="inline-flex items-center gap-1.5">
+                  {l.premium ? (
+                    <BadgeCheck className="size-3.5 text-amber-500" aria-hidden="true" />
+                  ) : null}
+                  {l.label}
+                </span>
                 {l.hot && l.label === "Pre-Orders" ? (
                   <span className="rounded-sm bg-destructive px-1 py-px text-[8px] font-bold uppercase leading-tight text-destructive-foreground">
                     Exclusive

@@ -23,6 +23,7 @@ export type NavLink = {
   to: string;
   label: string;
   hot?: boolean;
+  premium?: boolean;
   /** Present when `to` points at a dynamic route such as /category/$slug. */
   params?: { slug: string };
 };
@@ -35,7 +36,8 @@ export const NAV_LINKS: NavLink[] = [
   { to: "/trade-in", label: "Trade-In" },
   { to: "/buy-sell", label: "Buy & Sell" },
   { to: "/deals", label: "Deals", hot: true },
-  { to: "/pre-orders", label: "Pre-Orders", hot: true },
+  { to: "/originals", label: "Originals", premium: true },
+  { to: "/pre-order", label: "Pre-Orders", hot: true },
   { to: "/contact", label: "Contact" },
 ];
 
@@ -69,6 +71,30 @@ export const CATEGORIES: Category[] = [
     name: "Electronics & Tech",
     description: "Smartphones, Laptops, Audio",
     emoji: "📱",
+  },
+  {
+    slug: "home-appliances",
+    name: "Home Appliances",
+    description: "Smart home appliances and time-saving devices",
+    emoji: "🏠",
+  },
+  {
+    slug: "office-equipment",
+    name: "Office Equipment",
+    description: "Printers, scanners, monitors and office essentials",
+    emoji: "💼",
+  },
+  {
+    slug: "smartwatches-wearables",
+    name: "Smartwatches & Wearables",
+    description: "Smartwatches, fitness trackers and wearable audio",
+    emoji: "⌚",
+  },
+  {
+    slug: "computing-workstation",
+    name: "Computing & Workstation",
+    description: "Laptops, desktops and creator workstations",
+    emoji: "💻",
   },
   {
     slug: "chargers-cables",

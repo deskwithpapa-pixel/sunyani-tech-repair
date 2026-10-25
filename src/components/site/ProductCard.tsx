@@ -1,21 +1,31 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Heart, ShoppingCart } from "lucide-react";
+import { useState } from "react";
+import { BadgeCheck, ChevronLeft, ChevronRight, Clock3, Heart, ShoppingCart } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
-import { discountPercent, effectivePrice, getOriginalPrice, productImage, type DbProduct } from "@/lib/catalog";
+import {
+  discountPercent,
+  effectivePrice,
+  getOriginalPrice,
+  productImage,
+  productImages,
+  type DbProduct,
+} from "@/lib/catalog";
 import { formatGHS } from "@/lib/site";
 import { ProductImage } from "@/components/site/ProductImage";
 
 export function ProductCard({
   product,
   wishlisted = false,
+  variant = "default",
 }: {
   product: DbProduct;
   wishlisted?: boolean;
+  variant?: "default" | "original" | "preorder";
 }) {
   const cart = useCart();
   const { user } = useAuth();
@@ -24,8 +34,14 @@ export function ProductCard({
   const price = effectivePrice(product);
   const discount = discountPercent(product);
   const originalPrice = getOriginalPrice(product);
-  const image = productImage(product);
+  const images = productImages(product);
+  const [activeImage, setActiveImage] = useState(0);
+  const image = images[activeImage] ?? productImage(product);
   const outOfStock = product.stock_quantity <= 0;
+  const gallery = variant === "original" && images.length > 1;
+  const showPreviousImage = () =>
+    setActiveImage((index) => (index - 1 + images.length) % images.length);
+  const showNextImage = () => setActiveImage((index) => (index + 1) % images.length);
 
   const toggleWishlist = useMutation({
     mutationFn: async () => {
@@ -62,27 +78,75 @@ export function ProductCard({
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-shadow duration-200 hover:shadow-[var(--shadow-lift)] md:rounded-2xl md:shadow-[var(--shadow-card)]">
-      <Link
-        to="/product/$slug"
-        params={{ slug: product.slug }}
-        className="relative block aspect-square overflow-hidden bg-surface"
-      >
-        <ProductImage
-          src={image}
-          alt={product.name}
-          className="transition-transform duration-300 group-hover:scale-105"
-        />
+      <div className="relative aspect-square overflow-hidden bg-surface">
+        <Link
+          to="/product/$slug"
+          params={{ slug: product.slug }}
+          className="block size-full"
+        >
+          <ProductImage
+            src={image}
+            alt={product.name}
+            className="transition-transform duration-300 group-hover:scale-105"
+          />
+        </Link>
         {discount > 0 ? (
-          <span className="absolute left-3 top-3 rounded-md bg-brand-green px-2 py-0.5 text-[10px] font-bold text-brand-green-foreground">
+          <span className="absolute left-2 top-2 rounded-md bg-brand-green px-2 py-0.5 text-[10px] font-bold text-brand-green-foreground sm:left-3 sm:top-3">
             -{discount}% OFF
           </span>
+        ) : null}
+        {variant === "original" ? (
+          <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-md bg-amber-300 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-950 shadow-sm sm:right-3 sm:top-3 sm:text-[10px]">
+            <BadgeCheck className="size-3" aria-hidden="true" />
+            100% Authentic
+          </span>
+        ) : null}
+        {variant === "preorder" ? (
+          <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-md bg-indigo-950 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-200 shadow-sm sm:right-3 sm:top-3 sm:text-[10px]">
+            <Clock3 className="size-3" aria-hidden="true" />
+            Pre-Order
+          </span>
+        ) : null}
+        {gallery ? (
+          <>
+            <button
+              type="button"
+              onClick={showPreviousImage}
+              aria-label={`Previous image of ${product.name}`}
+              className="absolute left-1.5 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full bg-background/85 text-foreground shadow-sm backdrop-blur-sm transition-colors hover:bg-background sm:size-8"
+            >
+              <ChevronLeft className="size-4" />
+            </button>
+            <button
+              type="button"
+              onClick={showNextImage}
+              aria-label={`Next image of ${product.name}`}
+              className="absolute right-1.5 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full bg-background/85 text-foreground shadow-sm backdrop-blur-sm transition-colors hover:bg-background sm:size-8"
+            >
+              <ChevronRight className="size-4" />
+            </button>
+            <div className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-ink/60 px-2 py-1 backdrop-blur-sm">
+              {images.map((img, index) => (
+                <button
+                  key={img + index}
+                  type="button"
+                  onClick={() => setActiveImage(index)}
+                  aria-label={`View image ${index + 1} of ${product.name}`}
+                  aria-current={index === activeImage}
+                  className={`size-1.5 rounded-full transition-colors ${
+                    index === activeImage ? "bg-white" : "bg-white/45"
+                  }`}
+                />
+              ))}
+            </div>
+          </>
         ) : null}
         {outOfStock ? (
           <span className="absolute bottom-3 left-3 rounded-md bg-ink/85 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
             Out of stock
           </span>
         ) : null}
-      </Link>
+      </div>
 
       <div className="flex flex-1 flex-col gap-1.5 p-2.5 sm:gap-2 sm:p-4">
         <div className="flex items-start justify-between gap-1.5 sm:gap-2">
@@ -140,6 +204,7 @@ export function ProductCard({
                 price,
                 image,
                 stock: product.stock_quantity,
+                isPreorder: product.is_preorder,
               });
               toast.success(`${product.name} added to cart`);
             }}

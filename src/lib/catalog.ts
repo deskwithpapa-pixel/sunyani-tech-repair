@@ -5,6 +5,9 @@ import { CATEGORIES as FALLBACK_CATEGORIES } from "@/lib/site";
 
 export type Category = Database["public"]["Tables"]["categories"]["Row"];
 export type DbProduct = Database["public"]["Tables"]["products"]["Row"];
+export type ProductWithCategory = DbProduct & {
+  categories: { slug: string; name: string } | null;
+};
 
 /** Public bucket used for uploaded product imagery. */
 export const PRODUCT_IMAGE_BUCKET = "products";
@@ -210,6 +213,10 @@ export type ProductFilters = {
   sort?: "newest" | "price-asc" | "price-desc" | "name";
   featured?: boolean;
   flashDeal?: boolean;
+  /** Products flagged for the Pre-Order catalogue. */
+  isPreorder?: boolean;
+  /** Products flagged for the Originals pure quality catalogue. */
+  isOriginal?: boolean;
   /** Products on sale (sale_price set) or flagged as featured flash items. */
   onSale?: boolean;
   limit?: number;
@@ -218,7 +225,7 @@ export type ProductFilters = {
 export const productsQuery = (filters: ProductFilters = {}) =>
   queryOptions({
     queryKey: ["products", filters],
-    queryFn: async (): Promise<DbProduct[]> => {
+    queryFn: async (): Promise<ProductWithCategory[]> => {
       let q = supabase.from("products").select("*, categories(slug, name)").eq("status", "active");
 
       if (filters.search) {
@@ -233,6 +240,8 @@ export const productsQuery = (filters: ProductFilters = {}) =>
       if (filters.inStockOnly) q = q.gt("stock_quantity", 0);
       if (filters.featured) q = q.eq("is_featured", true);
       if (filters.flashDeal) q = q.eq("is_flash_deal", true);
+      if (filters.isPreorder) q = q.eq("is_preorder", true);
+      if (filters.isOriginal) q = q.eq("is_original", true);
       if (filters.onSale && !filters.search) {
         q = q.or("sale_price.not.is.null,is_flash_deal.eq.true");
       }
@@ -254,9 +263,7 @@ export const productsQuery = (filters: ProductFilters = {}) =>
 
       const { data, error } = await q;
       if (error) throw error;
-      const rows = (data ?? []) as unknown as (DbProduct & {
-        categories: { slug: string; name: string } | null;
-      })[];
+      const rows = (data ?? []) as unknown as ProductWithCategory[];
       return filters.categorySlug
         ? rows.filter((r) => r.categories?.slug === filters.categorySlug)
         : rows;

@@ -403,6 +403,8 @@ export type Database = {
           images: string[]
           is_featured: boolean
           is_flash_deal: boolean
+          is_original: boolean
+          is_preorder: boolean
           name: string
           price: number
           sale_price: number | null
@@ -424,6 +426,8 @@ export type Database = {
           images?: string[]
           is_featured?: boolean
           is_flash_deal?: boolean
+          is_original?: boolean
+          is_preorder?: boolean
           name: string
           price: number
           sale_price?: number | null
@@ -445,6 +449,8 @@ export type Database = {
           images?: string[]
           is_featured?: boolean
           is_flash_deal?: boolean
+          is_original?: boolean
+          is_preorder?: boolean
           name?: string
           price?: number
           sale_price?: number | null

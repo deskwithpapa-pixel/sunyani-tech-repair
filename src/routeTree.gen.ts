@@ -23,6 +23,8 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DealsRouteImport } from './routes/deals'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as OriginalsRouteImport } from './routes/originals'
+import { Route as PreOrderRouteImport } from './routes/pre-order'
 import { Route as PreOrdersRouteImport } from './routes/pre-orders'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as RepairsRouteImport } from './routes/repairs'
@@ -117,6 +119,16 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OriginalsRoute = OriginalsRouteImport.update({
+  id: '/originals',
+  path: '/originals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PreOrderRoute = PreOrderRouteImport.update({
+  id: '/pre-order',
+  path: '/pre-order',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PreOrdersRoute = PreOrdersRouteImport.update({
@@ -260,6 +272,8 @@ export interface FileRoutesByFullPath {
   '/deals': typeof DealsRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/originals': typeof OriginalsRoute
+  '/pre-order': typeof PreOrderRoute
   '/pre-orders': typeof PreOrdersRoute
   '/register': typeof RegisterRoute
   '/repairs': typeof RepairsRoute
@@ -300,6 +314,8 @@ export interface FileRoutesByTo {
   '/deals': typeof DealsRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/originals': typeof OriginalsRoute
+  '/pre-order': typeof PreOrderRoute
   '/pre-orders': typeof PreOrdersRoute
   '/register': typeof RegisterRoute
   '/repairs': typeof RepairsRoute
@@ -342,6 +358,8 @@ export interface FileRoutesById {
   '/deals': typeof DealsRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/originals': typeof OriginalsRoute
+  '/pre-order': typeof PreOrderRoute
   '/pre-orders': typeof PreOrdersRoute
   '/register': typeof RegisterRoute
   '/repairs': typeof RepairsRoute
@@ -385,6 +403,8 @@ export interface FileRouteTypes {
     | '/deals'
     | '/forgot-password'
     | '/login'
+    | '/originals'
+    | '/pre-order'
     | '/pre-orders'
     | '/register'
     | '/repairs'
@@ -425,6 +445,8 @@ export interface FileRouteTypes {
     | '/deals'
     | '/forgot-password'
     | '/login'
+    | '/originals'
+    | '/pre-order'
     | '/pre-orders'
     | '/register'
     | '/repairs'
@@ -466,6 +488,8 @@ export interface FileRouteTypes {
     | '/deals'
     | '/forgot-password'
     | '/login'
+    | '/originals'
+    | '/pre-order'
     | '/pre-orders'
     | '/register'
     | '/repairs'
@@ -508,6 +532,8 @@ export interface RootRouteChildren {
   DealsRoute: typeof DealsRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
+  OriginalsRoute: typeof OriginalsRoute
+  PreOrderRoute: typeof PreOrderRoute
   PreOrdersRoute: typeof PreOrdersRoute
   RegisterRoute: typeof RegisterRoute
   RepairsRoute: typeof RepairsRoute
@@ -619,6 +645,20 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/originals': {
+      id: '/originals'
+      path: '/originals'
+      fullPath: '/originals'
+      preLoaderRoute: typeof OriginalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pre-order': {
+      id: '/pre-order'
+      path: '/pre-order'
+      fullPath: '/pre-order'
+      preLoaderRoute: typeof PreOrderRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pre-orders': {
@@ -850,6 +890,8 @@ const rootRouteChildren: RootRouteChildren = {
   DealsRoute: DealsRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
+  OriginalsRoute: OriginalsRoute,
+  PreOrderRoute: PreOrderRoute,
   PreOrdersRoute: PreOrdersRoute,
   RegisterRoute: RegisterRoute,
   RepairsRoute: RepairsRoute,

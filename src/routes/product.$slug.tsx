@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronRight, Heart, ShoppingCart, Zap } from "lucide-react";
+import { BadgeCheck, ChevronRight, Clock3, Heart, ShoppingCart, Zap } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -145,6 +145,7 @@ function ProductPage() {
       price,
       image,
       stock: p.stock_quantity,
+      isPreorder: p.is_preorder,
     });
   };
 
@@ -199,6 +200,23 @@ function ProductPage() {
 
           <h1 className="mt-3 text-3xl font-bold">{p.name}</h1>
           {p.brand ? <p className="mt-1 text-sm text-muted-foreground">{p.brand}</p> : null}
+
+          {p.is_original || p.is_preorder ? (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {p.is_original ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-300 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-950">
+                  <BadgeCheck className="size-3.5" aria-hidden="true" />
+                  100% Authentic / Quality Guaranteed
+                </span>
+              ) : null}
+              {p.is_preorder ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-950 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-200">
+                  <Clock3 className="size-3.5" aria-hidden="true" />
+                  Pre-Order · 7-14 days
+                </span>
+              ) : null}
+            </div>
+          ) : null}
 
           <p className="mt-4 flex flex-wrap items-baseline gap-3">
             <span className="text-2xl font-bold text-brand-green">{formatGHS(price)}</span>

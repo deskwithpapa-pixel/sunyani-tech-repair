@@ -3,23 +3,32 @@ import type { ReactNode } from "react";
 import { PackageSearch } from "lucide-react";
 
 import { ProductCard } from "@/components/site/ProductCard";
-import { productsQuery, wishlistQuery, type ProductFilters } from "@/lib/catalog";
+import {
+  productsQuery,
+  wishlistQuery,
+  type ProductFilters,
+  type ProductWithCategory,
+} from "@/lib/catalog";
 import { useAuth } from "@/lib/auth";
 
 export function ProductGrid({
   filters = {},
   exclude,
   excludeIds,
+  filter,
   emptyText = "No products have been published yet. Check back soon.",
   emptyIcon,
   limit,
+  variant = "default",
 }: {
   filters?: ProductFilters;
   exclude?: (categorySlug: string | undefined) => boolean;
   excludeIds?: string[];
+  filter?: (product: ProductWithCategory) => boolean;
   emptyText?: string;
   emptyIcon?: ReactNode;
   limit?: number;
+  variant?: "default" | "original" | "preorder";
 }) {
   const { user } = useAuth();
   const { data, isLoading, isError } = useQuery(productsQuery({ ...filters, ...(limit ? { limit } : {}) }));
@@ -39,7 +48,8 @@ export function ProductGrid({
 
   const rows = (data ?? []).filter((p) => {
     if (excludeIds?.includes(p.id)) return false;
-    const slug = (p as { categories?: { slug: string } | null }).categories?.slug;
+    if (filter && !filter(p)) return false;
+    const slug = p.categories?.slug;
     return !exclude || !exclude(slug);
   });
 
@@ -60,7 +70,7 @@ export function ProductGrid({
   return (
     <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
       {rows.map((p) => (
-        <ProductCard key={p.id} product={p} wishlisted={saved.has(p.id)} />
+        <ProductCard key={p.id} product={p} wishlisted={saved.has(p.id)} variant={variant} />
       ))}
     </div>
   );

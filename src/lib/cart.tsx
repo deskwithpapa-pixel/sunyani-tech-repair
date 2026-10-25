@@ -8,6 +8,7 @@ export type CartItem = {
   image: string | null;
   quantity: number;
   stock: number;
+  isPreorder?: boolean;
 };
 
 type CartValue = {

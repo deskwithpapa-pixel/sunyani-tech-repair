@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { adminErrorMessage } from "@/lib/permissions";
+import { RequestPhotos } from "@/components/admin/RequestPhotos";
 
 type ReqStatus = Database["public"]["Enums"]["request_status"];
 const STATUSES: ReqStatus[] = ["submitted", "reviewing", "quoted", "accepted", "in_progress", "ready", "completed", "declined", "cancelled"];
@@ -18,6 +19,7 @@ type Row = {
   id: string; tracking_code: string; customer_name: string; phone: string; email: string | null;
   device_brand: string; device_model: string | null; status: ReqStatus; admin_notes: string | null; created_at: string;
   issue?: string; description?: string | null; condition?: string; faults?: string | null; asking_price?: number | null; storage?: string | null;
+  image_urls?: string[] | null;
 };
 
 export function AdminRequests() {
@@ -53,7 +55,7 @@ export function AdminRequests() {
       {reqs.data?.map((r) => (
         <article key={r.id} className="rounded-2xl border bg-card p-5 text-sm">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
+            <div className="min-w-0 flex-1">
               <p className="font-mono font-bold">{r.tracking_code}</p>
               <p className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleString("en-GH")}</p>
               <p className="mt-1">{r.customer_name} · {r.phone}{r.email ? ` · ${r.email}` : ""}</p>
@@ -62,6 +64,7 @@ export function AdminRequests() {
               {r.condition && <p>Condition: {r.condition}</p>}
               {r.asking_price != null && <p>Asking: GH₵ {r.asking_price}</p>}
               {(r.description || r.faults) && <p className="text-muted-foreground">{r.description ?? r.faults}</p>}
+              <RequestPhotos urls={r.image_urls ?? []} />
             </div>
             <select aria-label="Request status" value={r.status} onChange={(e) => update.mutate({ id: r.id, patch: { status: e.target.value as ReqStatus } })} className="h-9 rounded-md border bg-background px-2 text-sm capitalize">
               {STATUSES.map((s) => <option key={s} value={s}>{s.replace("_", " ")}</option>)}

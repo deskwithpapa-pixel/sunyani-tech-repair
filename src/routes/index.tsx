@@ -115,15 +115,19 @@ function TrustStrip() {
   const items = [
     {
       icon: Truck,
-      title: "Free Delivery",
+      title: "Free Sunyani Delivery",
       text: (
         <>
-          On orders over <span className="font-semibold text-brand-green">GH₵200</span>
+          On orders from <span className="font-semibold text-brand-green">GH₵200</span>
         </>
       ),
     },
-    { icon: ShieldCheck, title: "1 Month Warranty", text: <>On all our products</> },
-    { icon: Headset, title: "24/7 Support", text: <>We're always here to help</> },
+    {
+      icon: ShieldCheck,
+      title: "Repair warranty",
+      text: <>Cover confirmed with you at drop-off</>,
+    },
+    { icon: Headset, title: "Mon–Sat support", text: <>{BUSINESS.hours}</> },
   ];
   return (
     <div className="hidden bg-surface px-4 py-6 sm:px-6 lg:px-8 md:block">
@@ -196,8 +200,8 @@ function HomePage() {
       {/* Featured products */}
       <Section muted>
         <SectionHeading
-          eyebrow="In stock now"
-          title="Featured products"
+          eyebrow="New in the shop"
+          title="Latest arrivals"
           description="Our latest arrivals — genuine devices and accessories, with live prices and stock."
           action={
             <Link to="/shop" className="hidden text-sm font-semibold text-primary hover:underline md:inline">

@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BadgeCheck, ChevronRight, Clock3, Heart, ShoppingCart, Zap } from "lucide-react";
-import { useState } from "react";
+import { BadgeCheck, ChevronRight, Clock3, Heart, MessageCircle, ShoppingCart, Zap } from "lucide-react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -19,7 +19,7 @@ import {
   productQuery,
   wishlistQuery,
 } from "@/lib/catalog";
-import { formatGHS } from "@/lib/site";
+import { formatGHS, whatsappLink } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/product/$slug")({
@@ -45,6 +45,11 @@ function ProductPage() {
   const queryClient = useQueryClient();
   const { data: p, isPending, isError } = useQuery(productQuery(slug));
   const { data: wishlistItems } = useQuery(wishlistQuery(user?.id ?? null));
+  const [activeImage, setActiveImage] = useState<string | null>(null);
+
+  useEffect(() => {
+    setActiveImage(null);
+  }, [slug]);
 
   const toggleWishlist = useMutation({
     mutationFn: async ({ productId, saved }: { productId: string; saved: boolean }) => {
@@ -134,20 +139,38 @@ function ProductPage() {
   const categorySlug = p.categories?.slug;
   const categoryName = p.categories?.name;
   const saved = (wishlistItems ?? []).some((item) => item.product_id === p.id);
-  const [activeImage, setActiveImage] = useState<string | null>(null);
   const displayImage = activeImage ?? image;
+  const specs = (p.specifications ?? {}) as Record<string, unknown>;
+  const estimatedDelivery =
+    typeof specs["estimated_delivery"] === "string" ? specs["estimated_delivery"].trim() : "";
+  const preorderEta = estimatedDelivery || "10-21 days";
+  const canBuy = !out;
+  const preorderLink = whatsappLink(
+    `[PRE-ORDER] Hello iAURA Mobile, I'd like to reserve the ${p.name} (${formatGHS(price)}). Please confirm availability, deposit and delivery timeline.`,
+  );
 
-  const addToCart = () => {
-    cart.add({
-      productId: p.id,
-      slug: p.slug,
-      name: p.name,
-      price,
-      image,
-      stock: p.stock_quantity,
-      isPreorder: p.is_preorder,
+  const addToCart = (options?: { quiet?: boolean }) =>
+    cart.add(
+      {
+        productId: p.id,
+        slug: p.slug,
+        name: p.name,
+        price,
+        originalPrice: discount > 0 ? originalPrice : null,
+        image,
+        stock: p.stock_quantity,
+        isPreorder: p.is_preorder,
+      },
+      1,
+      options,
+    );
+
+  const showCartLimit = () =>
+    toast.info("Maximum quantity already in your cart", {
+      description: `You already have all ${p.stock_quantity} available ${
+        p.stock_quantity === 1 ? "unit" : "units"
+      } of ${p.name}.`,
     });
-  };
 
   return (
     <>
@@ -212,7 +235,7 @@ function ProductPage() {
               {p.is_preorder ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-950 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-200">
                   <Clock3 className="size-3.5" aria-hidden="true" />
-                  Pre-Order · 7-14 days
+                  Pre-Order · {preorderEta}
                 </span>
               ) : null}
             </div>
@@ -237,7 +260,11 @@ function ProductPage() {
 
           <p className="mt-2 text-sm">
             {out ? (
-              <span className="text-destructive">Out of stock</span>
+              p.is_preorder ? (
+                <span className="text-muted-foreground">Sourced to order — reserve on WhatsApp</span>
+              ) : (
+                <span className="text-destructive">Out of stock</span>
+              )
             ) : (
               <span className="text-muted-foreground">{p.stock_quantity} in stock</span>
             )}
@@ -248,17 +275,45 @@ function ProductPage() {
           ) : null}
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <button
-              type="button"
-              disabled={out}
-              onClick={() => {
-                addToCart();
-                toast.success(`${p.name} added to cart`);
-              }}
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <ShoppingCart className="size-4" /> Add to cart
-            </button>
+            {out && p.is_preorder ? (
+              <a
+                href={preorderLink}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+              >
+                <MessageCircle className="size-4" /> Reserve on WhatsApp
+              </a>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  disabled={!canBuy}
+                  onClick={() => {
+                    const result = addToCart();
+                    if (result.added === 0) showCartLimit();
+                  }}
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ShoppingCart className="size-4" /> Add to cart
+                </button>
+                <button
+                  type="button"
+                  disabled={!canBuy}
+                  onClick={() => {
+                    const result = addToCart({ quiet: true });
+                    if (result.added === 0) {
+                      showCartLimit();
+                      return;
+                    }
+                    void navigate({ to: "/checkout" });
+                  }}
+                  className="inline-flex items-center gap-2 rounded-xl border border-border px-6 py-3 text-sm font-semibold transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <Zap className="size-4 text-primary" /> Buy now
+                </button>
+              </>
+            )}
             <button
               type="button"
               onClick={() => toggleWishlist.mutate({ productId: p.id, saved })}
@@ -269,18 +324,6 @@ function ProductPage() {
             >
               <Heart className={`size-5 ${saved ? "fill-primary text-primary" : ""}`} />
             </button>
-            <button
-              type="button"
-              disabled={out}
-              onClick={() => {
-                addToCart();
-                toast.success(`${p.name} added to cart`);
-                void navigate({ to: "/checkout" });
-              }}
-              className="inline-flex items-center gap-2 rounded-xl border border-border px-6 py-3 text-sm font-semibold transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <Zap className="size-4 text-primary" /> Buy now
-            </button>
           </div>
         </div>
       </Container>
@@ -289,8 +332,7 @@ function ProductPage() {
         <Container className="border-t py-12">
           <h2 className="mb-6 text-xl font-bold">Related products</h2>
           <ProductGrid
-            filters={{ categoryId: p.category_id }}
-            excludeIds={[p.id]}
+            filters={{ categoryId: p.category_id, excludeId: p.id }}
             limit={4}
             emptyText="No other products in this category yet"
           />

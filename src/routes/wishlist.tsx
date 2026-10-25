@@ -8,7 +8,13 @@ import { ProductImage } from "@/components/site/ProductImage";
 import { Container } from "@/components/site/Section";
 import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
-import { discountPercent, effectivePrice, productImage, wishlistQuery } from "@/lib/catalog";
+import {
+  discountPercent,
+  effectivePrice,
+  getOriginalPrice,
+  productImage,
+  wishlistQuery,
+} from "@/lib/catalog";
 import { formatGHS } from "@/lib/site";
 
 export const Route = createFileRoute("/wishlist")({
@@ -72,15 +78,20 @@ function WishlistPage() {
       const p = item.products!;
       const inCart = cart.items.find((cartItem) => cartItem.productId === p.id);
       if ((inCart?.quantity ?? 0) >= p.stock_quantity) continue;
-      cart.add({
-        productId: p.id,
-        slug: p.slug,
-        name: p.name,
-        price: effectivePrice(p),
-        image: productImage(p),
-        stock: p.stock_quantity,
-      });
-      added += 1;
+      const result = cart.add(
+        {
+          productId: p.id,
+          slug: p.slug,
+          name: p.name,
+          price: effectivePrice(p),
+          originalPrice: getOriginalPrice(p),
+          image: productImage(p),
+          stock: p.stock_quantity,
+        },
+        1,
+        { quiet: true },
+      );
+      if (result.added > 0) added += 1;
     }
 
     if (added === 0) {
@@ -296,15 +307,22 @@ function WishlistPage() {
                           type="button"
                           disabled={outOfStock}
                           onClick={() => {
-                            cart.add({
+                            const result = cart.add({
                               productId: p.id,
                               slug: p.slug,
                               name: p.name,
                               price,
+                              originalPrice: discount > 0 ? getOriginalPrice(p) : null,
                               image,
                               stock: p.stock_quantity,
                             });
-                            toast.success(`${p.name} added to cart`);
+                            if (result.added === 0) {
+                              toast.info("Maximum quantity already in your cart", {
+                                description: `You already have all ${p.stock_quantity} available ${
+                                  p.stock_quantity === 1 ? "unit" : "units"
+                                } of ${p.name}.`,
+                              });
+                            }
                           }}
                           className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                         >

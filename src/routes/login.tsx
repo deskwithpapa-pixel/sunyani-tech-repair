@@ -26,18 +26,51 @@ function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const [resendBusy, setResendBusy] = useState(false);
+  const [resent, setResent] = useState(false);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
+    setLoginError(null);
+    setResent(false);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
     if (error) {
+      setLoginError(
+        error.message === "Invalid login credentials"
+          ? "Email or password is incorrect, or your email hasn’t been confirmed yet."
+          : error.message,
+      );
       toast.error(error.message);
       return;
     }
     toast.success("Welcome back");
     navigate({ to: "/dashboard" });
+  }
+
+  async function onResend() {
+    const target = email.trim();
+    if (!target) {
+      toast.error("Enter your email address first.");
+      return;
+    }
+    setResendBusy(true);
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: target,
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
+      },
+    });
+    setResendBusy(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    setResent(true);
+    toast.success("If that account still needs confirmation, a new link is on its way.");
   }
 
   return (
@@ -48,6 +81,28 @@ function LoginPage() {
           <p className="mt-2 text-sm text-muted-foreground">
             Use the email and password you registered with.
           </p>
+          {loginError && (
+            <div className="mt-4 rounded-xl border border-destructive/20 bg-destructive/10 p-4 text-sm">
+              <p className="text-destructive">{loginError}</p>
+              <button
+                type="button"
+                onClick={onResend}
+                disabled={resendBusy}
+                className="mt-2 font-semibold text-primary underline-offset-4 hover:underline disabled:opacity-50"
+              >
+                {resendBusy
+                  ? "Sending confirmation…"
+                  : resent
+                    ? "Send another confirmation email"
+                    : "Resend confirmation email"}
+              </button>
+              {resent && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Check your inbox and spam folder. The link opens a secure confirmation page.
+                </p>
+              )}
+            </div>
+          )}
           <form onSubmit={onSubmit} className="mt-6 space-y-4">
             <div>
               <label htmlFor="email" className="mb-1.5 block text-sm font-medium">

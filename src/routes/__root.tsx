@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AnnouncementBar, Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { CartAddedDialog } from "@/components/site/CartAddedDialog";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth";
 import { CartProvider } from "@/lib/cart";
@@ -108,7 +109,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           name: "iAURA Mobile",
           description:
             "Ghana's Premier E-Commerce Platform for Rare Tech Imports, Smart Innovations, and Fast Doorstep Delivery Across All 16 Regions. Professional mobile phone repairs, accessories and devices in Sunyani, Ghana.",
-          telephone: "+233201801617",
+          telephone: "+233201801637",
           address: {
             "@type": "PostalAddress",
             streetAddress: "Opposite YEA Office",
@@ -167,6 +168,7 @@ function RootComponent() {
             </main>
             <Footer />
           </div>
+          <CartAddedDialog />
           <Toaster />
         </CartProvider>
       </AuthProvider>

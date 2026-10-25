@@ -69,7 +69,6 @@ type Slide = {
   items: CollageItem[];
   icon: typeof Smartphone;
   badge: string;
-  countdown?: boolean;
   features: { icon: typeof Smartphone; text: string }[];
 };
 
@@ -95,7 +94,7 @@ const SLIDES: Slide[] = [
     icon: Globe2,
     badge: "🌍 Ghana Exclusive: Hard-to-Find Tech Pre-Orders",
     features: [
-      { icon: Clock, text: "7-21 day window" },
+      { icon: Clock, text: "7-30 day window" },
       { icon: Package, text: "Landed price included" },
       { icon: ShieldCheck, text: "Verified imports" },
       { icon: Plane, text: "Global warehouse" },
@@ -104,11 +103,11 @@ const SLIDES: Slide[] = [
   {
     id: "flash-sale",
     theme: "flash",
-    eyebrow: "Flash Sale",
-    title: "Prices dropped,",
-    highlight: "right now.",
-    text: "Limited-time price cuts on phones, audio and accessories. Grab them before the count hits zero.",
-    primary: { label: "Shop flash deals", to: "/deals" },
+    eyebrow: "Deals",
+    title: "Current price drops,",
+    highlight: "all in one place.",
+    text: "Browse live price cuts and featured picks. Availability is shown on each product page.",
+    primary: { label: "Shop deals", to: "/deals" },
     secondary: { label: "All products", to: "/shop" },
     items: [
       { name: "Galaxy S25 Ultra", image: phoneImage },
@@ -120,8 +119,7 @@ const SLIDES: Slide[] = [
       { name: "JBL Party Speaker", image: devicesImage },
     ],
     icon: Zap,
-    badge: "Flash Sale",
-    countdown: true,
+    badge: "Deals",
     features: [
       { icon: Zap, text: "Limited stock" },
       { icon: ShieldCheck, text: "Verified deals" },
@@ -202,8 +200,8 @@ const SLIDES: Slide[] = [
     badge: "100% Authentic · Quality Guaranteed",
     features: [
       { icon: ShieldCheck, text: "100% authentic" },
-      { icon: Sparkles, text: "Sealed devices" },
-      { icon: Package, text: "1-month warranty" },
+      { icon: Sparkles, text: "Checked before dispatch" },
+      { icon: Package, text: "Cover confirmed in store" },
     ],
   },
   {
@@ -228,7 +226,7 @@ const SLIDES: Slide[] = [
     badge: "MoMo · Pay on Delivery · Same-Day Dispatch",
     features: [
       { icon: Wallet, text: "MoMo accepted" },
-      { icon: Truck, text: "Same-day delivery" },
+      { icon: Truck, text: "Same-day options in Sunyani" },
       { icon: Package, text: "Pay on delivery" },
     ],
   },
@@ -301,30 +299,6 @@ const DEFAULT_SLIDE = SLIDES[0] as Slide;
 function prefersReducedMotion() {
   if (typeof window === "undefined") return false;
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-/** Counts down to the next local midnight — the flash sale window. */
-function useCountdown() {
-  const [left, setLeft] = useState({ h: "00", m: "00", s: "00" });
-
-  useEffect(() => {
-    const tick = () => {
-      const now = new Date();
-      const end = new Date(now);
-      end.setHours(24, 0, 0, 0);
-      const diff = Math.max(0, end.getTime() - now.getTime());
-      setLeft({
-        h: String(Math.floor(diff / 3_600_000)).padStart(2, "0"),
-        m: String(Math.floor((diff % 3_600_000) / 60_000)).padStart(2, "0"),
-        s: String(Math.floor((diff % 60_000) / 1000)).padStart(2, "0"),
-      });
-    };
-    tick();
-    const t = setInterval(tick, 1000);
-    return () => clearInterval(t);
-  }, []);
-
-  return left;
 }
 
 function ProductCollage({ items, accent }: { items: CollageItem[]; accent: string }) {
@@ -535,7 +509,6 @@ export function HeroCarousel({ className }: { className?: string }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const pointerStart = useRef<number | null>(null);
-  const { h, m, s } = useCountdown();
 
   const count = SLIDES.length;
 
@@ -671,18 +644,6 @@ export function HeroCarousel({ className }: { className?: string }) {
             <p className="mt-2 max-w-md text-xs font-medium leading-relaxed text-white drop-shadow-lg sm:text-sm md:mt-4 md:text-base">
               {slide.text}
             </p>
-
-            {slide.countdown ? (
-              <div className="mt-5 inline-flex items-center gap-3 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-white backdrop-blur-sm">
-                <Clock className="size-4" aria-hidden="true" />
-                <span className="text-xs font-semibold uppercase tracking-wider text-white/80">
-                  Ends in
-                </span>
-                <span className="font-mono text-lg font-bold tabular-nums drop-shadow-lg">
-                  {h}:{m}:{s}
-                </span>
-              </div>
-            ) : null}
 
             <div className="mt-5 flex flex-wrap gap-2">
               {slide.features.map((item) => (

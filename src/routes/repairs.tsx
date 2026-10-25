@@ -235,8 +235,8 @@ function RepairsPage() {
                 </button>
 
                 <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-                  Your request is saved with a tracking code and our team is notified. You can follow
-                  its progress on the tracking page.
+                  Your request is saved with a tracking code. Message us on WhatsApp after submitting
+                  so we can confirm the assessment and timing.
                 </p>
               </form>
             )}

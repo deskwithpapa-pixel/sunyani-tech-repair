@@ -29,6 +29,8 @@ function RegisterPage() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [checkEmail, setCheckEmail] = useState(false);
+  const [resendBusy, setResendBusy] = useState(false);
+  const [resent, setResent] = useState(false);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -54,16 +56,58 @@ function RegisterPage() {
     }
   }
 
+  async function onResend() {
+    const target = email.trim();
+    if (!target) {
+      toast.error("Enter your email address first.");
+      return;
+    }
+    setResendBusy(true);
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: target,
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
+      },
+    });
+    setResendBusy(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    setResent(true);
+    toast.success("A new confirmation link is on its way.");
+  }
+
   return (
     <div className="py-12 sm:py-16">
       <Container>
         <div className="mx-auto max-w-md rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-card)] sm:p-8">
           <h1 className="font-display text-2xl font-extrabold">Create your account</h1>
           {checkEmail ? (
-            <p className="mt-4 rounded-xl bg-surface p-4 text-sm leading-relaxed">
-              Almost done — check your email and click the confirmation link. Once confirmed you can
-              sign in.
-            </p>
+            <>
+              <p className="mt-4 rounded-xl bg-surface p-4 text-sm leading-relaxed">
+                Almost done — check your email and click the confirmation link. Once confirmed you
+                can sign in.
+              </p>
+              <button
+                type="button"
+                onClick={onResend}
+                disabled={resendBusy}
+                className="mt-3 text-sm font-semibold text-primary underline-offset-4 hover:underline disabled:opacity-50"
+              >
+                {resendBusy
+                  ? "Sending a new link…"
+                  : resent
+                    ? "Send another confirmation email"
+                    : "Didn’t get it? Resend confirmation email"}
+              </button>
+              {resent && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Check your inbox and spam folder, and use the newest email.
+                </p>
+              )}
+            </>
           ) : (
             <>
               <p className="mt-2 text-sm text-muted-foreground">

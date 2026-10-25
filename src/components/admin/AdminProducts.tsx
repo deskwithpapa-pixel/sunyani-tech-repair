@@ -55,6 +55,11 @@ export function AdminProducts() {
     },
   });
 
+  const filteredByCategory = useMemo(() => {
+    if (!categoryFilter) return products.data ?? [];
+    return (products.data ?? []).filter((p) => p.category_id === categoryFilter);
+  }, [products.data, categoryFilter]);
+
   const save = useMutation({
     mutationFn: async ({ id, form }: { id: string | null; form: Form }) => {
       const price = Number(form.price);
@@ -202,10 +207,6 @@ export function AdminProducts() {
   }
 
   const q = search.toLowerCase();
-  const filteredByCategory = useMemo(() => {
-    if (!categoryFilter) return products.data ?? [];
-    return (products.data ?? []).filter((p) => p.category_id === categoryFilter);
-  }, [products.data, categoryFilter]);
   const list = filteredByCategory.filter((p) => {
     if (listingFilter === "preorder" && !p.is_preorder) return false;
     if (listingFilter === "originals" && !p.is_original) return false;

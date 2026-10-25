@@ -129,9 +129,9 @@ type RawRecord = Record<string, string>;
 
 /** CSV template with a header row and two example products. */
 export const CSV_TEMPLATE = [
-  "title,slug,category,sub_category,brand,price_ghs,stock_quantity,description,image_url",
-  'iPhone 16 Pro Max 256GB,iphone-16-pro-max-256gb,Smartphones,Smartphones,Apple,18500,8,"Apple flagship with A18 Pro chip and 48MP camera.",https://images.unsplash.com/photo-1695048133142-1a20484d2569',
-  'Anker 737 Power Bank,anker-737-power-bank,Accessories,Power Banks,Anker,1450,15,"24,000mAh 140W power bank with smart display.",https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5',
+  "title,slug,category,sub_category,brand,price_ghs,stock_quantity,is_preorder,estimated_delivery,description,image_url",
+  'iPhone 16 Pro Max 256GB,iphone-16-pro-max-256gb,Smartphones,Smartphones,Apple,18500,8,false,,"Apple flagship with A18 Pro chip and 48MP camera.",https://images.unsplash.com/photo-1695048133142-1a20484d2569',
+  'Anker 737 Power Bank,anker-737-power-bank,Accessories,Power Banks,Anker,1450,15,false,,"24,000mAh 140W power bank with smart display.",https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5',
 ].join("\n");
 
 export function parseCatalogText(text: string): BulkParseResult {

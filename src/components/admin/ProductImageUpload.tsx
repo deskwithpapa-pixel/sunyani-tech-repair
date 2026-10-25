@@ -63,8 +63,8 @@ export function ProductImageUpload({ urls, onChange, disabled }: ProductImageUpl
         
         onChange(newUrls);
         toast.success("Images uploaded successfully");
-      } catch (error: any) {
-        toast.error(error.message || "Error uploading images");
+      } catch (error: unknown) {
+        toast.error(error instanceof Error ? error.message : "Error uploading images");
         console.error("Upload error:", error);
       } finally {
         setUploading(false);

@@ -146,6 +146,7 @@ type NormalizedProduct = {
   images: string[];
   status: "active";
   is_featured: boolean;
+  is_preorder: boolean;
 };
 
 type ProductUpsert = Omit<NormalizedProduct, "categorySlug"> & {
@@ -223,7 +224,8 @@ async function main() {
       stock_quantity: parseStock(row.stock, row),
       images: image ? [image] : [],
       status: "active",
-      is_featured: isPreorder,
+      is_featured: false,
+      is_preorder: isPreorder,
     };
   });
 
@@ -306,7 +308,7 @@ async function main() {
     console.log(`[import-catalog] ${imported}/${products.length} products saved`);
   }
 
-  const preorderCount = products.filter((p) => p.is_featured).length;
+  const preorderCount = products.filter((p) => p.is_preorder).length;
   console.log(`[import-catalog] Done. ${imported} products active, ${preorderCount} flagged as global pre-orders.`);
 }
 
@@ -343,14 +345,14 @@ function buildSeedSql(categories: CategoryDefinition[], products: NormalizedProd
     "  sort_order = excluded.sort_order,",
     "  is_active = excluded.is_active;",
     "",
-    "insert into public.products (slug, name, category_id, brand, description, specifications, price, stock_quantity, images, status, is_featured) values",
+    "insert into public.products (slug, name, category_id, brand, description, specifications, price, stock_quantity, images, status, is_featured, is_preorder) values",
     products
       .map((product) => {
         const imageArray =
           product.images.length > 0
             ? `array[${product.images.map(sqlString).join(", ")}]`
             : "array[]::text[]";
-        return `  (${sqlString(product.slug)}, ${sqlString(product.name)}, (select id from public.categories where slug = ${sqlString(product.categorySlug)}), ${product.brand ? sqlString(product.brand) : "null"}, ${product.description ? sqlString(product.description) : "null"}, ${sqlString(JSON.stringify(product.specifications))}::jsonb, ${product.price.toFixed(2)}, ${product.stock_quantity}, ${imageArray}, 'active', ${product.is_featured})`;
+        return `  (${sqlString(product.slug)}, ${sqlString(product.name)}, (select id from public.categories where slug = ${sqlString(product.categorySlug)}), ${product.brand ? sqlString(product.brand) : "null"}, ${product.description ? sqlString(product.description) : "null"}, ${sqlString(JSON.stringify(product.specifications))}::jsonb, ${product.price.toFixed(2)}, ${product.stock_quantity}, ${imageArray}, 'active', ${product.is_featured}, ${product.is_preorder})`;
       })
       .join(",\n"),
     "on conflict (slug) do update set",
@@ -363,7 +365,8 @@ function buildSeedSql(categories: CategoryDefinition[], products: NormalizedProd
     "  stock_quantity = excluded.stock_quantity,",
     "  images = excluded.images,",
     "  status = excluded.status,",
-    "  is_featured = excluded.is_featured;",
+    "  is_featured = excluded.is_featured,",
+    "  is_preorder = excluded.is_preorder;",
     "",
   ];
   return lines.join("\n");

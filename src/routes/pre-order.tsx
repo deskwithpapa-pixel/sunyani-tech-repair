@@ -44,13 +44,13 @@ export const Route = createFileRoute("/pre-order")({
       {
         name: "description",
         content:
-          "Pre-order home appliances, office equipment, smartwatches and computing workstations from verified global warehouses. Delivery within 7-14 days to Sunyani, Accra or Kumasi.",
+          "Pre-order home appliances, office equipment, smartwatches and computing workstations from verified global warehouses. Delivery typically within 7-30 days to Sunyani, Accra or Kumasi.",
       },
       { property: "og:title", content: "Pre-Order Tech | iAURA Mobile" },
       {
         property: "og:description",
         content:
-          "Pre-order home appliances, office equipment, smartwatches and computing workstations with delivery to Sunyani, Accra or Kumasi in 7-14 days.",
+          "Pre-order home appliances, office equipment, smartwatches and computing workstations with delivery to Sunyani, Accra or Kumasi typically in 7-30 days.",
       },
     ],
   }),
@@ -386,7 +386,8 @@ function PreOrdersPage() {
           <p className="mt-5 max-w-2xl text-sm leading-relaxed text-white/75 sm:text-base">
             Home appliances, office equipment, wearables and computing workstations that rarely
             reach local shelves — sourced from verified global warehouses and delivered to Sunyani,
-            Accra or Kumasi within 7 to 14 days.
+            Accra or Kumasi, usually within 7 to 30 days with the exact window confirmed before you
+            reserve.
           </p>
 
           <div className="mt-7 flex flex-wrap gap-3">
@@ -412,7 +413,7 @@ function PreOrdersPage() {
 
           <dl className="mt-10 grid max-w-3xl gap-3 sm:grid-cols-3">
             {[
-              { icon: Clock3, label: "Delivery window", value: "7-14 days" },
+              { icon: Clock3, label: "Delivery window", value: "7-30 days" },
               { icon: ShieldCheck, label: "Authenticity", value: "Verified imports" },
               { icon: LockKeyhole, label: "To reserve", value: "30% deposit" },
             ].map((stat) => (
@@ -439,9 +440,9 @@ function PreOrdersPage() {
           <div>
             <p className="text-sm font-bold text-amber-950">Pre-Order Notice</p>
             <p className="mt-1 text-xs leading-relaxed text-amber-900 sm:text-sm">
-              Pre-order items arrive within 7 to 14 days directly to Sunyani, Accra, or Kumasi.
-              Your landed price includes global shipping, duties and local delivery, and our team
-              confirms every detail on WhatsApp before sourcing begins.
+              Pre-order items usually arrive within 7 to 30 days in Sunyani, Accra, or Kumasi.
+              Your landed price includes global shipping, duties and local delivery. Our team
+              confirms the exact timing and every other detail on WhatsApp before sourcing begins.
             </p>
           </div>
         </div>
@@ -527,7 +528,7 @@ function PreOrdersPage() {
             <SectionHeading
               eyebrow="Live catalog"
               title="More available to pre-order"
-              description="These items are currently flagged for pre-order in our store catalog. Add them to your cart or reserve directly on WhatsApp."
+              description="These items are currently flagged for pre-order in our store catalog. Open a product to reserve on WhatsApp, or message us with the model you want."
             />
             <ProductGrid
               filters={{ isPreorder: true }}

@@ -219,6 +219,8 @@ export type ProductFilters = {
   isOriginal?: boolean;
   /** Products on sale (sale_price set) or flagged as featured flash items. */
   onSale?: boolean;
+  /** Exclude a specific product id server-side (e.g. related products). */
+  excludeId?: string;
   limit?: number;
 };
 
@@ -229,8 +231,11 @@ export const productsQuery = (filters: ProductFilters = {}) =>
       let q = supabase.from("products").select("*, categories(slug, name)").eq("status", "active");
 
       if (filters.search) {
-        const term = `%${filters.search}%`;
-        q = q.or(`name.ilike.${term},brand.ilike.${term},description.ilike.${term}`);
+        const term = filters.search.replace(/[,()]/g, " ").replace(/\s+/g, " ").trim();
+        if (term) {
+          const pattern = `%${term}%`;
+          q = q.or(`name.ilike.${pattern},brand.ilike.${pattern},description.ilike.${pattern}`);
+        }
       }
       if (filters.categoryId) q = q.eq("category_id", filters.categoryId);
       if (filters.categoryIds?.length) q = q.in("category_id", filters.categoryIds);
@@ -242,6 +247,7 @@ export const productsQuery = (filters: ProductFilters = {}) =>
       if (filters.flashDeal) q = q.eq("is_flash_deal", true);
       if (filters.isPreorder) q = q.eq("is_preorder", true);
       if (filters.isOriginal) q = q.eq("is_original", true);
+      if (filters.excludeId) q = q.neq("id", filters.excludeId);
       if (filters.onSale && !filters.search) {
         q = q.or("sale_price.not.is.null,is_flash_deal.eq.true");
       }

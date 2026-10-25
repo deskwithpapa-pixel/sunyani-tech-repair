@@ -14,7 +14,6 @@ import { useAuth } from "@/lib/auth";
 export function ProductGrid({
   filters = {},
   exclude,
-  excludeIds,
   filter,
   emptyText = "No products have been published yet. Check back soon.",
   emptyIcon,
@@ -23,7 +22,6 @@ export function ProductGrid({
 }: {
   filters?: ProductFilters;
   exclude?: (categorySlug: string | undefined) => boolean;
-  excludeIds?: string[];
   filter?: (product: ProductWithCategory) => boolean;
   emptyText?: string;
   emptyIcon?: ReactNode;
@@ -47,7 +45,6 @@ export function ProductGrid({
     return <p className="text-sm text-destructive">Could not load products. Please refresh.</p>;
 
   const rows = (data ?? []).filter((p) => {
-    if (excludeIds?.includes(p.id)) return false;
     if (filter && !filter(p)) return false;
     const slug = p.categories?.slug;
     return !exclude || !exclude(slug);
@@ -61,8 +58,8 @@ export function ProductGrid({
         </span>
         <p className="text-sm font-medium text-foreground">{emptyText}</p>
         <p className="max-w-md text-xs text-muted-foreground">
-          We are restocking this category. Browse the full shop or talk to us on WhatsApp to check
-          availability.
+          Nothing is listed here right now. Browse the full shop or talk to us
+          on WhatsApp to check availability.
         </p>
       </div>
     );

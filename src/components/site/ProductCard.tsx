@@ -193,26 +193,44 @@ export function ProductCard({
           >
             Details
           </Link>
-          <button
-            type="button"
-            disabled={outOfStock}
-            onClick={() => {
-              cart.add({
-                productId: product.id,
-                slug: product.slug,
-                name: product.name,
-                price,
-                image,
-                stock: product.stock_quantity,
-                isPreorder: product.is_preorder,
-              });
-              toast.success(`${product.name} added to cart`);
-            }}
-            aria-label={`Add ${product.name} to cart`}
-            className="grid size-7 place-items-center rounded-lg bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:size-9 sm:rounded-xl"
-          >
-            <ShoppingCart className="size-3.5 sm:size-4" />
-          </button>
+          {variant === "preorder" && outOfStock ? (
+            <Link
+              to="/product/$slug"
+              params={{ slug: product.slug }}
+              aria-label={`Reserve ${product.name}`}
+              className="grid size-7 place-items-center rounded-lg bg-primary text-primary-foreground transition-opacity hover:opacity-90 sm:size-9 sm:rounded-xl"
+            >
+              <Clock3 className="size-3.5 sm:size-4" />
+            </Link>
+          ) : (
+            <button
+              type="button"
+              disabled={outOfStock}
+              onClick={() => {
+                const result = cart.add({
+                  productId: product.id,
+                  slug: product.slug,
+                  name: product.name,
+                  price,
+                  originalPrice: discount > 0 ? originalPrice : null,
+                  image,
+                  stock: product.stock_quantity,
+                  isPreorder: product.is_preorder,
+                });
+                if (result.added === 0) {
+                  toast.info("Maximum quantity already in your cart", {
+                    description: `You already have all ${product.stock_quantity} available ${
+                      product.stock_quantity === 1 ? "unit" : "units"
+                    } of ${product.name}.`,
+                  });
+                }
+              }}
+              aria-label={`Add ${product.name} to cart`}
+              className="grid size-7 place-items-center rounded-lg bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:size-9 sm:rounded-xl"
+            >
+              <ShoppingCart className="size-3.5 sm:size-4" />
+            </button>
+          )}
         </div>
       </div>
     </article>

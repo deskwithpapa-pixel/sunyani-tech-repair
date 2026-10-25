@@ -435,7 +435,7 @@ export type FlashItem = {
 export const TRUST_BADGES = [
   { icon: "truck", title: "Delivery in Sunyani", text: "Ask us for delivery options" },
   { icon: "shield-check", title: "Repair warranty", text: "Confirm cover at drop-off" },
-  { icon: "headset", title: "Talk to a human", text: "Call or WhatsApp us any day" },
+  { icon: "headset", title: "Talk to a human", text: "Call or WhatsApp us Mon–Sat" },
 ] as const;
 
 /**

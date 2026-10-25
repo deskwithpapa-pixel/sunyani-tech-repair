@@ -89,8 +89,8 @@ function DealsPage() {
       <Section muted>
         <SectionHeading
           eyebrow="Always on"
-          title="Free delivery over GH₵200"
-          description="Every order over GH₵200 inside Sunyani is delivered free. Add to cart and pick delivery at checkout."
+          title="Free Sunyani delivery from GH₵200"
+          description="Every order from GH₵200 inside Sunyani is delivered free. Add to cart and pick delivery at checkout."
         />
       </Section>
     </div>

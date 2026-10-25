@@ -283,7 +283,7 @@ export function AdminBulkImport() {
               rows={8}
               spellCheck={false}
               placeholder={
-                "title,slug,category,sub_category,brand,price_ghs,stock_quantity,description,image_url\niPhone 16 Pro Max,iphone-16-pro-max,Smartphones,Smartphones,Apple,18500,8,Flagship phone,https://..."
+                "title,slug,category,sub_category,brand,price_ghs,stock_quantity,is_preorder,estimated_delivery,description,image_url\niPhone 16 Pro Max,iphone-16-pro-max,Smartphones,Smartphones,Apple,18500,8,false,,Flagship phone,https://..."
               }
               className="font-mono text-xs"
             />
@@ -467,8 +467,8 @@ function toProductRow(product: BulkProduct, categoryId: string) {
     },
     price: product.priceGhs,
     stock_quantity: product.stockQuantity,
+    is_preorder: product.isPreorder,
     images: product.imageUrl ? [product.imageUrl] : [],
     status: "active" as const,
-    is_featured: product.isPreorder,
   };
 }

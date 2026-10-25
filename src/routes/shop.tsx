@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { Container } from "@/components/site/Section";
 import { ProductGrid } from "@/components/site/ProductGrid";
@@ -37,13 +38,26 @@ function ShopPage() {
   const navigate = useNavigate();
   const { q = "", category = "all" } = Route.useSearch();
   const { categories, idForSlug } = useCategoryOptions();
+  const [search, setSearch] = useState(q);
 
-  const updateSearch = (next: { q?: string; category?: string }) =>
-    navigate({
-      to: "/shop",
-      search: { q: next.q ?? q, category: next.category ?? category },
-      replace: true,
-    });
+  useEffect(() => {
+    setSearch(q);
+  }, [q]);
+
+  useEffect(() => {
+    if (search === q) return;
+    const timer = window.setTimeout(() => {
+      navigate({
+        to: "/shop",
+        search: {
+          ...(search.trim() ? { q: search.trim().slice(0, 80) } : {}),
+          ...(category !== "all" ? { category } : {}),
+        },
+        replace: true,
+      });
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [search, q, category, navigate]);
 
   const categoryId = category === "all" ? undefined : (idForSlug(category) ?? undefined);
 
@@ -65,8 +79,9 @@ function ShopPage() {
             <input
               id="shop-search"
               type="search"
-              value={q}
-              onChange={(e) => updateSearch({ q: e.target.value })}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              maxLength={80}
               placeholder="Search products…"
               className="h-12 w-full rounded-xl border border-input bg-background pl-10 pr-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
@@ -77,7 +92,16 @@ function ShopPage() {
             <select
               id="shop-category"
               value={category}
-              onChange={(e) => updateSearch({ category: e.target.value })}
+              onChange={(e) =>
+                navigate({
+                  to: "/shop",
+                  search: {
+                    ...(search.trim() ? { q: search.trim().slice(0, 80) } : {}),
+                    ...(e.target.value !== "all" ? { category: e.target.value } : {}),
+                  },
+                  replace: true,
+                })
+              }
               className="h-12 w-full rounded-xl border border-input bg-background pl-10 pr-8 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-64"
             >
               <option value="all">All categories</option>

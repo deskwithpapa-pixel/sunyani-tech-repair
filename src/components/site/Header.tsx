@@ -21,18 +21,14 @@ import {
   Package,
   Settings,
   Wrench,
-  ClipboardList,
   MapPinned,
   Sparkles,
   LayoutGrid,
-  Home,
-  Grid,
 } from "lucide-react";
 import { BUSINESS, NAV_LINKS, SECONDARY_NAV, formatGHS, whatsappLink } from "@/lib/site";
 import { useCategoryOptions, wishlistQuery } from "@/lib/catalog";
 import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
-import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
@@ -263,6 +259,15 @@ export function Header() {
                     <Link to="/wishlist" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm">
                       <Heart className="size-4" /> Wishlist
                     </Link>
+                    <Link to="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm">
+                      <MapPinned className="size-4" /> Delivery Addresses
+                    </Link>
+                    <Link to="/track-repair" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm">
+                      <Wrench className="size-4" /> Trade-In & Repair Status
+                    </Link>
+                    <Link to="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm">
+                      <Settings className="size-4" /> Account Settings
+                    </Link>
                     {isAdmin && (
                       <Link to="/admin" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm">
                         <LayoutDashboard className="size-4" /> Admin
@@ -463,91 +468,6 @@ export function Header() {
         </div>
       </div>
 
-      {open ? (
-        <div className="border-t border-border bg-background lg:hidden">
-          <nav
-            aria-label="Mobile"
-            className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-3 sm:px-6"
-          >
-            {user ? (
-              <div className="mb-2 rounded-xl border border-border p-2">
-                <p className="px-2 py-1 text-xs text-muted-foreground">My Account</p>
-                <Link to="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-surface">
-                  <LayoutGrid className="size-4" /> Dashboard Overview
-                </Link>
-                <Link to="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-surface">
-                  <Package className="size-4" /> Order History & Live Tracking
-                </Link>
-                <Link to="/account" search={{ tab: "pre-orders" }} onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-surface">
-                  <Sparkles className="size-4" /> Global Pre-Orders Tracker
-                </Link>
-                <Link to="/wishlist" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-surface">
-                  <Heart className="size-4" /> Saved Wishlist
-                </Link>
-                <Link to="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-surface">
-                  <MapPinned className="size-4" /> Delivery Addresses
-                </Link>
-                <Link to="/track-repair" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-surface">
-                  <Wrench className="size-4" /> Trade-In & Repair Status
-                </Link>
-                <Link to="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-surface">
-                  <Settings className="size-4" /> Account Settings
-                </Link>
-                {isAdmin && (
-                  <Link to="/admin" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-surface">
-                    <LayoutDashboard className="size-4" /> Admin Dashboard
-                  </Link>
-                )}
-                <button onClick={() => { setOpen(false); handleSignOut(); }} className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-surface">
-                  <LogOut className="size-4" /> Logout / Sign Out
-                </button>
-              </div>
-            ) : null}
-            {[...NAV_LINKS, ...SECONDARY_NAV].map((l) => (
-              <Link
-                key={l.label}
-                to={l.to}
-                {...(l.params ? { params: l.params } : {})}
-                onClick={() => setOpen(false)}
-                activeOptions={{ exact: true }}
-                activeProps={{ className: "bg-surface text-primary" }}
-                className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-colors hover:bg-surface"
-              >
-                <span className="inline-flex items-center gap-1.5">
-                  {l.premium ? (
-                    <BadgeCheck className="size-3.5 text-amber-500" aria-hidden="true" />
-                  ) : null}
-                  {l.label}
-                </span>
-                {l.hot && l.label === "Pre-Orders" ? (
-                  <span className="rounded-sm bg-destructive px-1 py-px text-[8px] font-bold uppercase leading-tight text-destructive-foreground">
-                    Exclusive
-                  </span>
-                ) : null}
-              </Link>
-            ))}
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              {!user && (
-                <Link
-                  to="/login"
-                  onClick={() => setOpen(false)}
-                  className="rounded-xl border border-border px-3 py-2.5 text-center text-sm font-semibold"
-                >
-                  Sign in
-                </Link>
-              )}
-              <a
-                href={whatsappLink()}
-                target="_blank"
-                rel="noreferrer"
-                className="rounded-xl bg-brand-green px-3 py-2.5 text-center text-sm font-semibold text-brand-green-foreground"
-              >
-                WhatsApp
-              </a>
-            </div>
-          </nav>
-        </div>
-      ) : null}
     </header>
   );
 }
@@ -557,7 +477,7 @@ function MyAccountDropdown({
   isAdmin,
   signOut,
 }: {
-  user: any;
+  user: { email?: string | null };
   isAdmin: boolean;
   signOut: () => Promise<void> | void;
 }) {

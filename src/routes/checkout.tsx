@@ -26,10 +26,15 @@ export const Route = createFileRoute("/checkout")({
 });
 
 type Delivery = "pickup" | "sunyani" | "nationwide";
+type PlacedOrder = {
+  number: string;
+  total: number;
+  items: { name: string; quantity: number; price: number; isPreorder: boolean | undefined }[];
+};
 const DELIVERY: { id: Delivery; label: string; desc: string }[] = [
-  { id: "pickup", label: "Store pickup  Free", desc: BUSINESS.address },
-  { id: "sunyani", label: "Sunyani delivery  GH 15", desc: "Same/next day. Free on orders over GH 200." },
-  { id: "nationwide", label: "Nationwide dispatch  GH 35", desc: "Sent via bus/courier parcel service." },
+  { id: "pickup", label: "Store pickup — Free", desc: BUSINESS.address },
+  { id: "sunyani", label: "Sunyani delivery — GH₵15", desc: "Same/next day. Free on orders from GH₵200." },
+  { id: "nationwide", label: "Nationwide dispatch — GH₵35", desc: "Sent via bus/courier parcel service." },
 ];
 const REGIONS = ["Bono", "Bono East", "Ahafo", "Ashanti", "Greater Accra", "Eastern", "Western", "Western North", "Central", "Volta", "Oti", "Northern", "Savannah", "North East", "Upper East", "Upper West"];
 
@@ -37,7 +42,7 @@ const fee = (d: Delivery, sub: number) => (d === "pickup" ? 0 : d === "sunyani" 
 
 const schema = z.object({
   name: z.string().trim().min(2, "Enter your full name").max(100),
-  phone: z.string().trim().regex(/^(\+?233|0)\d{9}$/, "Enter a valid Ghana number, e.g. 0201801617"),
+  phone: z.string().trim().regex(/^(\+?233|0)\d{9}$/, "Enter a valid Ghana number, e.g. 0201801637"),
   region: z.string().max(60),
   city: z.string().trim().max(60),
   area: z.string().trim().max(100),
@@ -54,9 +59,13 @@ const orderRowSchema = z.object({
 
 function orderErrorMessage(error: { message?: string; code?: string }): string {
   const message = error.message ?? "";
-  if (/stock|quantity|unavailable|sold out/i.test(message)) return message;
-  if (/jwt|session|token|unauthorized/i.test(message) || error.code === "PGRST301") {
+  if (error.code === "P0001" && message) return message;
+  if (/stock|quantity|unavailable|sold out|only \d+ left/i.test(message)) return message;
+  if (/please sign in|jwt|session|token|unauthorized/i.test(message) || error.code === "PGRST301") {
     return "Your session expired. Please sign in again and retry.";
+  }
+  if (/permission denied for function/i.test(message)) {
+    return "Ordering is temporarily unavailable. Please contact us on WhatsApp so we can take your order manually.";
   }
   if (/row-level security|permission denied|insufficient privilege/i.test(message)) {
     return "We couldn't place your order. Please sign in again or contact us on WhatsApp.";
@@ -76,7 +85,7 @@ function CheckoutPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
-  const [placed, setPlaced] = useState<{ number: string; total: number } | null>(null);
+  const [placed, setPlaced] = useState<PlacedOrder | null>(null);
   /** Synchronous re-entry lock: React state updates are async, so a fast
    *  double-click could otherwise fire place_order twice. */
   const submittingRef = useRef(false);
@@ -89,8 +98,8 @@ function CheckoutPage() {
 
   if (placed) {
     const placedNeedsAddress = form.area || form.city || form.region ? delivery !== "pickup" : delivery !== "pickup";
-    const hasPreorder = items.some((item) => item.isPreorder);
-    const itemsText = items
+    const hasPreorder = placed.items.some((item) => item.isPreorder);
+    const itemsText = placed.items
       .map(
         (i) =>
           `- ${i.isPreorder ? "[PRE-ORDER] " : ""}${i.name} x ${i.quantity} - ${formatGHS(i.price * i.quantity)}`,
@@ -202,6 +211,7 @@ function CheckoutPage() {
       const rows = Array.isArray(data) ? data : data ? [data] : [];
       const row = orderRowSchema.safeParse(rows[0]);
       if (error || !row.success) {
+        if (error) console.error("[checkout] place_order failed", error);
         setServerError(
           error
             ? orderErrorMessage(error)
@@ -209,7 +219,16 @@ function CheckoutPage() {
         );
         return;
       }
-      setPlaced({ number: row.data.order_number, total: row.data.total });
+      setPlaced({
+        number: row.data.order_number,
+        total: row.data.total,
+        items: items.map((item) => ({
+          name: item.name,
+          quantity: item.quantity,
+          price: item.price,
+          isPreorder: item.isPreorder,
+        })),
+      });
       clear();
       window.scrollTo({ top: 0 });
     } catch {
@@ -237,7 +256,7 @@ function CheckoutPage() {
             <legend className="px-1 font-display font-semibold">1. Contact</legend>
             <div className="grid gap-4 sm:grid-cols-2">
               {field("name", "Full name", { autoComplete: "name" })}
-              {field("phone", "Phone number", { type: "tel", autoComplete: "tel", placeholder: "020 180 1617" })}
+              {field("phone", "Phone number", { type: "tel", autoComplete: "tel", placeholder: "020 180 1637" })}
             </div>
           </fieldset>
 

@@ -300,7 +300,7 @@ export function Header() {
                         ) : null}
                         {l.label}
                       </span>
-                      {l.hot && l.label === "Pre-Orders" ? (
+                      {l.hot && l.to === "/pre-order" ? (
                         <span className="rounded-sm bg-destructive px-1 py-px text-[8px] font-bold uppercase text-destructive-foreground">Hot</span>
                       ) : null}
                     </Link>
@@ -451,7 +451,7 @@ export function Header() {
                 {l.label}
                 {l.hot ? (
                   <span className="absolute -top-0.5 left-full ml-0.5 rounded-sm bg-destructive px-1 py-px text-[8px] font-bold uppercase leading-tight text-destructive-foreground">
-                    {l.label === "Pre-Orders" ? "Exclusive" : "Hot"}
+                    {l.to === "/pre-order" ? "Exclusive" : "Hot"}
                   </span>
                 ) : null}
               </Link>

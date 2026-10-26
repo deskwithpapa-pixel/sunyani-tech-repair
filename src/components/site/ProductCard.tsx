@@ -90,23 +90,25 @@ export function ProductCard({
             className="transition-transform duration-300 group-hover:scale-105"
           />
         </Link>
-        {discount > 0 ? (
-          <span className="absolute left-2 top-2 rounded-md bg-brand-green px-2 py-0.5 text-[10px] font-bold text-brand-green-foreground sm:left-3 sm:top-3">
-            -{discount}% OFF
-          </span>
-        ) : null}
-        {variant === "original" ? (
-          <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-md bg-amber-300 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-950 shadow-sm sm:right-3 sm:top-3 sm:text-[10px]">
-            <BadgeCheck className="size-3" aria-hidden="true" />
-            100% Authentic
-          </span>
-        ) : null}
-        {variant === "preorder" ? (
-          <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-md bg-indigo-950 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-200 shadow-sm sm:right-3 sm:top-3 sm:text-[10px]">
-            <Clock3 className="size-3" aria-hidden="true" />
-            Pre-Order
-          </span>
-        ) : null}
+        <div className="absolute left-2 top-2 z-10 flex max-w-[calc(100%-1rem)] flex-col items-start gap-1 sm:left-3 sm:top-3 sm:max-w-[calc(100%-1.5rem)]">
+          {discount > 0 ? (
+            <span className="rounded-md bg-brand-green px-2 py-0.5 text-[10px] font-bold text-brand-green-foreground">
+              -{discount}% OFF
+            </span>
+          ) : null}
+          {(product.is_original || variant === "original") ? (
+            <span className="inline-flex items-center gap-1 rounded-md bg-amber-300 px-2 py-0.5 text-[9px] font-bold tracking-wide text-amber-950 shadow-sm sm:text-[10px]">
+              <BadgeCheck className="size-3" aria-hidden="true" />
+              100% Original
+            </span>
+          ) : null}
+          {(product.is_preorder || variant === "preorder") ? (
+            <span className="inline-flex items-center gap-1 rounded-md bg-indigo-950 px-2 py-0.5 text-[8px] font-bold tracking-wide text-amber-200 shadow-sm sm:text-[9px]">
+              <Clock3 className="size-3" aria-hidden="true" />
+              Pre-Order: 7-14 Days
+            </span>
+          ) : null}
+        </div>
         {gallery ? (
           <>
             <button

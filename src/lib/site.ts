@@ -36,13 +36,11 @@ export type NavLink = {
 
 export const NAV_LINKS: NavLink[] = [
   { to: "/", label: "Home" },
-  { to: "/category/$slug", label: "Smartphones", params: { slug: "smartphones" } },
-  { to: "/accessories", label: "Accessories" },
-  { to: "/repairs", label: "Repairs" },
+  { to: "/accessories", label: "Smartphone Accessories" },
+  { to: "/services", label: "Services" },
   { to: "/deals", label: "Deals", hot: true },
   { to: "/originals", label: "Originals", premium: true },
-  { to: "/pre-order", label: "Pre-Orders", hot: true },
-  { to: "/contact", label: "Contact" },
+  { to: "/pre-order", label: "Pre-orders", hot: true },
 ];
 
 /** Secondary links kept reachable from the footer / mobile menu. */
@@ -319,7 +317,7 @@ export const SERVICES = [
   },
   {
     title: "Trade-In & Resale",
-    description: "Trade an old device or sell it through iAURA. Coming soon.",
+    description: "Trade an old device or sell it through iAURA.",
     to: "/trade-in",
     icon: "repeat",
   },

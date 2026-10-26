@@ -121,7 +121,11 @@ export function Footer() {
                   </li>
                 ))}
                 <li>
-                  <Link to="/trade-in" className="text-muted-foreground transition-colors hover:text-foreground">
+                  <Link
+                    to="/services"
+                    search={{ tab: "trade-in" }}
+                    className="text-muted-foreground transition-colors hover:text-foreground"
+                  >
                     Trade-In
                   </Link>
                 </li>

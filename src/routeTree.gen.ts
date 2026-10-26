@@ -29,6 +29,7 @@ import { Route as PreOrdersRouteImport } from './routes/pre-orders'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as RepairsRouteImport } from './routes/repairs'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as ServicesRouteImport } from './routes/services'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as TrackOrderRouteImport } from './routes/track-order'
 import { Route as TrackRepairRouteImport } from './routes/track-repair'
@@ -151,6 +152,11 @@ const RepairsRoute = RepairsRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesRoute = ServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShopRoute = ShopRouteImport.update({
@@ -290,6 +296,7 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/repairs': typeof RepairsRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/services': typeof ServicesRoute
   '/shop': typeof ShopRoute
   '/track-order': typeof TrackOrderRoute
   '/track-repair': typeof TrackRepairRoute
@@ -334,6 +341,7 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/repairs': typeof RepairsRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/services': typeof ServicesRoute
   '/shop': typeof ShopRoute
   '/track-order': typeof TrackOrderRoute
   '/track-repair': typeof TrackRepairRoute
@@ -380,6 +388,7 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/repairs': typeof RepairsRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/services': typeof ServicesRoute
   '/shop': typeof ShopRoute
   '/track-order': typeof TrackOrderRoute
   '/track-repair': typeof TrackRepairRoute
@@ -427,6 +436,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/repairs'
     | '/reset-password'
+    | '/services'
     | '/shop'
     | '/track-order'
     | '/track-repair'
@@ -471,6 +481,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/repairs'
     | '/reset-password'
+    | '/services'
     | '/shop'
     | '/track-order'
     | '/track-repair'
@@ -516,6 +527,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/repairs'
     | '/reset-password'
+    | '/services'
     | '/shop'
     | '/track-order'
     | '/track-repair'
@@ -562,6 +574,7 @@ export interface RootRouteChildren {
   RegisterRoute: typeof RegisterRoute
   RepairsRoute: typeof RepairsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ServicesRoute: typeof ServicesRoute
   ShopRoute: typeof ShopRoute
   TrackOrderRoute: typeof TrackOrderRoute
   TrackRepairRoute: typeof TrackRepairRoute
@@ -713,6 +726,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services': {
+      id: '/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof ServicesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/shop': {
@@ -936,6 +956,7 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterRoute: RegisterRoute,
   RepairsRoute: RepairsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ServicesRoute: ServicesRoute,
   ShopRoute: ShopRoute,
   TrackOrderRoute: TrackOrderRoute,
   TrackRepairRoute: TrackRepairRoute,

@@ -18,7 +18,7 @@ export const myOrdersQuery = (userId: string) =>
     queryFn: async () => {
       const { data, error } = await supabase
         .from("orders")
-        .select("id, order_number, status, payment_status, payment_method, delivery_method, delivery_fee, subtotal, total, created_at, order_items(id, product_name, quantity, unit_price, line_total)")
+        .select("id, order_number, status, payment_status, payment_method, payment_reported_at, delivery_method, delivery_fee, subtotal, total, created_at, order_items(id, product_name, quantity, unit_price, line_total)")
         .eq("user_id", userId)
         .order("created_at", { ascending: false });
       if (error) throw error;

@@ -1,11 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
-import { CheckCircle2, Loader2, MessageCircle } from "lucide-react";
+import { AlertTriangle, Loader2, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
-import { BUSINESS, formatGHS, whatsappLink } from "@/lib/site";
+import {
+  BUSINESS,
+  PAYMENT_CONFIG,
+  formatGHS,
+  paymentConfigured,
+  whatsappLink,
+} from "@/lib/site";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -26,11 +32,8 @@ export const Route = createFileRoute("/checkout")({
 });
 
 type Delivery = "pickup" | "sunyani" | "nationwide";
-type PlacedOrder = {
-  number: string;
-  total: number;
-  items: { name: string; quantity: number; price: number; isPreorder: boolean | undefined }[];
-};
+type PaymentChoice = "cash" | "momo";
+
 const DELIVERY: { id: Delivery; label: string; desc: string }[] = [
   { id: "pickup", label: "Store pickup — Free", desc: BUSINESS.address },
   { id: "sunyani", label: "Sunyani delivery — GH₵15", desc: "Same/next day. Free on orders from GH₵200." },
@@ -57,6 +60,13 @@ const orderRowSchema = z.object({
   total: z.coerce.number().finite().nonnegative(),
 });
 
+function newClientReference() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `order-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 function orderErrorMessage(error: { message?: string; code?: string }): string {
   const message = error.message ?? "";
   if (error.code === "P0001" && message) return message;
@@ -79,59 +89,25 @@ function orderErrorMessage(error: { message?: string; code?: string }): string {
 function CheckoutPage() {
   const { user, loading } = useAuth();
   const { items, subtotal, clear } = useCart();
+  const navigate = useNavigate();
   const [delivery, setDelivery] = useState<Delivery>("pickup");
-  const [payment, setPayment] = useState<"cash" | "momo">("cash");
+  const [payment, setPayment] = useState<PaymentChoice>("momo");
   const [form, setForm] = useState({ name: "", phone: "", region: "Bono", city: "Sunyani", area: "", street: "", landmark: "", instructions: "", notes: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
-  const [placed, setPlaced] = useState<PlacedOrder | null>(null);
-  /** Synchronous re-entry lock: React state updates are async, so a fast
-   *  double-click could otherwise fire place_order twice. */
   const submittingRef = useRef(false);
+  const clientReference = useRef("");
+
+  useEffect(() => {
+    clientReference.current = newClientReference();
+  }, []);
 
   useEffect(() => {
     if (user) setForm((f) => ({ ...f, name: f.name || (user.user_metadata?.["full_name"] ?? ""), phone: f.phone || (user.user_metadata?.["phone"] ?? "") }));
   }, [user]);
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
-
-  if (placed) {
-    const placedNeedsAddress = form.area || form.city || form.region ? delivery !== "pickup" : delivery !== "pickup";
-    const hasPreorder = placed.items.some((item) => item.isPreorder);
-    const itemsText = placed.items
-      .map(
-        (i) =>
-          `- ${i.isPreorder ? "[PRE-ORDER] " : ""}${i.name} x ${i.quantity} - ${formatGHS(i.price * i.quantity)}`,
-      )
-      .join("\n");
-    const deliveryText = delivery === "pickup" ? "Store pickup" : delivery === "sunyani" ? "Sunyani delivery" : "Nationwide dispatch";
-    const paymentText = payment === "momo" ? "MoMo Direct" : "Pay on Delivery";
-    const momoRef = payment === "momo" ? placed.number : "";
-    const msg = `${hasPreorder ? "[PRE-ORDER]\n" : ""} *NEW iAURA MOBILE ORDER*\n----------------------------------\n*Items:*\n${itemsText}\n----------------------------------\n*Total:* ${formatGHS(placed.total)}\n\n *Customer Details:*\n- Name: ${form.name}\n- Phone: ${form.phone}\n- Delivery Location: ${placedNeedsAddress ? `${form.area}, ${form.city}, ${form.region}${form.street ? ", " + form.street : ""}${form.landmark ? " (Near: " + form.landmark + ")" : ""}` : deliveryText}\n- Payment Choice: ${paymentText}\n- MoMo Transaction Ref (if paid): ${momoRef}\n----------------------------------\nPlease confirm my order and delivery arrangement!`;
-    return (
-      <section className="mx-auto max-w-xl px-4 py-16 text-center">
-        <CheckCircle2 className="mx-auto h-16 w-16 text-primary" />
-        <h1 className="mt-4 font-display text-3xl font-bold">Order received</h1>
-        <p className="mt-2 text-muted-foreground">Your order number is</p>
-        <p className="mt-1 font-mono text-2xl font-bold">{placed.number}</p>
-        <p className="mt-2 text-sm">Total {formatGHS(placed.total)}  Status: <span className="rounded-full bg-muted px-2 py-0.5">Pending</span></p>
-        {payment === "momo" && (
-          <div className="mt-4 rounded-xl bg-muted p-4 text-sm text-left space-y-1">
-            <p className="font-semibold text-center">MTN MoMo / Telecel Cash</p>
-            <p>MTN MoMo: <b>0595061092</b> (Papa Kweku Andoh)</p>
-            <p>Telecel Cash: <b>0201801637</b> (Papa Kweku Andoh)</p>
-            <p className="text-center pt-1">Reference: <b>{placed.number}</b></p>
-          </div>
-        )}
-        <p className="mt-4 text-sm text-muted-foreground">We will call or WhatsApp you to confirm your order.</p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Button asChild><a href={`https://wa.me/233201801637?text=${encodeURIComponent(msg)}`} target="_blank" rel="noreferrer"><MessageCircle className="mr-2 h-4 w-4" />Confirm & Send Order via WhatsApp</a></Button>
-          <Button asChild variant="outline"><Link to="/track-order">Track your order</Link></Button>
-        </div>
-      </section>
-    );
-  }
 
   if (items.length === 0) {
     return (
@@ -159,10 +135,11 @@ function CheckoutPage() {
   const deliveryFee = fee(delivery, subtotal);
   const total = subtotal + deliveryFee;
   const needsAddress = delivery !== "pickup";
+  const paymentBlocked = payment === "momo" && !paymentConfigured;
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (submittingRef.current || placed) return;
+    if (submittingRef.current) return;
     setServerError(null);
     const parsed = schema.safeParse(form);
     const errs: Record<string, string> = {};
@@ -174,6 +151,11 @@ function CheckoutPage() {
     }
     setErrors(errs);
     if (!parsed.success || Object.keys(errs).length) return;
+
+    if (paymentBlocked) {
+      setServerError("Mobile Money is not configured yet. Please choose Pay on Delivery or contact us.");
+      return;
+    }
 
     const lineItems = items.map((item) => ({
       product_id: item.productId,
@@ -192,9 +174,7 @@ function CheckoutPage() {
     submittingRef.current = true;
     setSubmitting(true);
     try {
-      // Prices, delivery fee and stock are re-validated inside the
-      // place_order RPC  the client total is never trusted.
-      const { data, error } = await supabase.rpc("place_order", {
+      const { data, error } = await supabase.rpc("place_order_v2", {
         _items: lineItems,
         _delivery_method: delivery,
         _payment_method: payment,
@@ -207,11 +187,12 @@ function CheckoutPage() {
         _landmark: needsAddress ? contact.landmark : "",
         _instructions: needsAddress ? contact.instructions : "",
         _notes: contact.notes,
+        _client_reference: clientReference.current || null,
       });
       const rows = Array.isArray(data) ? data : data ? [data] : [];
       const row = orderRowSchema.safeParse(rows[0]);
       if (error || !row.success) {
-        if (error) console.error("[checkout] place_order failed", error);
+        if (error) console.error("[checkout] place_order_v2 failed", error);
         setServerError(
           error
             ? orderErrorMessage(error)
@@ -219,25 +200,20 @@ function CheckoutPage() {
         );
         return;
       }
-      setPlaced({
-        number: row.data.order_number,
-        total: row.data.total,
-        items: items.map((item) => ({
-          name: item.name,
-          quantity: item.quantity,
-          price: item.price,
-          isPreorder: item.isPreorder,
-        })),
-      });
+
       clear();
-      window.scrollTo({ top: 0 });
+      await navigate({
+        to: "/order/$orderNumber",
+        params: { orderNumber: row.data.order_number },
+        replace: true,
+      });
     } catch {
       setServerError("Could not place your order. Please check your connection and try again.");
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
     }
-  }
+  };
 
   const field = (k: keyof typeof form, label: string, props: React.ComponentProps<typeof Input> = {}) => (
     <div className="space-y-1.5">
@@ -293,7 +269,10 @@ function CheckoutPage() {
           <fieldset className="rounded-2xl border bg-card p-6 shadow-sm">
             <legend className="px-1 font-display font-semibold">3. Payment</legend>
             <div className="space-y-3">
-              {([["cash", "Pay on Delivery", "Pay cash when you receive your items."], ["momo", "MoMo Direct", "Pay via Mobile Money before delivery/pickup confirmation."] ] as const).map(([id, label, desc]) => (
+              {([
+                ["momo", "Mobile Money — pay before dispatch", "Pay by MTN MoMo or Telecel Cash. You will receive payment instructions after placing the order."],
+                ["cash", "Pay on Delivery", "Pay cash when you receive your items."],
+              ] as const).map(([id, label, desc]) => (
                 <label key={id} className={`flex cursor-pointer gap-3 rounded-xl border p-4 ${payment === id ? "border-primary bg-primary/5" : ""}`}>
                   <input type="radio" name="payment" checked={payment === id} onChange={() => setPayment(id)} className="mt-1" />
                   <span><span className="block font-medium">{label}</span><span className="text-sm text-muted-foreground">{desc}</span></span>
@@ -301,14 +280,34 @@ function CheckoutPage() {
               ))}
             </div>
             {payment === "momo" && (
-              <div className="mt-4 rounded-xl bg-muted p-4 text-sm space-y-1">
-                <p className="font-semibold">Pay to:</p>
-                <p>MTN MoMo: <b>0595061092</b> (Papa Kweku Andoh)</p>
-                <p>Telecel Cash: <b>0201801637</b> (Papa Kweku Andoh)</p>
-                <p className="text-xs text-muted-foreground pt-1">Use your order number as reference after placing the order.</p>
+              <div className="mt-4 rounded-xl bg-muted p-4 text-sm">
+                {paymentConfigured ? (
+                  <>
+                    <p className="font-semibold">Payment is confirmed after checkout</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Your order is saved first. We then show the recipient number, order reference and total, and you report your payment when it is sent.
+                    </p>
+                    <ul className="mt-3 space-y-1">
+                      {PAYMENT_CONFIG.methods.map((method) => (
+                        <li key={method.id}>{method.label}: <b>{method.display}</b> ({method.accountName})</li>
+                      ))}
+                    </ul>
+                  </>
+                ) : (
+                  <p className="flex items-start gap-2 text-destructive">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span>
+                      Mobile Money is not configured yet. Please choose Pay on Delivery or{" "}
+                      <a href={whatsappLink()} target="_blank" rel="noreferrer" className="underline">contact us on WhatsApp</a>.
+                    </span>
+                  </p>
+                )}
               </div>
             )}
-            <p className="mt-3 text-xs text-muted-foreground">No card or online payment is taken on this site.</p>
+            <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              No card payment is taken on this site. Mobile Money is verified manually.
+            </p>
           </fieldset>
         </div>
 
@@ -329,7 +328,7 @@ function CheckoutPage() {
             <Textarea id="notes" value={form.notes} onChange={set("notes")} rows={2} />
           </div>
           {serverError && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{serverError}</p>}
-          <Button type="submit" size="lg" className="w-full" disabled={submitting || !!placed} aria-busy={submitting}>
+          <Button type="submit" size="lg" className="w-full" disabled={submitting || paymentBlocked} aria-busy={submitting}>
             {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {submitting ? "Placing order" : "Place order"}
           </Button>

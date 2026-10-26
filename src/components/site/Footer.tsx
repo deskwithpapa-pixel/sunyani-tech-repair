@@ -120,6 +120,16 @@ export function Footer() {
                     </Link>
                   </li>
                 ))}
+                <li>
+                  <Link to="/trade-in" className="text-muted-foreground transition-colors hover:text-foreground">
+                    Trade-In
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/buy-sell" className="text-muted-foreground transition-colors hover:text-foreground">
+                    Buy &amp; Sell
+                  </Link>
+                </li>
               </ul>
             </nav>
 

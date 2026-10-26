@@ -18,6 +18,12 @@ export const BUSINESS = {
 export const whatsappLink = (message = "Hello iAURA Mobile, I'd like to make an enquiry.") =>
   `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(message)}`;
 
+export const PAYMENT_CONFIG = STORE_CONFIG.payment;
+
+export const paymentConfigured = PAYMENT_CONFIG.methods.some(
+  (method) => method.number.replace(/\D/g, "").length >= 9,
+);
+
 /** Main purple navigation bar — matches the reference design. */
 export type NavLink = {
   to: string;
@@ -33,8 +39,6 @@ export const NAV_LINKS: NavLink[] = [
   { to: "/category/$slug", label: "Smartphones", params: { slug: "smartphones" } },
   { to: "/accessories", label: "Accessories" },
   { to: "/repairs", label: "Repairs" },
-  { to: "/trade-in", label: "Trade-In" },
-  { to: "/buy-sell", label: "Buy & Sell" },
   { to: "/deals", label: "Deals", hot: true },
   { to: "/originals", label: "Originals", premium: true },
   { to: "/pre-order", label: "Pre-Orders", hot: true },

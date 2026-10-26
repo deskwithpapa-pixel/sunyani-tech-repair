@@ -1,8 +1,19 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Minus, Plus, ShoppingBag, Trash2, Truck } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { formatGHS } from "@/lib/site";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const FREE_DELIVERY_MIN = 200;
 
@@ -22,6 +33,7 @@ export const Route = createFileRoute("/cart")({
 
 function CartPage() {
   const { items, subtotal, count, setQuantity, remove, clear } = useCart();
+  const [removeTarget, setRemoveTarget] = useState<{ productId: string; name: string } | null>(null);
 
   if (items.length === 0) {
     return (
@@ -54,7 +66,7 @@ function CartPage() {
               <div className="flex flex-1 flex-col">
                 <div className="flex justify-between gap-3">
                   <Link to="/product/$slug" params={{ slug: i.slug }} className="font-semibold hover:text-primary">{i.name}</Link>
-                  <button onClick={() => remove(i.productId)} aria-label={`Remove ${i.name}`} className="text-muted-foreground hover:text-destructive">
+                  <button onClick={() => setRemoveTarget({ productId: i.productId, name: i.name })} aria-label={`Remove ${i.name}`} className="text-muted-foreground hover:text-destructive">
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
@@ -89,6 +101,29 @@ function CartPage() {
           <Button asChild className="mt-6 w-full" size="lg"><Link to="/checkout">Proceed to checkout</Link></Button>
         </aside>
       </div>
+
+      <AlertDialog open={!!removeTarget} onOpenChange={(open) => !open && setRemoveTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove item from basket?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {removeTarget ? `"${removeTarget.name}" will be removed from your basket. You can add it again from the shop.` : ""}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep Item</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => {
+                if (removeTarget) remove(removeTarget.productId);
+                setRemoveTarget(null);
+              }}
+            >
+              Remove Item
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   );
 }

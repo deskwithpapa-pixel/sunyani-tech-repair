@@ -323,6 +323,7 @@ export type Database = {
         Row: {
           area: string | null
           city: string | null
+          client_reference: string | null
           contact_name: string | null
           contact_phone: string | null
           created_at: string
@@ -334,6 +335,7 @@ export type Database = {
           notes: string | null
           order_number: string
           payment_method: string | null
+          payment_reported_at: string | null
           payment_status: Database["public"]["Enums"]["payment_status"]
           region: string | null
           status: Database["public"]["Enums"]["order_status"]
@@ -346,6 +348,7 @@ export type Database = {
         Insert: {
           area?: string | null
           city?: string | null
+          client_reference?: string | null
           contact_name?: string | null
           contact_phone?: string | null
           created_at?: string
@@ -357,6 +360,7 @@ export type Database = {
           notes?: string | null
           order_number?: string
           payment_method?: string | null
+          payment_reported_at?: string | null
           payment_status?: Database["public"]["Enums"]["payment_status"]
           region?: string | null
           status?: Database["public"]["Enums"]["order_status"]
@@ -369,6 +373,7 @@ export type Database = {
         Update: {
           area?: string | null
           city?: string | null
+          client_reference?: string | null
           contact_name?: string | null
           contact_phone?: string | null
           created_at?: string
@@ -380,6 +385,7 @@ export type Database = {
           notes?: string | null
           order_number?: string
           payment_method?: string | null
+          payment_reported_at?: string | null
           payment_status?: Database["public"]["Enums"]["payment_status"]
           region?: string | null
           status?: Database["public"]["Enums"]["order_status"]
@@ -866,6 +872,38 @@ export type Database = {
         Returns: {
           order_id: string
           order_number: string
+          total: number
+        }[]
+      }
+      place_order_v2: {
+        Args: {
+          _area: string
+          _city: string
+          _client_reference?: string | null
+          _contact_name: string
+          _contact_phone: string
+          _delivery_method: string
+          _instructions: string
+          _items: Json
+          _landmark: string
+          _notes: string
+          _payment_method: string
+          _region: string
+          _street_address: string
+        }
+        Returns: {
+          order_id: string
+          order_number: string
+          total: number
+        }[]
+      }
+      report_order_payment: {
+        Args: { _order_id: string }
+        Returns: {
+          order_id: string
+          order_number: string
+          payment_reported_at: string | null
+          payment_status: Database["public"]["Enums"]["payment_status"]
           total: number
         }[]
       }

@@ -6,6 +6,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { adminErrorMessage } from "@/lib/permissions";
 import { formatGHS, whatsappLink } from "@/lib/site";
 import { STATUS_LABEL } from "@/lib/orders";
+import { Button } from "@/components/ui/button";
 
 type OrderStatus = Database["public"]["Enums"]["order_status"];
 type PayStatus = Database["public"]["Enums"]["payment_status"];
@@ -52,6 +53,10 @@ export function AdminOrders() {
     if (s === "cancelled" && !window.confirm(`Cancel order ${num}? Its items will go back into stock. This can't be undone.`)) return;
     update.mutate({ id, patch: { status: s } });
   };
+  const markPaid = (id: string, num: string) => {
+    if (!window.confirm(`Mark payment for ${num} as verified? Only do this after confirming the Mobile Money transfer.`)) return;
+    update.mutate({ id, patch: { payment_status: "paid" } });
+  };
 
   return (
     <div className="space-y-4">
@@ -78,8 +83,18 @@ export function AdminOrders() {
               <p className="mt-1 text-sm">{o.contact_name} · <a className="underline" href={whatsappLink(`Hello ${o.contact_name}, about your iAURA order ${o.order_number}:`).replace(/wa\.me\/\d+/, `wa.me/${(o.contact_phone ?? "").replace(/^0/, "233").replace(/\D/g, "")}`)} target="_blank" rel="noreferrer">{o.contact_phone}</a></p>
               {o.delivery_method !== "pickup" && <p className="text-xs text-muted-foreground">{[o.area, o.city, o.region].filter(Boolean).join(", ")} · Landmark: {o.landmark}</p>}
               {o.notes && <p className="text-xs">Note: {o.notes}</p>}
+              {o.payment_reported_at && (
+                <p className={`mt-1 text-xs font-semibold ${o.payment_status === "paid" ? "text-primary" : "text-amber-700"}`}>
+                  {o.payment_status === "paid" ? "Payment verified" : "Customer reported payment"} · {new Date(o.payment_reported_at).toLocaleString("en-GH")}
+                </p>
+              )}
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
+              {o.payment_method === "momo" && o.payment_reported_at && o.payment_status === "unpaid" && (
+                <Button type="button" size="sm" variant="outline" onClick={() => markPaid(o.id, o.order_number)}>
+                  Verify payment
+                </Button>
+              )}
               <select aria-label="Order status" value={o.status} disabled={!NEXT[o.status].length} onChange={(e) => setStatus(o.id, o.order_number, e.target.value as OrderStatus)} className={sel}>
                 {[o.status, ...NEXT[o.status]].map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
               </select>

@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { formatGHS } from "@/lib/site";
 import { ORDER_STEPS, STATUS_LABEL, type MyOrder } from "@/lib/orders";
 
@@ -26,6 +27,17 @@ export function OrderCard({ order, showSteps = false }: { order: MyOrder; showSt
       <div className="mt-3 flex justify-between border-t pt-3 text-sm font-bold">
         <span>Total {order.payment_status === "paid" ? "(paid)" : ""}</span><span>{formatGHS(Number(order.total))}</span>
       </div>
+      {order.payment_status !== "paid" && order.status !== "cancelled" && (
+        <div className="mt-2 text-right">
+          <Link
+            to="/order/$orderNumber"
+            params={{ orderNumber: order.order_number }}
+            className="text-sm text-primary hover:underline"
+          >
+            {order.payment_method === "momo" ? "View payment instructions →" : "View order →"}
+          </Link>
+        </div>
+      )}
       {showSteps && order.status !== "cancelled" && (
         <ol className="mt-4 grid grid-cols-5 gap-1 text-center text-[11px]">
           {ORDER_STEPS.map((s, i) => (

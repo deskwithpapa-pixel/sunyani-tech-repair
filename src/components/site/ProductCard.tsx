@@ -90,7 +90,7 @@ export function ProductCard({
             className="transition-transform duration-300 group-hover:scale-105"
           />
         </Link>
-        <div className="absolute left-2 top-2 z-10 flex max-w-[calc(100%-1rem)] flex-col items-start gap-1 sm:left-3 sm:top-3 sm:max-w-[calc(100%-1.5rem)]">
+        <div className="pointer-events-none absolute left-2 top-2 z-10 flex max-w-[calc(100%-1rem)] flex-col items-start gap-1 whitespace-nowrap sm:left-3 sm:top-3 sm:max-w-[calc(100%-1.5rem)]">
           {discount > 0 ? (
             <span className="rounded-md bg-brand-green px-2 py-0.5 text-[10px] font-bold text-brand-green-foreground">
               -{discount}% OFF

@@ -13,7 +13,7 @@ import {
 import { formatGHS } from "@/lib/site";
 
 type HeroDestination = {
-  to: "/pre-orders" | "/deals" | "/category/$slug" | "/originals" | "/";
+  to: "/pre-orders" | "/deals" | "/category/$slug" | "/originals" | "/shop";
   params?: { slug: string };
 };
 
@@ -59,7 +59,7 @@ const SLIDES: HeroSlide[] = [
     id: "marketplace",
     image: "/images/hero/slide-6-marketplace.jpg",
     alt: "Shop the complete iAURA Mobile marketplace with confidence",
-    destination: { to: "/" },
+    destination: { to: "/shop" },
   },
   {
     id: "weekly-deals",

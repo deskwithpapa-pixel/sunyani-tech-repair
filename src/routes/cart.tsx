@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Minus, Plus, ShoppingBag, Trash2, Truck } from "lucide-react";
+import { toast } from "sonner";
 import { useCart } from "@/lib/cart";
 import { formatGHS } from "@/lib/site";
 import { Button } from "@/components/ui/button";
@@ -84,7 +85,15 @@ function CartPage() {
           ))}
           <div className="flex justify-between pt-2 text-sm">
             <Link to="/shop" className="text-primary hover:underline">← Continue shopping</Link>
-            <button onClick={clear} className="text-muted-foreground hover:text-destructive">Clear basket</button>
+            <button
+              onClick={() => {
+                clear();
+                toast.success("Basket cleared");
+              }}
+              className="text-muted-foreground hover:text-destructive"
+            >
+              Clear basket
+            </button>
           </div>
         </ul>
 

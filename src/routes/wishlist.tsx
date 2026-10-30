@@ -73,12 +73,11 @@ function WishlistPage() {
   const total = available.reduce((sum, i) => sum + effectivePrice(i.products!), 0);
 
   const addAllToCart = () => {
-    let added = 0;
     for (const item of available) {
       const p = item.products!;
       const inCart = cart.items.find((cartItem) => cartItem.productId === p.id);
       if ((inCart?.quantity ?? 0) >= p.stock_quantity) continue;
-      const result = cart.add(
+      cart.add(
         {
           productId: p.id,
           slug: p.slug,
@@ -89,28 +88,8 @@ function WishlistPage() {
           stock: p.stock_quantity,
         },
         1,
-        { quiet: true },
       );
-      if (result.added > 0) added += 1;
     }
-
-    if (added === 0) {
-      toast.info("No items were added to your cart", {
-        description:
-          available.length === 0
-            ? "Every saved item is currently out of stock."
-            : "The available items are already in your cart at the maximum quantity.",
-      });
-      return;
-    }
-
-    const skipped = saved.length - added;
-    toast.success(`${added} item${added === 1 ? "" : "s"} added to your cart`, {
-      description:
-        skipped > 0
-          ? `${skipped} item${skipped === 1 ? " was" : "s were"} skipped because of stock or cart limits.`
-          : undefined,
-    });
   };
 
   if (!user) {
@@ -307,7 +286,7 @@ function WishlistPage() {
                           type="button"
                           disabled={outOfStock}
                           onClick={() => {
-                            const result = cart.add({
+                            cart.add({
                               productId: p.id,
                               slug: p.slug,
                               name: p.name,
@@ -316,13 +295,6 @@ function WishlistPage() {
                               image,
                               stock: p.stock_quantity,
                             });
-                            if (result.added === 0) {
-                              toast.info("Maximum quantity already in your cart", {
-                                description: `You already have all ${p.stock_quantity} available ${
-                                  p.stock_quantity === 1 ? "unit" : "units"
-                                } of ${p.name}.`,
-                              });
-                            }
                           }}
                           className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                         >

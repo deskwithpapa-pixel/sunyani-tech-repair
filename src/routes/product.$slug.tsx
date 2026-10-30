@@ -160,7 +160,7 @@ function ProductPage() {
     `[PRE-ORDER] Hello iAURA Mobile, I'd like to reserve the ${p.name} (${formatGHS(price)}). Please confirm availability, deposit and delivery timeline.`,
   );
 
-  const addToCart = (options?: { quiet?: boolean }) =>
+  const addToCart = () =>
     cart.add(
       {
         productId: p.id,
@@ -173,15 +173,7 @@ function ProductPage() {
         isPreorder: p.is_preorder,
       },
       1,
-      options,
     );
-
-  const showCartLimit = () =>
-    toast.info("Maximum quantity already in your cart", {
-      description: `You already have all ${p.stock_quantity} available ${
-        p.stock_quantity === 1 ? "unit" : "units"
-      } of ${p.name}.`,
-    });
 
   return (
     <>
@@ -318,8 +310,7 @@ function ProductPage() {
                     type="button"
                     disabled={!canBuy}
                     onClick={() => {
-                      const result = addToCart();
-                      if (result.added === 0) showCartLimit();
+                      addToCart();
                     }}
                     className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                   >
@@ -330,13 +321,7 @@ function ProductPage() {
                   type="button"
                   disabled={!canBuy}
                   onClick={() => {
-                    if (!cartItem) {
-                      const result = addToCart({ quiet: true });
-                      if (result.added === 0) {
-                        showCartLimit();
-                        return;
-                      }
-                    }
+                    if (!cartItem && addToCart().added === 0) return;
                     void navigate({ to: "/checkout" });
                   }}
                   className="inline-flex items-center gap-2 rounded-xl border border-border px-6 py-3 text-sm font-semibold transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40"

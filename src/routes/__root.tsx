@@ -14,7 +14,6 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AnnouncementBar, Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { CartAddedDialog } from "@/components/site/CartAddedDialog";
 import { ChatWidget } from "@/components/site/ChatWidget";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth";
@@ -169,7 +168,6 @@ function RootComponent() {
             </main>
             <Footer />
           </div>
-          <CartAddedDialog />
           <ChatWidget />
           <Toaster />
         </CartProvider>

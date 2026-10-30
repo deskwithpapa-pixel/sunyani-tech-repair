@@ -1,6 +1,5 @@
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -8,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { toast } from "sonner";
 
 export type CartItem = {
   productId: string;
@@ -21,44 +21,20 @@ export type CartItem = {
   isPreorder?: boolean;
 };
 
-export type AddedCartItem = {
-  productId: string;
-  slug: string;
-  name: string;
-  price: number;
-  originalPrice: number | null;
-  image: string | null;
-  quantityAdded: number;
-  quantityInCart: number;
-  stock: number;
-  isPreorder: boolean;
-  atStockLimit: boolean;
-};
-
 export type CartAddResult = {
   added: number;
   quantityInCart: number;
   atStockLimit: boolean;
 };
 
-type CartAddOptions = {
-  quiet?: boolean;
-};
-
 type CartValue = {
   items: CartItem[];
   count: number;
   subtotal: number;
-  add: (
-    item: Omit<CartItem, "quantity">,
-    quantity?: number,
-    options?: CartAddOptions,
-  ) => CartAddResult;
+  add: (item: Omit<CartItem, "quantity">, quantity?: number) => CartAddResult;
   setQuantity: (productId: string, quantity: number) => void;
   remove: (productId: string) => void;
   clear: () => void;
-  lastAdded: AddedCartItem | null;
-  dismissAdded: () => void;
 };
 
 const STORAGE_KEY = "iaura.cart.v1";
@@ -67,7 +43,6 @@ const CartContext = createContext<CartValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
-  const [lastAdded, setLastAdded] = useState<AddedCartItem | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const itemsRef = useRef<CartItem[]>([]);
 
@@ -90,8 +65,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   }, [items, hydrated]);
 
-  const dismissAdded = useCallback(() => setLastAdded(null), []);
-
   const value = useMemo<CartValue>(() => {
     const count = items.reduce((n, i) => n + i.quantity, 0);
     const subtotal = items.reduce((n, i) => n + i.quantity * i.price, 0);
@@ -105,7 +78,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       items,
       count,
       subtotal,
-      add: (item, quantity = 1, options = {}) => {
+      add: (item, quantity = 1) => {
         const current = itemsRef.current;
         const existing = current.find((p) => p.productId === item.productId);
         const currentQuantity = existing?.quantity ?? 0;
@@ -131,25 +104,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
         commit(next);
 
-        if (!options.quiet) {
-          setLastAdded({
-            productId: item.productId,
-            slug: item.slug,
-            name: item.name,
-            price: item.price,
-            originalPrice: item.originalPrice ?? null,
-            image: item.image,
-            quantityAdded: added,
-            quantityInCart,
-            stock,
-            isPreorder: item.isPreorder ?? false,
-            atStockLimit: quantityInCart >= stock,
-          });
-        }
-
         return { added, quantityInCart, atStockLimit: quantityInCart >= stock };
       },
       setQuantity: (productId, quantity) => {
+        const item = itemsRef.current.find((p) => p.productId === productId);
         const next = itemsRef.current
           .map((p) => {
             if (p.productId !== productId) return p;
@@ -157,20 +115,24 @@ export function CartProvider({ children }: { children: ReactNode }) {
             return { ...p, quantity: Math.max(0, Math.min(quantity, max)) };
           })
           .filter((p) => p.quantity > 0);
+        if (item && quantity <= 0) {
+          toast.success(`${item.name} removed from your cart`);
+        }
         commit(next);
       },
       remove: (productId) => {
+        const item = itemsRef.current.find((p) => p.productId === productId);
         const next = itemsRef.current.filter((p) => p.productId !== productId);
+        if (item) {
+          toast.success(`${item.name} removed from your cart`);
+        }
         commit(next);
       },
       clear: () => {
         commit([]);
-        setLastAdded(null);
       },
-      lastAdded,
-      dismissAdded,
     };
-  }, [items, lastAdded, dismissAdded]);
+  }, [items]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

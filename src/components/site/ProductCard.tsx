@@ -229,7 +229,7 @@ export function ProductCard({
                 type="button"
                 disabled={outOfStock}
                 onClick={() => {
-                  const result = cart.add({
+                  cart.add({
                     productId: product.id,
                     slug: product.slug,
                     name: product.name,
@@ -239,13 +239,6 @@ export function ProductCard({
                     stock: product.stock_quantity,
                     isPreorder: product.is_preorder,
                   });
-                  if (result.added === 0) {
-                    toast.info("Maximum quantity already in your cart", {
-                      description: `You already have all ${product.stock_quantity} available ${
-                        product.stock_quantity === 1 ? "unit" : "units"
-                      } of ${product.name}.`,
-                    });
-                  }
                 }}
                 aria-label={`Add ${product.name} to cart`}
                 className="flex h-8 flex-1 items-center justify-center gap-1 rounded-lg bg-primary px-2 text-[10px] font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:h-9 sm:rounded-xl sm:text-xs"

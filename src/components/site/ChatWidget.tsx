@@ -13,11 +13,6 @@ type ChatMessage = {
   error?: boolean;
 };
 
-type HistoryItem = {
-  role: ChatRole;
-  content: string;
-};
-
 const WHATSAPP_NUMBER = "0201801637";
 const WHATSAPP_URL = whatsappLink("Hello iAURA Mobile, I need help from your AI assistant.");
 const REQUEST_TIMEOUT_MS = 25_000;
@@ -57,7 +52,7 @@ function extractReplyText(value: unknown): string {
   return "";
 }
 
-async function invokeAssistant(prompt: string, history: HistoryItem[]) {
+async function invokeAssistant(userMessage: string) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(
@@ -68,7 +63,7 @@ async function invokeAssistant(prompt: string, history: HistoryItem[]) {
 
   try {
     return await Promise.race([
-      supabase.functions.invoke("chat-assistant", { body: { prompt, history } }),
+      supabase.functions.invoke("gemini-chat", { body: { userMessage } }),
       timeout,
     ]);
   } finally {
@@ -97,19 +92,15 @@ export function ChatWidget() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const prompt = input.trim();
-    if (!prompt || loading) return;
+    const userMessage = input.trim();
+    if (!userMessage || loading) return;
 
-    const history: HistoryItem[] = messages
-      .filter((message) => !message.error && message.content.trim().length > 0)
-      .map((message) => ({ role: message.role, content: message.content }));
-
-    setMessages((current) => [...current, { id: makeId(), role: "user", content: prompt }]);
+    setMessages((current) => [...current, { id: makeId(), role: "user", content: userMessage }]);
     setInput("");
     setLoading(true);
 
     try {
-      const { data, error } = await invokeAssistant(prompt, history);
+      const { data, error } = await invokeAssistant(userMessage);
       if (error) throw error;
 
       const reply = extractReplyText(data);

@@ -13,9 +13,13 @@ type ChatMessage = {
   error?: boolean;
 };
 
+type GeminiChatResponse = {
+  reply: string;
+};
+
 const WHATSAPP_NUMBER = "0201801637";
 const WHATSAPP_URL = whatsappLink("Hello iAURA Mobile, I need help from your AI assistant.");
-const REQUEST_TIMEOUT_MS = 25_000;
+const REQUEST_TIMEOUT_MS = 45_000;
 const ERROR_MESSAGE =
   "Sorry, I couldn't reach the assistant right now. Please try again, or chat with our team on WhatsApp.";
 const WELCOME_MESSAGE: ChatMessage = {
@@ -29,27 +33,10 @@ function makeId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-function extractReplyText(value: unknown): string {
-  if (typeof value === "string") return value.trim();
-  if (Array.isArray(value)) {
-    for (const item of value) {
-      const text = extractReplyText(item);
-      if (text) return text;
-    }
-    return "";
-  }
-  if (!value || typeof value !== "object") return "";
-
-  const record = value as Record<string, unknown>;
-  for (const key of ["reply", "response", "text", "message", "content", "answer", "output"]) {
-    const text = extractReplyText(record[key]);
-    if (text) return text;
-  }
-  for (const key of ["candidates", "parts"]) {
-    const text = extractReplyText(record[key]);
-    if (text) return text;
-  }
-  return "";
+function readReply(data: unknown): string {
+  if (!data || typeof data !== "object") return "";
+  const reply = (data as Partial<GeminiChatResponse>).reply;
+  return typeof reply === "string" ? reply.trim() : "";
 }
 
 async function invokeAssistant(userMessage: string) {
@@ -103,8 +90,8 @@ export function ChatWidget() {
       const { data, error } = await invokeAssistant(userMessage);
       if (error) throw error;
 
-      const reply = extractReplyText(data);
-      if (!reply) throw new Error("The assistant returned an empty response.");
+      const reply = readReply(data);
+      if (!reply) throw new Error("The gemini-chat function returned no reply.");
 
       setMessages((current) => [...current, { id: makeId(), role: "assistant", content: reply }]);
     } catch (error) {

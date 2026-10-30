@@ -1,6 +1,15 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BadgeCheck, ChevronRight, Clock3, Heart, MessageCircle, ShoppingCart, Zap } from "lucide-react";
+import {
+  BadgeCheck,
+  Check,
+  ChevronRight,
+  Clock3,
+  Heart,
+  MessageCircle,
+  ShoppingCart,
+  Zap,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -8,6 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Container } from "@/components/site/Section";
 import { ProductGrid } from "@/components/site/ProductGrid";
 import { ProductImage } from "@/components/site/ProductImage";
+import { QuantityStepper } from "@/components/site/QuantityStepper";
 import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
 import {
@@ -136,6 +146,7 @@ function ProductPage() {
   const images = productImages(p);
   const image = images[0] ?? productImage(p);
   const out = p.stock_quantity <= 0;
+  const cartItem = cart.items.find((item) => item.productId === p.id);
   const categorySlug = p.categories?.slug;
   const categoryName = p.categories?.name;
   const saved = (wishlistItems ?? []).some((item) => item.product_id === p.id);
@@ -286,25 +297,45 @@ function ProductPage() {
               </a>
             ) : (
               <>
+                {cartItem ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      role="status"
+                      className="inline-flex h-11 items-center gap-2 rounded-xl bg-brand-green/10 px-4 text-sm font-semibold text-brand-green"
+                    >
+                      <Check className="size-4" aria-hidden="true" />
+                      Added to Cart
+                    </span>
+                    <QuantityStepper
+                      value={cartItem.quantity}
+                      max={cartItem.stock}
+                      onChange={(quantity) => cart.setQuantity(p.id, quantity)}
+                      label={p.name}
+                    />
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={!canBuy}
+                    onClick={() => {
+                      const result = addToCart();
+                      if (result.added === 0) showCartLimit();
+                    }}
+                    className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <ShoppingCart className="size-4" /> Add to cart
+                  </button>
+                )}
                 <button
                   type="button"
                   disabled={!canBuy}
                   onClick={() => {
-                    const result = addToCart();
-                    if (result.added === 0) showCartLimit();
-                  }}
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <ShoppingCart className="size-4" /> Add to cart
-                </button>
-                <button
-                  type="button"
-                  disabled={!canBuy}
-                  onClick={() => {
-                    const result = addToCart({ quiet: true });
-                    if (result.added === 0) {
-                      showCartLimit();
-                      return;
+                    if (!cartItem) {
+                      const result = addToCart({ quiet: true });
+                      if (result.added === 0) {
+                        showCartLimit();
+                        return;
+                      }
                     }
                     void navigate({ to: "/checkout" });
                   }}

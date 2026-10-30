@@ -1,7 +1,15 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { BadgeCheck, ChevronLeft, ChevronRight, Clock3, Heart, ShoppingCart } from "lucide-react";
+import {
+  BadgeCheck,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Clock3,
+  Heart,
+  ShoppingCart,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -17,6 +25,7 @@ import {
 } from "@/lib/catalog";
 import { formatGHS } from "@/lib/site";
 import { ProductImage } from "@/components/site/ProductImage";
+import { QuantityStepper } from "@/components/site/QuantityStepper";
 
 export function ProductCard({
   product,
@@ -38,6 +47,7 @@ export function ProductCard({
   const [activeImage, setActiveImage] = useState(0);
   const image = images[activeImage] ?? productImage(product);
   const outOfStock = product.stock_quantity <= 0;
+  const cartItem = cart.items.find((item) => item.productId === product.id);
   const gallery = variant === "original" && images.length > 1;
   const showPreviousImage = () =>
     setActiveImage((index) => (index - 1 + images.length) % images.length);
@@ -187,52 +197,74 @@ export function ProductCard({
           ) : null}
         </p>
 
-        <div className="mt-auto flex gap-1.5 pt-1.5 sm:gap-2 sm:pt-2">
-          <Link
-            to="/product/$slug"
-            params={{ slug: product.slug }}
-            className="hidden flex-1 rounded-xl border border-border px-3 py-2 text-center text-xs font-semibold transition-colors hover:bg-surface sm:block"
-          >
-            Details
-          </Link>
-          {variant === "preorder" && outOfStock ? (
+        <div className="mt-auto space-y-1.5 pt-1.5 sm:space-y-2 sm:pt-2">
+          <div className="flex gap-1.5 sm:gap-2">
             <Link
               to="/product/$slug"
               params={{ slug: product.slug }}
-              aria-label={`Reserve ${product.name}`}
-              className="grid size-7 place-items-center rounded-lg bg-primary text-primary-foreground transition-opacity hover:opacity-90 sm:size-9 sm:rounded-xl"
+              className="hidden flex-1 rounded-xl border border-border px-3 py-2 text-center text-xs font-semibold transition-colors hover:bg-surface sm:block"
             >
-              <Clock3 className="size-3.5 sm:size-4" />
+              Details
             </Link>
-          ) : (
-            <button
-              type="button"
-              disabled={outOfStock}
-              onClick={() => {
-                const result = cart.add({
-                  productId: product.id,
-                  slug: product.slug,
-                  name: product.name,
-                  price,
-                  originalPrice: discount > 0 ? originalPrice : null,
-                  image,
-                  stock: product.stock_quantity,
-                  isPreorder: product.is_preorder,
-                });
-                if (result.added === 0) {
-                  toast.info("Maximum quantity already in your cart", {
-                    description: `You already have all ${product.stock_quantity} available ${
-                      product.stock_quantity === 1 ? "unit" : "units"
-                    } of ${product.name}.`,
+            {cartItem ? (
+              <span
+                role="status"
+                className="flex h-8 flex-1 items-center justify-center gap-1 rounded-lg bg-brand-green/10 px-2 text-[10px] font-bold text-brand-green sm:h-9 sm:rounded-xl sm:text-xs"
+              >
+                <Check className="size-3.5 sm:size-4" aria-hidden="true" />
+                Added to Cart
+              </span>
+            ) : variant === "preorder" && outOfStock ? (
+              <Link
+                to="/product/$slug"
+                params={{ slug: product.slug }}
+                aria-label={`Reserve ${product.name}`}
+                className="flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-2 text-[10px] font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:h-9 sm:rounded-xl sm:text-xs"
+              >
+                <Clock3 className="size-3.5 sm:size-4" />
+                Reserve
+              </Link>
+            ) : (
+              <button
+                type="button"
+                disabled={outOfStock}
+                onClick={() => {
+                  const result = cart.add({
+                    productId: product.id,
+                    slug: product.slug,
+                    name: product.name,
+                    price,
+                    originalPrice: discount > 0 ? originalPrice : null,
+                    image,
+                    stock: product.stock_quantity,
+                    isPreorder: product.is_preorder,
                   });
-                }
-              }}
-              aria-label={`Add ${product.name} to cart`}
-              className="grid size-7 place-items-center rounded-lg bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:size-9 sm:rounded-xl"
-            >
-              <ShoppingCart className="size-3.5 sm:size-4" />
-            </button>
-          )}
+                  if (result.added === 0) {
+                    toast.info("Maximum quantity already in your cart", {
+                      description: `You already have all ${product.stock_quantity} available ${
+                        product.stock_quantity === 1 ? "unit" : "units"
+                      } of ${product.name}.`,
+                    });
+                  }
+                }}
+                aria-label={`Add ${product.name} to cart`}
+                className="flex h-8 flex-1 items-center justify-center gap-1 rounded-lg bg-primary px-2 text-[10px] font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:h-9 sm:rounded-xl sm:text-xs"
+              >
+                <ShoppingCart className="size-3.5 sm:size-4" />
+                Add to Cart
+              </button>
+            )}
+          </div>
+          {cartItem ? (
+            <QuantityStepper
+              value={cartItem.quantity}
+              max={cartItem.stock}
+              onChange={(quantity) => cart.setQuantity(product.id, quantity)}
+              label={product.name}
+              size="sm"
+              className="w-full"
+            />
+          ) : null}
         </div>
       </div>
     </article>

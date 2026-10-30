@@ -82,37 +82,35 @@ export function AnnouncementBar() {
   );
 }
 
-function Logo() {
+function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link to="/" className="flex items-center" aria-label="iAURA Mobile home">
+    <Link to="/" className="flex shrink-0 items-center" aria-label="iAURA Mobile home">
       <span className="leading-tight">
-        <span className="block font-display text-xl font-extrabold tracking-tight">
+        <span
+          className={`block font-display font-extrabold tracking-tight ${
+            compact ? "text-base sm:text-lg" : "text-xl"
+          }`}
+        >
           <span className="text-brand-green">i</span>AURA{" "}
           <span className="rounded-md bg-brand-green px-1.5 text-brand-green-foreground">
             MOBILE
           </span>
         </span>
-        <span className="block text-[10px] font-medium tracking-wide text-muted-foreground">
-          {BUSINESS.tagline}
-        </span>
+        {compact ? null : (
+          <span className="block text-[10px] font-medium tracking-wide text-muted-foreground">
+            {BUSINESS.tagline}
+          </span>
+        )}
       </span>
     </Link>
   );
 }
 
-function SearchBar({
-  className = "",
-  categories,
-}: {
-  className?: string;
-  categories: { slug: string; name: string }[];
-}) {
+function SearchBar({ className = "" }: { className?: string }) {
   const navigate = useNavigate();
   const [term, setTerm] = useState("");
-  const [category, setCategory] = useState("all");
   const uid = useId().replace(/:/g, "");
   const searchId = `site-search-${uid}`;
-  const categoryId = `search-cat-${uid}`;
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -121,7 +119,6 @@ function SearchBar({
       to: "/shop",
       search: {
         ...(query ? { q: query } : {}),
-        ...(category !== "all" ? { category } : {}),
       },
     });
   }
@@ -130,41 +127,27 @@ function SearchBar({
     <form
       role="search"
       onSubmit={onSubmit}
-      className={`flex h-12 w-full items-stretch overflow-hidden rounded-xl border border-input bg-background ${className}`}
+      className={`relative flex h-9 w-full items-center overflow-hidden rounded-xl border border-input bg-background transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 md:h-11 ${className}`}
     >
       <label htmlFor={searchId} className="sr-only">
-        Search products, brands and categories
+        Search products
       </label>
       <input
         id={searchId}
         type="search"
         value={term}
         onChange={(e) => setTerm(e.target.value)}
-        placeholder="Search products, brands and categories..."
-        className="min-w-0 flex-1 px-4 text-sm outline-none"
+        placeholder="Search products..."
+        autoComplete="off"
+        enterKeyHint="search"
+        className="h-full min-w-0 flex-1 bg-transparent pl-3 pr-10 text-sm outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
       />
-      <label htmlFor={categoryId} className="sr-only">
-        Category
-      </label>
-      <select
-        id={categoryId}
-        value={category}
-        onChange={(e) => setCategory(e.target.value)}
-        className="hidden border-l border-input bg-background px-3 text-sm text-muted-foreground outline-none sm:block"
-      >
-        <option value="all">All Categories</option>
-        {categories.map((c) => (
-          <option key={c.slug} value={c.slug}>
-            {c.name}
-          </option>
-        ))}
-      </select>
       <button
         type="submit"
         aria-label="Search"
-        className="grid w-14 place-items-center bg-brand-green text-brand-green-foreground transition-opacity hover:opacity-90"
+        className="absolute inset-y-0 right-0 grid w-10 place-items-center text-muted-foreground transition-colors hover:text-primary"
       >
-        <Search className="size-5" />
+        <Search className="size-4 md:size-5" />
       </button>
     </form>
   );
@@ -205,16 +188,12 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 bg-background shadow-sm">
       {/* Mobile App Bar - 56px */}
-      <div className="flex h-14 items-center justify-between gap-2 px-3 md:hidden">
-        <Logo />
-        <div className="flex items-center gap-1">
-          <Link
-            to="/shop"
-            aria-label="Search"
-            className="grid size-9 place-items-center rounded-lg text-foreground"
-          >
-            <Search className="size-5" />
-          </Link>
+      <div className="flex h-14 items-center gap-2 px-2.5 md:hidden">
+        <Logo compact />
+        <div className="min-w-0 flex-1">
+          <SearchBar />
+        </div>
+        <div className="flex shrink-0 items-center">
           <Link
             to="/cart"
             aria-label={`Cart, ${cartCount} items`}
@@ -314,14 +293,14 @@ export function Header() {
 
       {/* Desktop Header */}
       <div className="hidden md:block">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-5 sm:px-6 lg:gap-6 lg:px-8">
           <Logo />
 
-          <div className="hidden flex-1 lg:block">
-            <SearchBar categories={categories} />
+          <div className="min-w-0 flex-1">
+            <SearchBar />
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-4">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-3 lg:gap-4">
             {user ? (
               <div className="relative hidden sm:block">
                 <MyAccountDropdown user={user} isAdmin={isAdmin} signOut={handleSignOut} />
@@ -353,7 +332,14 @@ export function Header() {
               className="flex items-center gap-2"
               aria-label={`Cart, ${cartCount} item${cartCount === 1 ? "" : "s"}, ${formatGHS(cartSubtotal)}`}
             >
-              <ShoppingCart className="size-6 text-muted-foreground" />
+              <span className="relative">
+                <ShoppingCart className="size-6 text-muted-foreground" />
+                {cartCount > 0 && (
+                  <span className="absolute -right-2 -top-2 grid min-w-4 h-4 place-items-center rounded-full bg-brand-green px-1 text-[9px] font-bold text-brand-green-foreground">
+                    {cartCount > 99 ? "99" : cartCount}
+                  </span>
+                )}
+              </span>
               <span className="hidden leading-tight sm:block">
                 <span className="block text-sm font-semibold">Cart</span>
                 <span className="block text-xs font-bold text-brand-green">
@@ -363,10 +349,6 @@ export function Header() {
               </span>
             </Link>
           </div>
-        </div>
-
-        <div className="px-4 pb-3 sm:px-6 lg:hidden">
-          <SearchBar categories={categories} />
         </div>
       </div>
 

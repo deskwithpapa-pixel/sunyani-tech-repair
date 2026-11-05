@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Link } from "@tanstack/react-router";
 import { Bot, Loader2, MessageSquare, Send, User, X } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -22,6 +23,9 @@ const WHATSAPP_URL = whatsappLink("Hello iAURA Mobile, I need help from your AI 
 const REQUEST_TIMEOUT_MS = 45_000;
 const ERROR_MESSAGE =
   "Sorry, I couldn't reach the assistant right now. Please try again, or chat with our team on WhatsApp.";
+const RATE_LIMIT_MESSAGE =
+  "You've reached the chat limit. Please try again later, or chat with our team on WhatsApp.";
+const UNAVAILABLE_MESSAGE = "The assistant is temporarily unavailable. Please try again shortly.";
 const WELCOME_MESSAGE: ChatMessage = {
   id: "welcome",
   role: "assistant",
@@ -37,6 +41,14 @@ function readReply(data: unknown): string {
   if (!data || typeof data !== "object") return "";
   const reply = (data as Partial<GeminiChatResponse>).reply;
   return typeof reply === "string" ? reply.trim() : "";
+}
+
+function readHttpStatus(error: unknown): number | null {
+  if (!error || typeof error !== "object") return null;
+  const context = (error as { context?: unknown }).context;
+  if (!context || typeof context !== "object") return null;
+  const status = (context as { status?: unknown }).status;
+  return typeof status === "number" ? status : null;
 }
 
 async function invokeAssistant(userMessage: string) {
@@ -65,6 +77,7 @@ export function ChatWidget() {
   const [loading, setLoading] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const hasUserMessage = messages.some((message) => message.role === "user");
 
   useEffect(() => {
     if (!open) return;
@@ -96,9 +109,12 @@ export function ChatWidget() {
       setMessages((current) => [...current, { id: makeId(), role: "assistant", content: reply }]);
     } catch (error) {
       console.error("Chat assistant request failed", error);
+      const status = readHttpStatus(error);
+      const content =
+        status === 429 ? RATE_LIMIT_MESSAGE : status === 503 ? UNAVAILABLE_MESSAGE : ERROR_MESSAGE;
       setMessages((current) => [
         ...current,
-        { id: makeId(), role: "assistant", content: ERROR_MESSAGE, error: true },
+        { id: makeId(), role: "assistant", content, error: true },
       ]);
     } finally {
       setLoading(false);
@@ -133,6 +149,35 @@ export function ChatWidget() {
           </div>
 
           <div className="flex-1 space-y-4 overflow-y-auto bg-surface px-4 py-4" aria-live="polite">
+            {!hasUserMessage ? (
+              <div
+                role="note"
+                aria-label="AI chat privacy notice"
+                className="rounded-xl border border-border bg-background p-3 text-xs leading-relaxed text-muted-foreground"
+              >
+                <p className="font-semibold text-foreground">Before you chat</p>
+                <p className="mt-1">
+                  Messages are sent through iAURA's backend to Google Gemini to generate replies.
+                  Only your latest message is sent; chat history and attachments are not sent. The
+                  app does not save chat transcripts.
+                </p>
+                <p className="mt-1">
+                  Do not enter passwords, OTPs, payment details, Mobile Money PINs, or other
+                  sensitive personal information.
+                </p>
+                <p className="mt-2">
+                  <Link
+                    to="/privacy"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-primary underline underline-offset-4"
+                  >
+                    Read our Privacy Policy
+                  </Link>
+                </p>
+              </div>
+            ) : null}
+
             {messages.map((message) => {
               const isUser = message.role === "user";
               return (

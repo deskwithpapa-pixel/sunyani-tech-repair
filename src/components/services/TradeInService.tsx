@@ -35,6 +35,7 @@ export function TradeInService() {
     mutationFn: submitTradeInRequest,
     onSuccess: (code) => {
       setTrackingCode(code);
+      setImageUrls([]);
       toast.success("Trade-in request received", {
         description: `Your tracking code is ${code}.`,
       });

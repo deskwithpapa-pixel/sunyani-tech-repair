@@ -4,6 +4,7 @@ import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 
 import { Container } from "@/components/site/Section";
 import { supabase } from "@/integrations/supabase/client";
+import { recordRegistrationPolicyAcceptance } from "@/lib/policyAcceptance";
 
 export const Route = createFileRoute("/auth/callback")({
   head: () => ({
@@ -58,6 +59,7 @@ function AuthCallbackPage() {
     const finish = () => {
       if (!active || completedRef.current) return;
       completedRef.current = true;
+      void recordRegistrationPolicyAcceptance();
       setState({ status: "success" });
       if (typeof window !== "undefined") {
         window.history.replaceState({}, "", window.location.pathname);

@@ -47,6 +47,7 @@ function RepairsPage() {
     mutationFn: submitRepairRequest,
     onSuccess: (code) => {
       setTrackingCode(code);
+      setImageUrls([]);
       toast.success("Repair request sent", {
         description: `Your tracking code is ${code}. Keep it to follow the repair.`,
       });

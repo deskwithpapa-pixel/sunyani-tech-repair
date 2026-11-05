@@ -46,6 +46,7 @@ function BuySellPage() {
     mutationFn: submitSellRequest,
     onSuccess: (code) => {
       setTrackingCode(code);
+      setImageUrls([]);
       toast.success("Sell request received", {
         description: `Your tracking code is ${code}.`,
       });

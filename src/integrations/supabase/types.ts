@@ -397,6 +397,78 @@ export type Database = {
         }
         Relationships: []
       }
+      policy_acceptances: {
+        Row: {
+          accepted_at: string
+          context: string
+          id: string
+          order_id: string | null
+          order_reference: string | null
+          policy_type: string
+          policy_version: string
+          user_id: string | null
+        }
+        Insert: {
+          accepted_at?: string
+          context: string
+          id?: string
+          order_id?: string | null
+          order_reference?: string | null
+          policy_type: string
+          policy_version: string
+          user_id?: string | null
+        }
+        Update: {
+          accepted_at?: string
+          context?: string
+          id?: string
+          order_id?: string | null
+          order_reference?: string | null
+          policy_type?: string
+          policy_version?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "policy_acceptances_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "policy_acceptances_policy_fkey"
+            columns: ["policy_type", "policy_version"]
+            isOneToOne: false
+            referencedRelation: "policy_versions"
+            referencedColumns: ["policy_type", "version"]
+          },
+        ]
+      }
+      policy_versions: {
+        Row: {
+          created_at: string
+          effective_at: string
+          is_current: boolean
+          policy_type: string
+          version: string
+        }
+        Insert: {
+          created_at?: string
+          effective_at?: string
+          is_current?: boolean
+          policy_type: string
+          version: string
+        }
+        Update: {
+          created_at?: string
+          effective_at?: string
+          is_current?: boolean
+          policy_type?: string
+          version?: string
+        }
+        Relationships: []
+      }
       products: {
         Row: {
           brand: string | null
@@ -895,6 +967,37 @@ export type Database = {
           order_id: string
           order_number: string
           total: number
+        }[]
+      }
+      place_order_v3: {
+        Args: {
+          _accept_policies?: boolean
+          _area: string
+          _city: string
+          _client_reference?: string | null
+          _contact_name: string
+          _contact_phone: string
+          _delivery_method: string
+          _instructions: string
+          _items: Json
+          _landmark: string
+          _notes: string
+          _payment_method: string
+          _region: string
+          _street_address: string
+        }
+        Returns: {
+          order_id: string
+          order_number: string
+          total: number
+        }[]
+      }
+      record_registration_policy_acceptance: {
+        Args: never
+        Returns: {
+          accepted_at: string
+          policy_type: string
+          policy_version: string
         }[]
       }
       report_order_payment: {

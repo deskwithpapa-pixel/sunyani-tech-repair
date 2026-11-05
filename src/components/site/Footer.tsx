@@ -65,6 +65,8 @@ export function Footer() {
                 <AccordionTrigger className="text-sm font-semibold">Policies</AccordionTrigger>
                 <AccordionContent>
                   <ul className="space-y-2 text-sm">
+                    <li><Link to="/privacy" className="text-muted-foreground">Privacy Policy</Link></li>
+                    <li><Link to="/terms" className="text-muted-foreground">Terms &amp; Conditions</Link></li>
                     <li><Link to="/login" className="text-muted-foreground">Sign in</Link></li>
                     <li><Link to="/register" className="text-muted-foreground">Create account</Link></li>
                     {categories.slice(0, 4).map((c) => (
@@ -162,6 +164,8 @@ export function Footer() {
                 <li><Link to="/track-repair" className="text-muted-foreground transition-colors hover:text-foreground">Track a repair</Link></li>
                 <li><Link to="/track-order" className="text-muted-foreground transition-colors hover:text-foreground">Track an order</Link></li>
                 <li><Link to="/contact" className="text-muted-foreground transition-colors hover:text-foreground">Contact us</Link></li>
+                <li><Link to="/privacy" className="text-muted-foreground transition-colors hover:text-foreground">Privacy Policy</Link></li>
+                <li><Link to="/terms" className="text-muted-foreground transition-colors hover:text-foreground">Terms &amp; Conditions</Link></li>
               </ul>
               <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
                 Opening hours: {BUSINESS.hours}

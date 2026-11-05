@@ -26,11 +26,13 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as OriginalsRouteImport } from './routes/originals'
 import { Route as PreOrderRouteImport } from './routes/pre-order'
 import { Route as PreOrdersRouteImport } from './routes/pre-orders'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as RepairsRouteImport } from './routes/repairs'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as ShopRouteImport } from './routes/shop'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TrackOrderRouteImport } from './routes/track-order'
 import { Route as TrackRepairRouteImport } from './routes/track-repair'
 import { Route as TradeInRouteImport } from './routes/trade-in'
@@ -139,6 +141,11 @@ const PreOrdersRoute = PreOrdersRouteImport.update({
   path: '/pre-orders',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RegisterRoute = RegisterRouteImport.update({
   id: '/register',
   path: '/register',
@@ -162,6 +169,11 @@ const ServicesRoute = ServicesRouteImport.update({
 const ShopRoute = ShopRouteImport.update({
   id: '/shop',
   path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TrackOrderRoute = TrackOrderRouteImport.update({
@@ -293,11 +305,13 @@ export interface FileRoutesByFullPath {
   '/originals': typeof OriginalsRoute
   '/pre-order': typeof PreOrderRoute
   '/pre-orders': typeof PreOrdersRoute
+  '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
   '/repairs': typeof RepairsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/services': typeof ServicesRoute
   '/shop': typeof ShopRoute
+  '/terms': typeof TermsRoute
   '/track-order': typeof TrackOrderRoute
   '/track-repair': typeof TrackRepairRoute
   '/trade-in': typeof TradeInRoute
@@ -338,11 +352,13 @@ export interface FileRoutesByTo {
   '/originals': typeof OriginalsRoute
   '/pre-order': typeof PreOrderRoute
   '/pre-orders': typeof PreOrdersRoute
+  '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
   '/repairs': typeof RepairsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/services': typeof ServicesRoute
   '/shop': typeof ShopRoute
+  '/terms': typeof TermsRoute
   '/track-order': typeof TrackOrderRoute
   '/track-repair': typeof TrackRepairRoute
   '/trade-in': typeof TradeInRoute
@@ -385,11 +401,13 @@ export interface FileRoutesById {
   '/originals': typeof OriginalsRoute
   '/pre-order': typeof PreOrderRoute
   '/pre-orders': typeof PreOrdersRoute
+  '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
   '/repairs': typeof RepairsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/services': typeof ServicesRoute
   '/shop': typeof ShopRoute
+  '/terms': typeof TermsRoute
   '/track-order': typeof TrackOrderRoute
   '/track-repair': typeof TrackRepairRoute
   '/trade-in': typeof TradeInRoute
@@ -433,11 +451,13 @@ export interface FileRouteTypes {
     | '/originals'
     | '/pre-order'
     | '/pre-orders'
+    | '/privacy'
     | '/register'
     | '/repairs'
     | '/reset-password'
     | '/services'
     | '/shop'
+    | '/terms'
     | '/track-order'
     | '/track-repair'
     | '/trade-in'
@@ -478,11 +498,13 @@ export interface FileRouteTypes {
     | '/originals'
     | '/pre-order'
     | '/pre-orders'
+    | '/privacy'
     | '/register'
     | '/repairs'
     | '/reset-password'
     | '/services'
     | '/shop'
+    | '/terms'
     | '/track-order'
     | '/track-repair'
     | '/trade-in'
@@ -524,11 +546,13 @@ export interface FileRouteTypes {
     | '/originals'
     | '/pre-order'
     | '/pre-orders'
+    | '/privacy'
     | '/register'
     | '/repairs'
     | '/reset-password'
     | '/services'
     | '/shop'
+    | '/terms'
     | '/track-order'
     | '/track-repair'
     | '/trade-in'
@@ -571,11 +595,13 @@ export interface RootRouteChildren {
   OriginalsRoute: typeof OriginalsRoute
   PreOrderRoute: typeof PreOrderRoute
   PreOrdersRoute: typeof PreOrdersRoute
+  PrivacyRoute: typeof PrivacyRoute
   RegisterRoute: typeof RegisterRoute
   RepairsRoute: typeof RepairsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ServicesRoute: typeof ServicesRoute
   ShopRoute: typeof ShopRoute
+  TermsRoute: typeof TermsRoute
   TrackOrderRoute: typeof TrackOrderRoute
   TrackRepairRoute: typeof TrackRepairRoute
   TradeInRoute: typeof TradeInRoute
@@ -707,6 +733,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PreOrdersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/register': {
       id: '/register'
       path: '/register'
@@ -740,6 +773,13 @@ declare module '@tanstack/react-router' {
       path: '/shop'
       fullPath: '/shop'
       preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/track-order': {
@@ -953,11 +993,13 @@ const rootRouteChildren: RootRouteChildren = {
   OriginalsRoute: OriginalsRoute,
   PreOrderRoute: PreOrderRoute,
   PreOrdersRoute: PreOrdersRoute,
+  PrivacyRoute: PrivacyRoute,
   RegisterRoute: RegisterRoute,
   RepairsRoute: RepairsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ServicesRoute: ServicesRoute,
   ShopRoute: ShopRoute,
+  TermsRoute: TermsRoute,
   TrackOrderRoute: TrackOrderRoute,
   TrackRepairRoute: TrackRepairRoute,
   TradeInRoute: TradeInRoute,

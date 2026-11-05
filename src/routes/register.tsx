@@ -2,8 +2,10 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { PolicyAcceptance } from "@/components/site/PolicyAcceptance";
 import { Container } from "@/components/site/Section";
 import { supabase } from "@/integrations/supabase/client";
+import { recordRegistrationPolicyAcceptance } from "@/lib/policyAcceptance";
 
 export const Route = createFileRoute("/register")({
   head: () => ({
@@ -27,6 +29,8 @@ function RegisterPage() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [acceptedPolicies, setAcceptedPolicies] = useState(false);
+  const [policyError, setPolicyError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [checkEmail, setCheckEmail] = useState(false);
   const [resendBusy, setResendBusy] = useState(false);
@@ -34,13 +38,18 @@ function RegisterPage() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!acceptedPolicies) {
+      setPolicyError("Please accept the Terms and Privacy Policy to create an account.");
+      return;
+    }
+    setPolicyError(null);
     setBusy(true);
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         emailRedirectTo: `${window.location.origin}/auth/callback`,
-        data: { full_name: fullName, phone },
+        data: { full_name: fullName, phone, policy_acceptance: true },
       },
     });
     setBusy(false);
@@ -49,6 +58,7 @@ function RegisterPage() {
       return;
     }
     if (data.session) {
+      await recordRegistrationPolicyAcceptance();
       toast.success("Account created");
       navigate({ to: "/dashboard" });
     } else {
@@ -168,6 +178,15 @@ function RegisterPage() {
                     className="h-12 w-full rounded-xl border border-input bg-background px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </div>
+                <PolicyAcceptance
+                  id="registration-policies"
+                  checked={acceptedPolicies}
+                  onChange={(checked) => {
+                    setAcceptedPolicies(checked);
+                    if (checked) setPolicyError(null);
+                  }}
+                  error={policyError ?? undefined}
+                />
                 <button
                   type="submit"
                   disabled={busy}

@@ -12,6 +12,7 @@ import {
   paymentConfigured,
   whatsappLink,
 } from "@/lib/site";
+import { PolicyAcceptance } from "@/components/site/PolicyAcceptance";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -94,6 +95,7 @@ function CheckoutPage() {
   const [payment, setPayment] = useState<PaymentChoice>("momo");
   const [form, setForm] = useState({ name: "", phone: "", region: "Bono", city: "Sunyani", area: "", street: "", landmark: "", instructions: "", notes: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [acceptedPolicies, setAcceptedPolicies] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const submittingRef = useRef(false);
@@ -140,6 +142,10 @@ function CheckoutPage() {
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (submittingRef.current) return;
+    if (!acceptedPolicies) {
+      setServerError("Please accept the Terms and Privacy Policy to place your order.");
+      return;
+    }
     setServerError(null);
     const parsed = schema.safeParse(form);
     const errs: Record<string, string> = {};
@@ -174,7 +180,7 @@ function CheckoutPage() {
     submittingRef.current = true;
     setSubmitting(true);
     try {
-      const { data, error } = await supabase.rpc("place_order_v2", {
+      const { data, error } = await supabase.rpc("place_order_v3", {
         _items: lineItems,
         _delivery_method: delivery,
         _payment_method: payment,
@@ -188,11 +194,12 @@ function CheckoutPage() {
         _instructions: needsAddress ? contact.instructions : "",
         _notes: contact.notes,
         _client_reference: clientReference.current || null,
+        _accept_policies: true,
       });
       const rows = Array.isArray(data) ? data : data ? [data] : [];
       const row = orderRowSchema.safeParse(rows[0]);
       if (error || !row.success) {
-        if (error) console.error("[checkout] place_order_v2 failed", error);
+        if (error) console.error("[checkout] place_order_v3 failed", error);
         setServerError(
           error
             ? orderErrorMessage(error)
@@ -327,6 +334,14 @@ function CheckoutPage() {
             <Label htmlFor="notes">Order notes (optional)</Label>
             <Textarea id="notes" value={form.notes} onChange={set("notes")} rows={2} />
           </div>
+          <PolicyAcceptance
+            id="checkout-policies"
+            checked={acceptedPolicies}
+            onChange={(checked) => {
+              setAcceptedPolicies(checked);
+              if (checked) setServerError(null);
+            }}
+          />
           {serverError && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{serverError}</p>}
           <Button type="submit" size="lg" className="w-full" disabled={submitting || paymentBlocked} aria-busy={submitting}>
             {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

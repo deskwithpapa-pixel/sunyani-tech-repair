@@ -914,6 +914,58 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      submit_repair_request: {
+        Args: {
+          _customer_name: string
+          _phone: string
+          _email?: string | null
+          _device_brand?: string | null
+          _device_model?: string | null
+          _issue?: string | null
+          _description?: string | null
+          _preferred_date?: string | null
+          _image_urls?: string[] | null
+        }
+        Returns: { tracking_code: string }[]
+      }
+      submit_trade_in_request: {
+        Args: {
+          _customer_name: string
+          _phone: string
+          _email?: string | null
+          _device_brand?: string | null
+          _device_model?: string | null
+          _storage?: string | null
+          _condition?: string | null
+          _accessories?: string | null
+          _faults?: string | null
+          _image_urls?: string[] | null
+        }
+        Returns: { tracking_code: string }[]
+      }
+      submit_sell_request: {
+        Args: {
+          _customer_name: string
+          _phone: string
+          _email?: string | null
+          _device_brand?: string | null
+          _device_model?: string | null
+          _storage?: string | null
+          _condition?: string | null
+          _asking_price?: number | null
+          _faults?: string | null
+          _image_urls?: string[] | null
+        }
+        Returns: { tracking_code: string }[]
+      }
+      create_request_upload_session: {
+        Args: { _client_ip: string; _user_id: string }
+        Returns: string
+      }
+      release_request_upload_slot: {
+        Args: { _object_name: string }
+        Returns: undefined
+      }
       has_permission: {
         Args: { _perm: string; _user_id: string }
         Returns: boolean

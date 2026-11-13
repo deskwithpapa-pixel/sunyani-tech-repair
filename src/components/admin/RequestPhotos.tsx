@@ -15,7 +15,10 @@ type SignedPhoto = {
   expiresAt: number;
 };
 
-const isDirectImageUrl = (value: string) => /^(?:https?:\/\/|blob:|data:)/i.test(value);
+const isRequestAttachmentPath = (value: string) =>
+  value.length <= 255 &&
+  /^[A-Za-z0-9_-][A-Za-z0-9._/-]*$/.test(value) &&
+  !/(^\/|\/$|\/\/|(^|\/)\.\.?($|\/))/.test(value);
 
 type RequestPhotosProps = {
   urls?: string[] | null | undefined;
@@ -36,10 +39,12 @@ export function RequestPhotos({ urls, label = "Customer photos" }: RequestPhotos
 
   const photos = useMemo(
     () =>
-      (urls ?? []).filter((url): url is string => typeof url === "string" && url.trim().length > 0),
+      (urls ?? []).filter(
+        (url): url is string => typeof url === "string" && isRequestAttachmentPath(url),
+      ),
     [urls],
   );
-  const storagePaths = useMemo(() => photos.filter((photo) => !isDirectImageUrl(photo)), [photos]);
+  const storagePaths = photos;
   const storagePathKey = storagePaths.join("\u0000");
 
   useEffect(() => {
@@ -100,8 +105,7 @@ export function RequestPhotos({ urls, label = "Customer photos" }: RequestPhotos
       const pending = Array.from(
         new Set(
           requestedPaths.filter(
-            (path) =>
-              path.length > 0 && !isDirectImageUrl(path) && !refreshingRef.current.has(path),
+            (path) => isRequestAttachmentPath(path) && !refreshingRef.current.has(path),
           ),
         ),
       );
@@ -181,7 +185,7 @@ export function RequestPhotos({ urls, label = "Customer photos" }: RequestPhotos
       if (!mountedRef.current) return;
 
       const due = pathsRef.current.filter((path) => {
-        if (isDirectImageUrl(path)) return false;
+        if (!isRequestAttachmentPath(path)) return false;
         const attempts = signingAttemptsRef.current[path] ?? 0;
         return attempts > 0 && attempts < MAX_SIGNING_ATTEMPTS;
       });
@@ -224,10 +228,6 @@ export function RequestPhotos({ urls, label = "Customer photos" }: RequestPhotos
 
   const handleImageError = useCallback(
     (photo: string) => {
-      if (isDirectImageUrl(photo)) {
-        markFailed([photo]);
-        return;
-      }
 
       const attempts = (retryCountRef.current[photo] ?? 0) + 1;
       retryCountRef.current[photo] = attempts;
@@ -244,7 +244,7 @@ export function RequestPhotos({ urls, label = "Customer photos" }: RequestPhotos
   if (photos.length === 0) return null;
 
   const getPhotoSrc = (photo: string) =>
-    isDirectImageUrl(photo) ? photo : (signedPhotos[photo]?.url ?? null);
+    isRequestAttachmentPath(photo) ? (signedPhotos[photo]?.url ?? null) : null;
   const activeSrc = activePhoto ? getPhotoSrc(activePhoto) : null;
   const activeFailed = activePhoto ? failedPhotos[activePhoto] === true : false;
 

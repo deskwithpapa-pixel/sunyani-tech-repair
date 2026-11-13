@@ -2,3 +2,19 @@ project_id = "xtgodgzihengopuqikmm"
 
 [functions.gemini-chat]
 verify_jwt = true
+
+# Cleanup runs from pg_cron/pg_net with a service-role bearer token, which may
+# be a non-JWT secret key, so the gateway JWT check is disabled. The function
+# performs its own constant-time bearer check against the service-role key.
+[functions.cleanup-upload-sessions]
+verify_jwt = false
+
+# Session creation runs server-side so the rate-limit key comes from the
+# trusted ingress header (cf-connecting-ip), never from the browser.
+[functions.create-upload-session]
+verify_jwt = false
+
+# Customer photo deletion verifies the session owner or independent deletion
+# secret server-side before using the service-role Storage API.
+[functions.delete-request-photo]
+verify_jwt = false

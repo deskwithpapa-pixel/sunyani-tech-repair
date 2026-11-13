@@ -41,6 +41,7 @@ function BuySellPage() {
   const [errors, setErrors] = useState<Errors>({});
   const [trackingCode, setTrackingCode] = useState<string | null>(null);
   const [imageUrls, setImageUrls] = useState<string[]>([]);
+  const [photosUploading, setPhotosUploading] = useState(false);
 
   const submit = useMutation({
     mutationFn: submitSellRequest,
@@ -56,6 +57,7 @@ function BuySellPage() {
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submit.isPending || photosUploading) return;
     const form = e.currentTarget;
     const data = new FormData(form);
     const get = (k: string) => String(data.get(k) ?? "").trim();
@@ -217,12 +219,14 @@ function BuySellPage() {
                   </div>
 
                   <div className="sm:col-span-2">
-                    <RequestImageUpload
-                      urls={imageUrls}
-                      onChange={setImageUrls}
-                      maxFiles={5}
-                      label="Device Photos *"
-                    />
+                  <RequestImageUpload
+                    urls={imageUrls}
+                    onChange={setImageUrls}
+                    onUploadStateChange={setPhotosUploading}
+                    maxFiles={5}
+                    label="Photos of Device"
+                  />
+
                   </div>
                 </div>
 
@@ -234,12 +238,21 @@ function BuySellPage() {
 
                 <button
                   type="submit"
-                  disabled={submit.isPending}
+                  disabled={submit.isPending || photosUploading}
+                  aria-busy={submit.isPending || photosUploading}
                   className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60 sm:w-auto"
                 >
-                  {submit.isPending && <Loader2 className="size-4 animate-spin" />}
-                  Send sell request
+                  {(submit.isPending || photosUploading) && (
+                    <Loader2 className="size-4 animate-spin" />
+                  )}
+                  {photosUploading ? "Waiting for photos…" : "Send sell request"}
                 </button>
+
+                {photosUploading && (
+                  <p role="status" className="mt-3 text-xs text-muted-foreground">
+                    Please wait for your photos to finish uploading before sending the request.
+                  </p>
+                )}
 
                 <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
                   The final price is agreed after we inspect the device in person. No obligation to

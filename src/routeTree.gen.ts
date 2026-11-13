@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccessoriesRouteImport } from './routes/accessories'
 import { Route as AccountRouteImport } from './routes/account'
+import { Route as AccountDeletionRouteImport } from './routes/account-deletion'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as BuySellRouteImport } from './routes/buy-sell'
@@ -74,6 +75,11 @@ const AccessoriesRoute = AccessoriesRouteImport.update({
 const AccountRoute = AccountRouteImport.update({
   id: '/account',
   path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountDeletionRoute = AccountDeletionRouteImport.update({
+  id: '/account-deletion',
+  path: '/account-deletion',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -292,6 +298,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/accessories': typeof AccessoriesRoute
   '/account': typeof AccountRoute
+  '/account-deletion': typeof AccountDeletionRoute
   '/admin': typeof AdminRouteWithChildren
   '/blog': typeof BlogRoute
   '/buy-sell': typeof BuySellRoute
@@ -340,6 +347,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/accessories': typeof AccessoriesRoute
   '/account': typeof AccountRoute
+  '/account-deletion': typeof AccountDeletionRoute
   '/blog': typeof BlogRoute
   '/buy-sell': typeof BuySellRoute
   '/cart': typeof CartRoute
@@ -388,6 +396,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/accessories': typeof AccessoriesRoute
   '/account': typeof AccountRoute
+  '/account-deletion': typeof AccountDeletionRoute
   '/admin': typeof AdminRouteWithChildren
   '/blog': typeof BlogRoute
   '/buy-sell': typeof BuySellRoute
@@ -438,6 +447,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/accessories'
     | '/account'
+    | '/account-deletion'
     | '/admin'
     | '/blog'
     | '/buy-sell'
@@ -486,6 +496,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/accessories'
     | '/account'
+    | '/account-deletion'
     | '/blog'
     | '/buy-sell'
     | '/cart'
@@ -533,6 +544,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/accessories'
     | '/account'
+    | '/account-deletion'
     | '/admin'
     | '/blog'
     | '/buy-sell'
@@ -582,6 +594,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AccessoriesRoute: typeof AccessoriesRoute
   AccountRoute: typeof AccountRoute
+  AccountDeletionRoute: typeof AccountDeletionRoute
   AdminRoute: typeof AdminRouteWithChildren
   BlogRoute: typeof BlogRoute
   BuySellRoute: typeof BuySellRoute
@@ -640,6 +653,13 @@ declare module '@tanstack/react-router' {
       path: '/account'
       fullPath: '/account'
       preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account-deletion': {
+      id: '/account-deletion'
+      path: '/account-deletion'
+      fullPath: '/account-deletion'
+      preLoaderRoute: typeof AccountDeletionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -980,6 +1000,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AccessoriesRoute: AccessoriesRoute,
   AccountRoute: AccountRoute,
+  AccountDeletionRoute: AccountDeletionRoute,
   AdminRoute: AdminRouteWithChildren,
   BlogRoute: BlogRoute,
   BuySellRoute: BuySellRoute,

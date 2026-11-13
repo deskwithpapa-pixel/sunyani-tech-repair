@@ -81,6 +81,18 @@ export const myRequestsQuery = (kind: RequestKind, userId: string) =>
 
 const clean = (v: string, max: number) => v.trim().slice(0, max) || null;
 
+type RequestRpcResult = { tracking_code: string }[] | null;
+
+function trackingCodeFromRpc(data: RequestRpcResult): string {
+  const code = data?.[0]?.tracking_code;
+  if (!code) throw new Error("Request submission failed");
+  return code;
+}
+
+function imageUrlsForRpc(imageUrls?: string[] | null): string[] | null {
+  return imageUrls && imageUrls.length > 0 ? imageUrls : null;
+}
+
 /**
  * Turns storage/RLS/network failures from public request forms into a message a
  * customer can act on, mirroring the admin-side error mapping. The database owns
@@ -99,7 +111,6 @@ export function requestErrorMessage(error: unknown): string {
 }
 
 export async function submitRepairRequest(input: {
-  userId: string | null;
   name: string;
   phone: string;
   email?: string;
@@ -109,29 +120,25 @@ export async function submitRepairRequest(input: {
   description?: string;
   preferredDate?: string;
   imageUrls?: string[];
+  userId?: string | null;
 }): Promise<string> {
-  const { data, error } = await supabase
-    .from("repair_requests")
-    .insert({
-      user_id: input.userId,
-      customer_name: input.name.trim().slice(0, 100),
-      phone: input.phone.trim().slice(0, 20),
-      email: clean(input.email ?? "", 255),
-      device_brand: input.brand,
-      device_model: clean(input.model, 100),
-      issue: input.issue,
-      description: clean(input.description ?? "", 2000),
-      preferred_date: input.preferredDate || null,
-      image_urls: input.imageUrls && input.imageUrls.length > 0 ? input.imageUrls : null,
-    })
-    .select("tracking_code")
-    .single();
+  const { data, error } = await supabase.rpc("submit_repair_request", {
+    _customer_name: input.name,
+    _phone: input.phone,
+    _email: input.email ?? null,
+    _device_brand: input.brand,
+    _device_model: input.model,
+    _issue: input.issue,
+    _description: input.description ?? null,
+    _preferred_date: input.preferredDate || null,
+    _image_urls: imageUrlsForRpc(input.imageUrls),
+  });
+
   if (error) throw error;
-  return data.tracking_code;
+  return trackingCodeFromRpc(data);
 }
 
 export async function submitTradeInRequest(input: {
-  userId: string | null;
   name: string;
   phone: string;
   email?: string;
@@ -142,30 +149,26 @@ export async function submitTradeInRequest(input: {
   accessories?: string;
   faults?: string;
   imageUrls?: string[];
+  userId?: string | null;
 }): Promise<string> {
-  const { data, error } = await supabase
-    .from("trade_in_requests")
-    .insert({
-      user_id: input.userId,
-      customer_name: input.name.trim().slice(0, 100),
-      phone: input.phone.trim().slice(0, 20),
-      email: clean(input.email ?? "", 255),
-      device_brand: input.brand,
-      device_model: input.model.trim().slice(0, 100),
-      storage: clean(input.storage ?? "", 50),
-      condition: input.condition,
-      accessories: clean(input.accessories ?? "", 500),
-      faults: clean(input.faults ?? "", 2000),
-      image_urls: input.imageUrls && input.imageUrls.length > 0 ? input.imageUrls : null,
-    })
-    .select("tracking_code")
-    .single();
+  const { data, error } = await supabase.rpc("submit_trade_in_request", {
+    _customer_name: input.name,
+    _phone: input.phone,
+    _email: input.email ?? null,
+    _device_brand: input.brand,
+    _device_model: input.model,
+    _storage: input.storage ?? null,
+    _condition: input.condition,
+    _accessories: input.accessories ?? null,
+    _faults: input.faults ?? null,
+    _image_urls: imageUrlsForRpc(input.imageUrls),
+  });
+
   if (error) throw error;
-  return data.tracking_code;
+  return trackingCodeFromRpc(data);
 }
 
 export async function submitSellRequest(input: {
-  userId: string | null;
   name: string;
   phone: string;
   email?: string;
@@ -173,29 +176,26 @@ export async function submitSellRequest(input: {
   model: string;
   storage?: string;
   condition: string;
-  askingPrice?: number | null;
   faults?: string;
+  askingPrice?: number | null;
   imageUrls?: string[];
+  userId?: string | null;
 }): Promise<string> {
-  const { data, error } = await supabase
-    .from("sell_requests")
-    .insert({
-      user_id: input.userId,
-      customer_name: input.name.trim().slice(0, 100),
-      phone: input.phone.trim().slice(0, 20),
-      email: clean(input.email ?? "", 255),
-      device_brand: input.brand,
-      device_model: input.model.trim().slice(0, 100),
-      storage: clean(input.storage ?? "", 50),
-      condition: input.condition,
-      asking_price: input.askingPrice ?? null,
-      faults: clean(input.faults ?? "", 2000),
-      image_urls: input.imageUrls && input.imageUrls.length > 0 ? input.imageUrls : null,
-    })
-    .select("tracking_code")
-    .single();
+  const { data, error } = await supabase.rpc("submit_sell_request", {
+    _customer_name: input.name,
+    _phone: input.phone,
+    _email: input.email ?? null,
+    _device_brand: input.brand,
+    _device_model: input.model,
+    _storage: input.storage ?? null,
+    _condition: input.condition,
+    _asking_price: input.askingPrice ?? null,
+    _faults: input.faults ?? null,
+    _image_urls: imageUrlsForRpc(input.imageUrls),
+  });
+
   if (error) throw error;
-  return data.tracking_code;
+  return trackingCodeFromRpc(data);
 }
 
 export async function submitContactMessage(input: {

@@ -329,8 +329,15 @@ function PrivacyPage() {
 
       <LegalSection id="deletion" title="11. Account deletion and privacy requests">
         <p>
-          There is currently no in-app delete-account button. To request deletion of your account or
-          personal information, email{" "}
+          You can delete your account in the app. Sign in, open your{" "}
+          <Link to="/dashboard">account dashboard</Link>, select <strong>Delete Account</strong> in
+          the “Danger Zone”, verify your password, and type <strong>DELETE</strong> to confirm. The
+          account is permanently deleted and you will be signed out.
+        </p>
+        <p>
+          If you cannot sign in or no longer have access to your account, you can request deletion
+          through our public <Link to="/account-deletion">account deletion page</Link>. You can also
+          email{" "}
           <a
             href={`mailto:${PRIVACY_EMAIL}?subject=Account%20deletion%20request`}
             className="break-all"
@@ -338,7 +345,7 @@ function PrivacyPage() {
             {PRIVACY_EMAIL}
           </a>{" "}
           from the email address associated with your account, using the subject “Account deletion
-          request”.
+          request”. That page explains what information to include and how we verify requests.
         </p>
         <p>
           We will delete or anonymise account and profile information and associated content that we

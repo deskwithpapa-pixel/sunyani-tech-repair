@@ -1,8 +1,8 @@
 const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
 const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta";
 const MAX_MESSAGE_LENGTH = 2_000;
-const REQUEST_TIMEOUT_MS = 20_000;
-const MAX_ATTEMPTS = 2;
+const REQUEST_TIMEOUT_MS = 35_000;
+const MAX_ATTEMPTS = 1;
 const QUOTA_TIMEOUT_MS = 3_000;
 const RATE_LIMIT_MESSAGE =
   "You've reached the chat limit. Please try again later, or chat with our team on WhatsApp.";
@@ -245,6 +245,9 @@ async function generateReply(apiKey: string, model: string, userMessage: string)
           generationConfig: {
             temperature: 0.5,
             maxOutputTokens: 512,
+            thinkingConfig: {
+              thinkingLevel: "low",
+            },
           },
         }),
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),

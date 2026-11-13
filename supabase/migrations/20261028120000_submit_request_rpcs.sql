@@ -47,8 +47,8 @@ begin
 end; $$;
 
 revoke all on function public.submit_repair_request(text,text,text,text,text,text,text,date,text[]) from public, anon;
-revoke all on function public.submit_trade_in_request(text,text,text,text,text,text,text,text,text[]) from public, anon;
+revoke all on function public.submit_trade_in_request(text,text,text,text,text,text,text,text,text,text[]) from public, anon;
 revoke all on function public.submit_sell_request(text,text,text,text,text,text,text,numeric,text,text[]) from public, anon;
 grant execute on function public.submit_repair_request(text,text,text,text,text,text,text,date,text[]) to authenticated, anon;
-grant execute on function public.submit_trade_in_request(text,text,text,text,text,text,text,text,text[]) to authenticated, anon;
+grant execute on function public.submit_trade_in_request(text,text,text,text,text,text,text,text,text,text[]) to authenticated, anon;
 grant execute on function public.submit_sell_request(text,text,text,text,text,text,text,numeric,text,text[]) to authenticated, anon;

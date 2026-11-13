@@ -1,0 +1,313 @@
+-- Concurrency regression test for upload-session slot accounting.
+--
+-- This is a standalone script (not a pgTAP file) because it needs two real
+-- database connections to interleave transactions. Run it against a disposable
+-- database:
+--
+--   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
+--     -v db_host=<db container ip> \
+--     -f supabase/tests/concurrency/upload_session_concurrency.psql
+--
+-- Slot reservations are made by the enforce_request_upload_quota BEFORE
+-- INSERT trigger on storage.objects, which takes FOR UPDATE on the session
+-- row. This script proves that:
+--   A. a release racing an in-flight reservation waits for the session row
+--      lock and sees the committed object,
+--   B. two concurrent inserts cannot both take the fifth slot, and
+--   C. a multi-row insert that exceeds the limit rolls back completely.
+--
+-- It requires the dblink extension. On this stack dblink refuses
+-- passwordless connections from non-superusers, so the second connections
+-- dial the database's own external address with a password (scram
+-- authentication), which satisfies the "credentials provided" check. Find the
+-- address with:
+--
+--   docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' supabase_db_<id>
+--
+-- Any failed assertion raises an exception and psql exits non-zero.
+
+\set ON_ERROR_STOP on
+\set db_host 172.18.0.2
+
+create extension if not exists dblink;
+
+-- Direct deletes from storage.objects are normally blocked by
+-- storage.protect_delete(); allow them for fixture setup and teardown.
+select set_config('storage.allow_delete_query', 'true', false);
+
+begin;
+
+-- Deterministic fixtures: three guest sessions, all valid.
+delete from storage.objects
+where bucket_id = 'request-attachments'
+  and name like 'b0000000-0000-0000-0000-00000000000%';
+delete from private.request_upload_sessions
+where token::text like 'b0000000-0000-0000-0000-00000000000%';
+
+insert into private.request_upload_sessions (token, user_id, uploaded_count)
+values
+  ('b0000000-0000-0000-0000-000000000001', null, 0),
+  ('b0000000-0000-0000-0000-000000000002', null, 0),
+  ('b0000000-0000-0000-0000-000000000003', null, 0);
+
+commit;
+
+-- dblink connection string: password-authenticated loopback to this server.
+select dblink_connect(
+  'reserve',
+  format('host=%s port=5432 dbname=%s user=postgres password=postgres', :'db_host', current_database())
+);
+select dblink_connect(
+  'release',
+  format('host=%s port=5432 dbname=%s user=postgres password=postgres', :'db_host', current_database())
+);
+
+-- ---------------------------------------------------------------------------
+-- Scenario A: a release racing an in-flight reservation
+--
+-- Without the row lock taken by the quota trigger (and by
+-- release_request_upload_slot() itself) the release recounts from a snapshot
+-- taken before it blocks, so the racing insert's object is invisible and the
+-- counter is overwritten with a stale value.
+-- ---------------------------------------------------------------------------
+
+begin;
+
+insert into storage.objects (bucket_id, name)
+select 'request-attachments', 'b0000000-0000-0000-0000-000000000001/old-' || i || '.jpg'
+from generate_series(1, 4) i;
+
+commit;
+
+-- Connection 1 reserves the fifth slot: the trigger locks the session row
+-- and raises uploaded_count, then the transaction stays open holding the lock.
+select dblink_exec('reserve', 'begin');
+
+select dblink_exec(
+  'reserve',
+  $$insert into storage.objects (bucket_id, name) values ('request-attachments', 'b0000000-0000-0000-0000-000000000001/new.jpg')$$
+);
+
+-- Connection 2 fires the release asynchronously. It must block on the session
+-- row lock instead of counting from a pre-lock snapshot.
+select dblink_exec('release', 'begin');
+select dblink_send_query(
+  'release',
+  $$select public.release_request_upload_slot('b0000000-0000-0000-0000-000000000001/old-1.jpg') is not null as released$$
+);
+
+select pg_sleep(0.5);
+select dblink_exec('reserve', 'commit');
+
+create temp table release_a_result as
+select * from dblink_get_result('release') as t(released boolean);
+-- Complete the async protocol cycle (an additional empty result must be
+-- consumed before the connection accepts new commands).
+select * from dblink_get_result('release') as t(released boolean);
+select dblink_exec('release', 'commit');
+
+do $$
+declare
+  _counter integer;
+  _objects integer;
+begin
+  if (select released from release_a_result) is not true then
+    raise exception 'scenario A: the release failed';
+  end if;
+
+  select uploaded_count into _counter
+  from private.request_upload_sessions
+  where token = 'b0000000-0000-0000-0000-000000000001';
+
+  select count(*) into _objects
+  from storage.objects
+  where bucket_id = 'request-attachments'
+    and name like 'b0000000-0000-0000-0000-000000000001/%';
+
+  if _objects <> 5 then
+    raise exception 'scenario A: expected 5 stored objects, found %', _objects;
+  end if;
+  if _counter is distinct from _objects then
+    raise exception 'scenario A: counter % does not match % stored objects', _counter, _objects;
+  end if;
+end $$;
+
+drop table release_a_result;
+
+-- ---------------------------------------------------------------------------
+-- Scenario B: two concurrent inserts cannot both take the fifth slot
+-- ---------------------------------------------------------------------------
+
+begin;
+
+insert into storage.objects (bucket_id, name)
+select 'request-attachments', 'b0000000-0000-0000-0000-000000000002/base-' || i || '.jpg'
+from generate_series(1, 4) i;
+
+commit;
+
+select dblink_exec('reserve', 'begin');
+
+select dblink_exec(
+  'reserve',
+  $$insert into storage.objects (bucket_id, name) values ('request-attachments', 'b0000000-0000-0000-0000-000000000002/race-a.jpg')$$
+);
+
+-- Connection 2 races for the same fifth slot. Its trigger blocks on the
+-- session row lock held by connection 1.
+select dblink_exec('release', 'begin');
+select dblink_send_query(
+  'release',
+  $$insert into storage.objects (bucket_id, name) values ('request-attachments', 'b0000000-0000-0000-0000-000000000002/race-b.jpg')$$
+);
+
+select pg_sleep(0.5);
+select dblink_exec('reserve', 'commit');
+
+-- The racing insert must fail with the quota rejection.
+do $$
+declare
+  _err text;
+begin
+  begin
+    perform 1 from dblink_get_result('release') as t(c int);
+    raise exception 'scenario B: the concurrent insert was accepted';
+  exception when others then
+    get stacked diagnostics _err = message_text;
+  end;
+
+  if position('Upload session is full' in _err) = 0 then
+    raise exception 'scenario B: unexpected rejection: %', _err;
+  end if;
+
+  -- Complete the async protocol cycle so the connection accepts new commands.
+  begin
+    perform 1 from dblink_get_result('release') as t(c int);
+  exception when others then
+    null;
+  end;
+end $$;
+
+select dblink_exec('release', 'rollback');
+
+do $$
+declare
+  _counter integer;
+  _objects integer;
+begin
+  select uploaded_count into _counter
+  from private.request_upload_sessions
+  where token = 'b0000000-0000-0000-0000-000000000002';
+
+  select count(*) into _objects
+  from storage.objects
+  where bucket_id = 'request-attachments'
+    and name like 'b0000000-0000-0000-0000-000000000002/%';
+
+  if _counter <> 5 then
+    raise exception 'scenario B: expected counter 5, found %', _counter;
+  end if;
+  if _objects <> 5 then
+    raise exception 'scenario B: expected 5 stored objects, found %', _objects;
+  end if;
+end $$;
+
+-- A further reservation must be rejected: the session is full.
+do $body$
+declare
+  _err text;
+begin
+  begin
+    perform dblink_exec(
+      'reserve',
+      $sql$insert into storage.objects (bucket_id, name) values ('request-attachments', 'b0000000-0000-0000-0000-000000000002/race-c.jpg')$sql$
+    );
+    raise exception 'scenario B: a sixth insert was accepted';
+  exception when others then
+    get stacked diagnostics _err = message_text;
+  end;
+
+  if position('Upload session is full' in _err) = 0 then
+    raise exception 'scenario B: unexpected sixth rejection: %', _err;
+  end if;
+end $body$;
+
+-- ---------------------------------------------------------------------------
+-- Scenario C: a multi-row insert that exceeds the limit rolls back completely
+-- ---------------------------------------------------------------------------
+
+do $body$
+declare
+  _err text;
+  _counter integer;
+  _objects integer;
+begin
+  begin
+    perform dblink_exec(
+      'reserve',
+      $sql$insert into storage.objects (bucket_id, name)
+        select 'request-attachments', 'b0000000-0000-0000-0000-000000000003/bulk-' || i || '.jpg'
+        from generate_series(1, 6) i$sql$
+    );
+    raise exception 'scenario C: the six-row insert was accepted';
+  exception when others then
+    get stacked diagnostics _err = message_text;
+  end;
+
+  if position('Upload session is full' in _err) = 0 then
+    raise exception 'scenario C: unexpected rejection: %', _err;
+  end if;
+
+  select uploaded_count into _counter
+  from private.request_upload_sessions
+  where token = 'b0000000-0000-0000-0000-000000000003';
+
+  select count(*) into _objects
+  from storage.objects
+  where bucket_id = 'request-attachments'
+    and name like 'b0000000-0000-0000-0000-000000000003/%';
+
+  if _counter <> 0 or _objects <> 0 then
+    raise exception 'scenario C: rolled back, but counter % and % objects remain', _counter, _objects;
+  end if;
+end $body$;
+
+-- A five-row insert on the same session succeeds as a whole.
+select dblink_exec(
+  'reserve',
+  $$insert into storage.objects (bucket_id, name)
+    select 'request-attachments', 'b0000000-0000-0000-0000-000000000003/bulk-' || i || '.jpg'
+    from generate_series(1, 5) i$$
+);
+
+do $$
+declare
+  _counter integer;
+begin
+  select uploaded_count into _counter
+  from private.request_upload_sessions
+  where token = 'b0000000-0000-0000-0000-000000000003';
+
+  if _counter <> 5 then
+    raise exception 'scenario C: expected counter 5 after the five-row insert, found %', _counter;
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- Teardown
+-- ---------------------------------------------------------------------------
+
+select dblink_disconnect('reserve');
+select dblink_disconnect('release');
+
+begin;
+
+delete from storage.objects
+where bucket_id = 'request-attachments'
+  and name like 'b0000000-0000-0000-0000-00000000000%';
+delete from private.request_upload_sessions
+where token::text like 'b0000000-0000-0000-0000-00000000000%';
+
+commit;
+
+drop extension if exists dblink;

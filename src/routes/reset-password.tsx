@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 
@@ -61,6 +61,8 @@ function getUrlAuthError(): { code: string | null; description: string | null } 
 function ResetPasswordPage() {
   const navigate = useNavigate();
   const [viewState, setViewState] = useState<ViewState>("checking");
+  const viewStateRef = useRef(viewState);
+  viewStateRef.current = viewState;
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [password, setPassword] = useState("");
@@ -102,7 +104,7 @@ function ResetPasswordPage() {
           setViewState("ready");
           setErrorMessage(null);
         }
-      } else if (event === "SIGNED_OUT" && viewState !== "success") {
+      } else if (event === "SIGNED_OUT" && viewStateRef.current !== "success") {
         // If we sign out and weren't expecting it (success), it might be an expired token
         setViewState("error");
         setErrorMessage("Your session has expired. Please request a new reset link.");
@@ -130,7 +132,8 @@ function ResetPasswordPage() {
         const timeoutId = setTimeout(() => {
           if (isMounted) {
             setViewState((v) => (v === "checking" ? "error" : v));
-            if (viewState === "checking") {
+            if (viewStateRef.current === "checking") {
+              viewStateRef.current = "error";
               setErrorMessage(
                 "No active password reset session was found. The link may have expired or already been used. Please request a new link."
               );

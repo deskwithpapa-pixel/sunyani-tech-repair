@@ -492,3 +492,4 @@ function inferBrand(name: string): string | null {
     if (lower.includes(brand.toLowerCase())) return brand;
   }
   return null;
+}

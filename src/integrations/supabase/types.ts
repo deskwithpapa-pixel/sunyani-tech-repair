@@ -908,6 +908,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      },
+      deletion_status: {
+        Row: {
+          id: string
+          user_id: string
+          status: "pending" | "database_completed" | "auth_deletion_pending" | "completed" | "failed"
+          requested_at: string
+          database_completed_at: string | null
+          auth_deleted_at: string | null
+          error_message: string | null
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          status?: "pending" | "database_completed" | "auth_deletion_pending" | "completed" | "failed"
+          requested_at?: string
+          database_completed_at?: string | null
+          auth_deleted_at?: string | null
+          error_message?: string | null
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          status?: "pending" | "database_completed" | "auth_deletion_pending" | "completed" | "failed"
+          requested_at?: string
+          database_completed_at?: string | null
+          auth_deleted_at?: string | null
+          error_message?: string | null
+        }
+        Relationships: []
       }
     }
     Views: {
@@ -1061,6 +1091,26 @@ export type Database = {
           payment_status: Database["public"]["Enums"]["payment_status"]
           total: number
         }[]
+      },
+      create_deletion_request: {
+        Args: { _user_id: string }
+        Returns: string
+      },
+      preserve_account_data_for_deletion: {
+        Args: { _user_id: string }
+        Returns: undefined
+      },
+      fail_deletion: {
+        Args: { _user_id: string; _error_message: string }
+        Returns: undefined
+      },
+      mark_auth_deletion_pending: {
+        Args: { _user_id: string }
+        Returns: undefined
+      },
+      complete_deletion: {
+        Args: { _user_id: string }
+        Returns: undefined
       }
     }
     Enums: {

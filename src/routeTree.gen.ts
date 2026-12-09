@@ -37,6 +37,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TrackOrderRouteImport } from './routes/track-order'
 import { Route as TrackRepairRouteImport } from './routes/track-repair'
 import { Route as TradeInRouteImport } from './routes/trade-in'
+import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as WishlistRouteImport } from './routes/wishlist'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminActivityRouteImport } from './routes/admin.activity'
@@ -197,6 +198,11 @@ const TradeInRoute = TradeInRouteImport.update({
   path: '/trade-in',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VerifyEmailRoute = VerifyEmailRouteImport.update({
+  id: '/verify-email',
+  path: '/verify-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WishlistRoute = WishlistRouteImport.update({
   id: '/wishlist',
   path: '/wishlist',
@@ -322,6 +328,7 @@ export interface FileRoutesByFullPath {
   '/track-order': typeof TrackOrderRoute
   '/track-repair': typeof TrackRepairRoute
   '/trade-in': typeof TradeInRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/wishlist': typeof WishlistRoute
   '/admin/activity': typeof AdminActivityRoute
   '/admin/bulk-import': typeof AdminBulkImportRoute
@@ -370,6 +377,7 @@ export interface FileRoutesByTo {
   '/track-order': typeof TrackOrderRoute
   '/track-repair': typeof TrackRepairRoute
   '/trade-in': typeof TradeInRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/wishlist': typeof WishlistRoute
   '/admin/activity': typeof AdminActivityRoute
   '/admin/bulk-import': typeof AdminBulkImportRoute
@@ -420,6 +428,7 @@ export interface FileRoutesById {
   '/track-order': typeof TrackOrderRoute
   '/track-repair': typeof TrackRepairRoute
   '/trade-in': typeof TradeInRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/wishlist': typeof WishlistRoute
   '/admin/activity': typeof AdminActivityRoute
   '/admin/bulk-import': typeof AdminBulkImportRoute
@@ -471,6 +480,7 @@ export interface FileRouteTypes {
     | '/track-order'
     | '/track-repair'
     | '/trade-in'
+    | '/verify-email'
     | '/wishlist'
     | '/admin/activity'
     | '/admin/bulk-import'
@@ -519,6 +529,7 @@ export interface FileRouteTypes {
     | '/track-order'
     | '/track-repair'
     | '/trade-in'
+    | '/verify-email'
     | '/wishlist'
     | '/admin/activity'
     | '/admin/bulk-import'
@@ -568,6 +579,7 @@ export interface FileRouteTypes {
     | '/track-order'
     | '/track-repair'
     | '/trade-in'
+    | '/verify-email'
     | '/wishlist'
     | '/admin/activity'
     | '/admin/bulk-import'
@@ -618,6 +630,7 @@ export interface RootRouteChildren {
   TrackOrderRoute: typeof TrackOrderRoute
   TrackRepairRoute: typeof TrackRepairRoute
   TradeInRoute: typeof TradeInRoute
+  VerifyEmailRoute: typeof VerifyEmailRoute
   WishlistRoute: typeof WishlistRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   CategorySlugRoute: typeof CategorySlugRoute
@@ -823,6 +836,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TradeInRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/verify-email': {
+      id: '/verify-email'
+      path: '/verify-email'
+      fullPath: '/verify-email'
+      preLoaderRoute: typeof VerifyEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/wishlist': {
       id: '/wishlist'
       path: '/wishlist'
@@ -1024,6 +1044,7 @@ const rootRouteChildren: RootRouteChildren = {
   TrackOrderRoute: TrackOrderRoute,
   TrackRepairRoute: TrackRepairRoute,
   TradeInRoute: TradeInRoute,
+  VerifyEmailRoute: VerifyEmailRoute,
   WishlistRoute: WishlistRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   CategorySlugRoute: CategorySlugRoute,

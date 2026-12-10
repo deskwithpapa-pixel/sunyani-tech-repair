@@ -127,11 +127,15 @@ export type BulkParseResult = {
 
 type RawRecord = Record<string, string>;
 
-/** CSV template with a header row and two example products. */
+/**
+ * CSV template with a header row and two PLACEHOLDER rows.
+ * The placeholder prices are deliberately invalid (REPLACE_ME) and the slugs start with
+ * "example-", so an unedited template can never create live products.
+ */
 export const CSV_TEMPLATE = [
   "title,slug,category,sub_category,brand,price_ghs,stock_quantity,is_preorder,estimated_delivery,description,image_url",
-  'iPhone 16 Pro Max 256GB,iphone-16-pro-max-256gb,Smartphones,Smartphones,Apple,18500,8,false,,"Apple flagship with A18 Pro chip and 48MP camera.",https://images.unsplash.com/photo-1695048133142-1a20484d2569',
-  'Anker 737 Power Bank,anker-737-power-bank,Accessories,Power Banks,Anker,1450,15,false,,"24,000mAh 140W power bank with smart display.",https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5',
+  'EXAMPLE PRODUCT - replace or delete this row,example-product-1,Smartphones,Smartphones,Brand,REPLACE_ME,0,false,,"Short description.",',
+  'EXAMPLE ACCESSORY - replace or delete this row,example-product-2,Accessories,Power Banks,Brand,REPLACE_ME,0,false,,"Short description.",',
 ].join("\n");
 
 export function parseCatalogText(text: string): BulkParseResult {
@@ -179,10 +183,13 @@ export function parseCatalogText(text: string): BulkParseResult {
       rowErrors.push("Duplicate slug in this batch");
     }
     if (slug) seenSlugs.add(slug);
+    if (slug.startsWith("example-")) {
+      rowErrors.push("Template example row: replace it with a real product or delete it");
+    }
 
     const priceGhs = parsePrice(record["price_ghs"] ?? record["price"]);
-    if (!Number.isFinite(priceGhs) || priceGhs < 0) {
-      rowErrors.push("price_ghs must be a valid number");
+    if (!Number.isFinite(priceGhs) || priceGhs <= 0) {
+      rowErrors.push("price_ghs must be a number greater than 0");
     }
 
     const stockQuantity = parseStock(record["stock_quantity"] ?? record["stock"] ?? "0");

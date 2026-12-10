@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
@@ -47,8 +47,21 @@ import { Textarea } from "@/components/ui/textarea";
 
 const CHUNK_SIZE = 20;
 
+/** Fields of an already-saved product that the preview compares against. */
+type ExistingProduct = {
+  slug: string;
+  name: string;
+  price: number;
+  stock_quantity: number;
+  status: string;
+};
+
+type LookupState = "idle" | "loading" | "ready" | "error";
+
 type ImportSummary = {
   imported: number;
+  created: number;
+  updated: number;
   categories: number;
   preorders: number;
   skipped: number;
@@ -71,6 +84,58 @@ export function AdminBulkImport() {
   );
   const invalidCount = parsed.products.length - ready.length;
   const previewRows = parsed.products.slice(0, 100);
+
+  // Look up which slugs already exist so the preview can show New vs Update.
+  // Import stays disabled until this lookup succeeds, so a failed lookup can never
+  // cause an unreviewed overwrite.
+  const [existing, setExisting] = useState<Map<string, ExistingProduct>>(new Map());
+  const [lookup, setLookup] = useState<LookupState>("idle");
+  const readySlugKey = useMemo(() => ready.map((product) => product.slug).join("\n"), [ready]);
+
+  useEffect(() => {
+    const slugs = readySlugKey ? readySlugKey.split("\n") : [];
+    if (slugs.length === 0) {
+      setExisting(new Map());
+      setLookup("idle");
+      return;
+    }
+    let cancelled = false;
+    setLookup("loading");
+    void (async () => {
+      try {
+        const found = new Map<string, ExistingProduct>();
+        for (let index = 0; index < slugs.length; index += 100) {
+          const { data, error } = await supabase
+            .from("products")
+            .select("slug, name, price, stock_quantity, status")
+            .in("slug", slugs.slice(index, index + 100));
+          if (error) throw error;
+          for (const row of data ?? []) {
+            found.set(String(row.slug), {
+              slug: String(row.slug),
+              name: String(row.name),
+              price: Number(row.price),
+              stock_quantity: Number(row.stock_quantity),
+              status: String(row.status),
+            });
+          }
+        }
+        if (cancelled) return;
+        setExisting(found);
+        setLookup("ready");
+      } catch {
+        if (cancelled) return;
+        setExisting(new Map());
+        setLookup("error");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [readySlugKey]);
+
+  const updateCount = ready.filter((product) => existing.has(product.slug)).length;
+  const newCount = ready.length - updateCount;
 
   async function readFile(file: File | undefined) {
     if (!file) return;
@@ -126,18 +191,30 @@ export function AdminBulkImport() {
         if (definition) categoryDefs.set(definition.slug, definition);
       }
 
-      const categoryPayload = [...categoryDefs.values()].map((category) => ({
-        slug: category.slug,
-        name: category.name,
-        description: category.description,
-        sort_order: category.sortOrder,
-        is_active: true,
-      }));
-
-      const { error: categoryError } = await supabase
+      // Categories: only create the ones that are missing. Existing categories are left
+      // exactly as they are (no renaming, no re-activating).
+      const neededSlugs = [...categoryDefs.keys()];
+      const { data: presentCategories, error: presentError } = await supabase
         .from("categories")
-        .upsert(categoryPayload, { onConflict: "slug" });
-      if (categoryError) throw categoryError;
+        .select("slug")
+        .in("slug", neededSlugs);
+      if (presentError) throw presentError;
+      const presentSlugs = new Set((presentCategories ?? []).map((row) => String(row.slug)));
+      const missingCategories = [...categoryDefs.values()]
+        .filter((category) => !presentSlugs.has(category.slug))
+        .map((category) => ({
+          slug: category.slug,
+          name: category.name,
+          description: category.description,
+          sort_order: category.sortOrder,
+          is_active: true,
+        }));
+      if (missingCategories.length > 0) {
+        const { error: categoryError } = await supabase
+          .from("categories")
+          .insert(missingCategories);
+        if (categoryError) throw categoryError;
+      }
       setProgress(20);
 
       const { data: categoryRows, error: categoriesError } = await supabase
@@ -149,38 +226,62 @@ export function AdminBulkImport() {
         categoryIds.set(String(category.slug), String(category.id));
       }
 
-      const rows = ready.map((product) => {
+      const prepared = ready.map((product) => {
         const categoryId = categoryIds.get(product.categorySlug);
         if (!categoryId) {
           throw new Error(`Category "${product.categoryName}" could not be found.`);
         }
-        return toProductRow(product, categoryId);
+        return { slug: product.slug, isNew: !existing.has(product.slug), product, categoryId };
       });
       setProgress(30);
 
       let saved = 0;
-      for (let index = 0; index < rows.length; index += CHUNK_SIZE) {
-        const chunk = rows.slice(index, index + CHUNK_SIZE);
-        const { error } = await supabase
-          .from("products")
-          .upsert(chunk, { onConflict: "slug" });
-        if (error) {
-          throw new Error(`Batch ${Math.floor(index / CHUNK_SIZE) + 1} failed: ${error.message}`);
+      let created = 0;
+      let updated = 0;
+      const total = prepared.length;
+      for (let index = 0; index < total; index += CHUNK_SIZE) {
+        const chunk = prepared.slice(index, index + CHUNK_SIZE);
+        const batchNumber = Math.floor(index / CHUNK_SIZE) + 1;
+        try {
+          const newRows = chunk
+            .filter((item) => item.isNew)
+            .map((item) => toNewProductRow(item.product, item.categoryId));
+          if (newRows.length > 0) {
+            const { error } = await supabase.from("products").insert(newRows);
+            if (error) throw error;
+            created += newRows.length;
+          }
+          for (const item of chunk.filter((entry) => !entry.isNew)) {
+            const { error } = await supabase
+              .from("products")
+              .update(toUpdateProductPatch(item.product, item.categoryId))
+              .eq("slug", item.slug);
+            if (error) throw error;
+            updated += 1;
+          }
+        } catch (error) {
+          const detail = error instanceof Error ? error.message : adminErrorMessage(error);
+          throw new Error(
+            `Batch ${batchNumber} failed: ${detail}. Not a full import: ${created} new and ${updated} updated products were saved before this failure, ` +
+              `${total - created - updated} were not confirmed. It is safe to re-run: saved rows will show as Update and keep their stock and status.`,
+          );
         }
-        saved += chunk.length;
-        const ratio = saved / rows.length;
+        saved = created + updated;
+        const ratio = saved / total;
         setProgress(30 + Math.round(ratio * 70));
       }
 
       setProgress(100);
       const result: ImportSummary = {
         imported: saved,
+        created,
+        updated,
         categories: categoryDefs.size,
         preorders: ready.filter((product) => product.isPreorder).length,
         skipped: invalidCount,
       };
       setSummary(result);
-      toast.success(`Successfully imported ${saved} local products!`);
+      toast.success(`Import finished: ${created} new, ${updated} updated.`);
 
       qc.invalidateQueries({ queryKey: ["products"] });
       qc.invalidateQueries({ queryKey: ["admin", "products"] });
@@ -283,7 +384,7 @@ export function AdminBulkImport() {
               rows={8}
               spellCheck={false}
               placeholder={
-                "title,slug,category,sub_category,brand,price_ghs,stock_quantity,is_preorder,estimated_delivery,description,image_url\niPhone 16 Pro Max,iphone-16-pro-max,Smartphones,Smartphones,Apple,18500,8,false,,Flagship phone,https://..."
+                "title,slug,category,sub_category,brand,price_ghs,stock_quantity,is_preorder,estimated_delivery,description,image_url\nProduct name,product-slug,Smartphones,Smartphones,Brand,0.00,0,false,,Short description,https://..."
               }
               className="font-mono text-xs"
             />
@@ -330,16 +431,39 @@ export function AdminBulkImport() {
                 {invalidCount > 0 ? `, ${invalidCount} need attention` : ""}
                 {parsed.format ? ` · detected ${parsed.format.toUpperCase()}` : ""}
               </CardDescription>
+              {lookup === "error" ? (
+                <p className="mt-1 text-xs text-destructive">
+                  Could not check existing products, so import is disabled to avoid overwriting
+                  anything by mistake. Edit the text or reload the page to try again.
+                </p>
+              ) : null}
+              {updateCount > 0 ? (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {updateCount} row(s) match existing products. For those, only name, category,
+                  brand, price and pre-order flag are updated (description and image only if
+                  provided). Stock and visibility status are never changed by an import.
+                </p>
+              ) : null}
             </div>
             <div className="flex items-center gap-2">
               {ready.length > 0 ? (
-                <Button type="button" onClick={() => void runImport()} disabled={importing}>
+                <Button
+                  type="button"
+                  onClick={() => void runImport()}
+                  disabled={importing || lookup !== "ready"}
+                >
                   {importing ? (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   ) : (
                     <Upload className="mr-2 h-4 w-4" />
                   )}
-                  {importing ? "Importing..." : `Import ${ready.length} products`}
+                  {importing
+                    ? "Importing..."
+                    : lookup === "loading"
+                      ? "Checking existing products..."
+                      : lookup === "error"
+                        ? "Check failed"
+                        : `Import ${ready.length} (${newCount} new, ${updateCount} update)`}
                 </Button>
               ) : null}
             </div>
@@ -364,12 +488,18 @@ export function AdminBulkImport() {
                     <TableHead>Category</TableHead>
                     <TableHead className="text-right">Price</TableHead>
                     <TableHead className="text-right">Stock</TableHead>
+                    <TableHead>Action</TableHead>
                     <TableHead>Status</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {previewRows.map((product, index) => (
-                    <PreviewRow key={`${product.slug}-${index}`} product={product} index={index} />
+                    <PreviewRow
+                      key={`${product.slug}-${index}`}
+                      product={product}
+                      index={index}
+                      existing={existing.get(product.slug)}
+                    />
                   ))}
                 </TableBody>
               </Table>
@@ -389,10 +519,10 @@ export function AdminBulkImport() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base text-emerald-700 dark:text-emerald-400">
               <CheckCircle2 className="h-5 w-5" />
-              Successfully imported {summary.imported} local products!
+              Import finished: {summary.created} new, {summary.updated} updated
             </CardTitle>
             <CardDescription>
-              {summary.categories} categories ensured
+              {summary.categories} categories checked
               {summary.preorders > 0 ? `, ${summary.preorders} flagged for pre-order` : ""}
               {summary.skipped > 0 ? `, ${summary.skipped} invalid rows skipped` : ""}.
             </CardDescription>
@@ -413,15 +543,23 @@ export function AdminBulkImport() {
         <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
         <p>
           Sub-categories such as Smartwatches, Power Banks, Audio and Monitors map automatically to
-          their storefront filters. Products are imported as active, so they appear in the shop
-          immediately after a successful import.
+          their storefront filters. New products are created as active and appear in the shop
+          immediately. Existing products (matched by slug) keep their stock and visibility status.
         </p>
       </div>
     </div>
   );
 }
 
-function PreviewRow({ product, index }: { product: BulkProduct; index: number }) {
+function PreviewRow({
+  product,
+  index,
+  existing,
+}: {
+  product: BulkProduct;
+  index: number;
+  existing: ExistingProduct | undefined;
+}) {
   const valid = product.errors.length === 0;
   return (
     <>
@@ -442,6 +580,25 @@ function PreviewRow({ product, index }: { product: BulkProduct; index: number })
         </TableCell>
         <TableCell className="text-right tabular-nums">{formatGHS(product.priceGhs)}</TableCell>
         <TableCell className="text-right tabular-nums">{product.stockQuantity}</TableCell>
+        <TableCell className="text-xs">
+          {!valid ? (
+            "—"
+          ) : existing ? (
+            <>
+              <Badge variant="outline">Update</Badge>
+              <p className="mt-1 text-muted-foreground">
+                {existing.price === product.priceGhs
+                  ? `Price unchanged (${formatGHS(existing.price)})`
+                  : `Price ${formatGHS(existing.price)} → ${formatGHS(product.priceGhs)}`}
+              </p>
+              <p className="text-muted-foreground">
+                Stock kept at {existing.stock_quantity}; status kept ({existing.status})
+              </p>
+            </>
+          ) : (
+            <Badge variant="secondary">New</Badge>
+          )}
+        </TableCell>
         <TableCell>
           <Badge variant={valid ? "secondary" : "destructive"}>
             {valid ? "Ready" : "Needs fix"}
@@ -452,23 +609,46 @@ function PreviewRow({ product, index }: { product: BulkProduct; index: number })
   );
 }
 
-function toProductRow(product: BulkProduct, categoryId: string) {
+/** Full row for a brand-new product. Stock and status are only set here, at creation. */
+function toNewProductRow(product: BulkProduct, categoryId: string) {
   return {
     slug: product.slug,
     name: product.title,
     category_id: categoryId,
     brand: product.brand || null,
     description: product.description || null,
-    specifications: {
-      sub_category: product.subCategory || product.categoryName,
-      is_preorder: product.isPreorder,
-      ...(product.estimatedDelivery ? { estimated_delivery: product.estimatedDelivery } : {}),
-      marketplace: "Ghana",
-    },
+    specifications: productSpecifications(product),
     price: product.priceGhs,
     stock_quantity: product.stockQuantity,
     is_preorder: product.isPreorder,
     images: product.imageUrl ? [product.imageUrl] : [],
     status: "active" as const,
+  };
+}
+
+/**
+ * Patch for a product that already exists. Never includes stock_quantity or status.
+ * Description and images are only included when the import row actually provides them,
+ * so a blank cell cannot wipe existing content.
+ */
+function toUpdateProductPatch(product: BulkProduct, categoryId: string) {
+  return {
+    name: product.title,
+    category_id: categoryId,
+    brand: product.brand || null,
+    specifications: productSpecifications(product),
+    price: product.priceGhs,
+    is_preorder: product.isPreorder,
+    ...(product.description ? { description: product.description } : {}),
+    ...(product.imageUrl ? { images: [product.imageUrl] } : {}),
+  };
+}
+
+function productSpecifications(product: BulkProduct) {
+  return {
+    sub_category: product.subCategory || product.categoryName,
+    is_preorder: product.isPreorder,
+    ...(product.estimatedDelivery ? { estimated_delivery: product.estimatedDelivery } : {}),
+    marketplace: "Ghana",
   };
 }

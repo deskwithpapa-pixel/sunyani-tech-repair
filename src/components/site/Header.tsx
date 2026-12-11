@@ -263,6 +263,47 @@ export function Header() {
                     </Link>
                   </div>
                 )}
+                <div className="border-b border-border p-3">
+                  <p className="mb-2 px-2 text-xs font-semibold text-muted-foreground">
+                    Shop by category
+                  </p>
+                  {categories.map((c) => (
+                    <Link
+                      key={c.slug}
+                      to="/category/$slug"
+                      params={{ slug: c.slug }}
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm"
+                    >
+                      <span aria-hidden>{c.emoji}</span>
+                      {c.name}
+                    </Link>
+                  ))}
+                </div>
+                <div className="border-b border-border p-3">
+                  <p className="mb-2 px-2 text-xs font-semibold text-muted-foreground">Requests</p>
+                  <Link
+                    to="/repairs"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm"
+                  >
+                    <Wrench className="size-4" /> Book a repair
+                  </Link>
+                  <Link
+                    to="/trade-in"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm"
+                  >
+                    <Package className="size-4" /> Trade in your phone
+                  </Link>
+                  <Link
+                    to="/buy-sell"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm"
+                  >
+                    <Store className="size-4" /> Sell your phone
+                  </Link>
+                </div>
                 <div className="p-3">
                   <p className="mb-2 px-2 text-xs font-semibold text-muted-foreground">Menu</p>
                   {[...NAV_LINKS, ...SECONDARY_NAV].map((l) => (

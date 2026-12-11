@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { PromoVideoBanner } from "@/components/site/PromoVideoBanner";
 import {
   ArrowRight,
   BatteryCharging,
@@ -31,13 +30,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Ghana's Premier E-Commerce Platform for Rare Tech Imports, Smart Innovations, and Fast Doorstep Delivery Across All 16 Regions — iAURA in Sunyani, Ghana: professional phone repairs, chargers, cases, earbuds, power banks, smartwatches and devices. Shop Smarter, Live Better.",
+          "iAURA in Sunyani, Ghana: phones, chargers, cases, earbuds, power banks, smartwatches and accessories, plus professional phone repairs. Shop Smarter, Live Better.",
       },
       { property: "og:title", content: "iAURA — Shop Smarter, Live Better." },
       {
         property: "og:description",
         content:
-          "Ghana's Premier E-Commerce Platform for Rare Tech Imports, Smart Innovations, and Fast Doorstep Delivery Across All 16 Regions. Professional phone repairs, quality accessories, devices and trusted mobile technology solutions in Sunyani, Ghana.",
+          "Phones, accessories and professional phone repairs in Sunyani, Ghana.",
       },
     ],
   }),
@@ -72,7 +71,7 @@ function CategoryShortcuts() {
                   className={`grid size-12 place-items-center rounded-full transition-all group-hover:-translate-y-0.5 group-hover:shadow-[var(--shadow-lift)] sm:size-16 md:size-20 ${
                     isDeal
                       ? "bg-destructive text-destructive-foreground"
-                      : "bg-brand-green/15 text-primary"
+                      : "bg-brand-purple-soft text-primary group-hover:ring-2 group-hover:ring-brand-green"
                   }`}
                 >
                   <Icon className="size-5 sm:size-6 md:size-7" />
@@ -118,7 +117,7 @@ function TrustStrip() {
       title: "Free Sunyani & Accra Delivery",
       text: (
         <>
-          On orders from <span className="font-semibold text-brand-green">GH₵350</span>
+          On orders from <span className="font-semibold text-primary">GH₵350</span>
         </>
       ),
     },
@@ -134,7 +133,7 @@ function TrustStrip() {
       <div className="mx-auto grid max-w-7xl gap-6 rounded-3xl bg-background px-6 py-8 shadow-[var(--shadow-card)] sm:grid-cols-3">
         {items.map((t) => (
           <div key={t.title} className="flex items-center gap-4">
-            <span className="grid size-14 shrink-0 place-items-center rounded-full bg-brand-green/15 text-brand-green">
+            <span className="grid size-14 shrink-0 place-items-center rounded-full bg-brand-purple-soft text-primary">
               <t.icon className="size-6" />
             </span>
             <div>
@@ -157,11 +156,6 @@ function HomePage() {
     <>
       <HeroCarousel />
       <CategoryShortcuts />
-      <div className="bg-surface px-4 sm:px-6 lg:px-8">
-        <Container>
-          <PromoVideoBanner className="mt-8" />
-        </Container>
-      </div>
       <TrustStrip />
 
       {/* Services */}

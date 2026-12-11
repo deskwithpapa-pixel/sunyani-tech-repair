@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight, Smartphone } from "lucide-react";
+import { useMemo } from "react";
+import { ArrowRight, Smartphone } from "lucide-react";
 
 import {
   discountPercent,
@@ -11,72 +11,6 @@ import {
   type DbProduct,
 } from "@/lib/catalog";
 import { formatGHS } from "@/lib/site";
-
-type HeroDestination = {
-  to: "/pre-orders" | "/deals" | "/category/$slug" | "/originals" | "/shop";
-  params?: { slug: string };
-};
-
-type HeroSlide = {
-  id: string;
-  image: string;
-  alt: string;
-  destination: HeroDestination;
-};
-
-const SLIDES: HeroSlide[] = [
-  {
-    id: "rare-imports",
-    image: "/images/hero/slide-1-rare-imports.jpg",
-    alt: "Rare technology and global imports available from iAURA",
-    destination: { to: "/pre-orders" },
-  },
-  {
-    id: "deals",
-    image: "/images/hero/slide-2-deals.jpg",
-    alt: "Current deals and price drops at iAURA",
-    destination: { to: "/deals" },
-  },
-  {
-    id: "accessories",
-    image: "/images/hero/slide-3-accessories.jpg",
-    alt: "Accessories and audio products available at iAURA",
-    destination: { to: "/category/$slug", params: { slug: "accessories" } },
-  },
-  {
-    id: "originals",
-    image: "/images/hero/slide-4-originals.jpg",
-    alt: "iAURA Originals quality products across all categories",
-    destination: { to: "/originals" },
-  },
-  {
-    id: "preorders",
-    image: "/images/hero/slide-5-preorders.jpg",
-    alt: "Pre-orders and special imports from iAURA",
-    destination: { to: "/pre-orders" },
-  },
-  {
-    id: "marketplace",
-    image: "/images/hero/slide-6-marketplace.jpg",
-    alt: "Shop the complete iAURA marketplace with confidence",
-    destination: { to: "/shop" },
-  },
-  {
-    id: "weekly-deals",
-    image: "/images/hero/slide-7-weekly-deals.jpg",
-    alt: "Weekly deals at iAURA",
-    destination: { to: "/deals" },
-  },
-];
-
-const AUTO_ADVANCE_MS = 6000;
-const SWIPE_THRESHOLD_PX = 45;
-const DEFAULT_SLIDE = SLIDES[0] as HeroSlide;
-
-function prefersReducedMotion() {
-  if (typeof window === "undefined") return false;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
 
 function StripCard({ product }: { product: DbProduct }) {
   const price = effectivePrice(product);
@@ -235,120 +169,48 @@ function DealStrips() {
 }
 
 export function HeroCarousel({ className }: { className?: string }) {
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const pointerStart = useRef<number | null>(null);
-  const suppressClick = useRef(false);
-
-  const count = SLIDES.length;
-
-  const goTo = useCallback((next: number) => setIndex(((next % count) + count) % count), [count]);
-  const next = useCallback(() => goTo(index + 1), [goTo, index]);
-  const prev = useCallback(() => goTo(index - 1), [goTo, index]);
-
-  useEffect(() => {
-    if (paused || prefersReducedMotion()) return;
-    const timer = setTimeout(() => setIndex((i) => (i + 1) % count), AUTO_ADVANCE_MS);
-    return () => clearTimeout(timer);
-  }, [index, paused, count]);
-
-  const slide = SLIDES[index] ?? DEFAULT_SLIDE;
-
   return (
     <section
-      aria-label="Featured highlights"
-      aria-roledescription="carousel"
-      className={`touch-pan-y bg-surface px-3 pt-3 sm:px-6 lg:px-8 md:pt-6 ${className ?? ""}`}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={() => setPaused(false)}
-      onPointerDown={(e) => {
-        pointerStart.current = e.clientX;
-        suppressClick.current = false;
-      }}
-      onPointerUp={(e) => {
-        const start = pointerStart.current;
-        pointerStart.current = null;
-        if (start == null) return;
-        const delta = e.clientX - start;
-        if (Math.abs(delta) < SWIPE_THRESHOLD_PX) return;
-        suppressClick.current = true;
-        if (delta < 0) next();
-        else prev();
-      }}
-      onPointerCancel={() => {
-        pointerStart.current = null;
-        suppressClick.current = false;
-      }}
+      aria-label="Welcome to iAURA"
+      className={`bg-surface px-3 pt-3 sm:px-6 lg:px-8 md:pt-6 ${className ?? ""}`}
     >
       <div className="relative mx-auto max-w-7xl overflow-hidden rounded-2xl bg-slate-950 shadow-sm md:rounded-3xl md:shadow-[var(--shadow-card)]">
-        <div className="relative aspect-[1670/942] w-full overflow-hidden bg-slate-950">
-          <Link
-            key={slide.id}
-            to={slide.destination.to}
-            {...(slide.destination.params ? { params: slide.destination.params } : {})}
-            draggable={false}
-            onClick={(e) => {
-              if (!suppressClick.current) return;
-              e.preventDefault();
-              suppressClick.current = false;
-            }}
-            className="hero-slide-in absolute inset-0 block select-none cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-white/80"
-            aria-label={slide.alt}
-          >
-            <img
-              src={slide.image}
-              alt={slide.alt}
-              width={1670}
-              height={942}
-              loading={index === 0 ? "eager" : "lazy"}
-              decoding="async"
-              draggable={false}
-              className="size-full object-cover brightness-105 contrast-105"
-            />
-          </Link>
-
-          <button
-            type="button"
-            aria-label="Previous slide"
-            onClick={prev}
-            className="absolute left-2 top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-black/45 text-white shadow-lg backdrop-blur-sm transition-colors hover:bg-black/65 sm:left-4 sm:size-10"
-          >
-            <ChevronLeft className="size-5" />
-          </button>
-          <button
-            type="button"
-            aria-label="Next slide"
-            onClick={next}
-            className="absolute right-2 top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-black/45 text-white shadow-lg backdrop-blur-sm transition-colors hover:bg-black/65 sm:right-4 sm:size-10"
-          >
-            <ChevronRight className="size-5" />
-          </button>
-        </div>
-
         <div
-          className="flex items-center justify-center gap-2 bg-slate-950 px-4 py-3"
-          role="tablist"
-          aria-label="Choose a slide"
-        >
-          {SLIDES.map((s, i) => (
-            <button
-              key={s.id}
-              type="button"
-              role="tab"
-              aria-selected={i === index}
-              aria-label={`Show slide ${i + 1} of ${count}: ${s.alt}`}
-              onClick={() => goTo(i)}
-              className={`h-2.5 rounded-full transition-all ${
-                i === index ? "w-8 bg-white" : "w-2.5 bg-white/40 hover:bg-white/70"
-              }`}
-            />
-          ))}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(60% 80% at 90% 10%, color-mix(in oklab, var(--brand-green) 30%, transparent), transparent 70%), radial-gradient(70% 90% at 0% 100%, color-mix(in oklab, var(--brand-purple) 55%, transparent), transparent 70%)",
+          }}
+        />
+        <div className="relative px-6 py-12 sm:px-10 sm:py-16 md:px-14 md:py-20">
+          <p className="font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl md:text-6xl">
+            iAURA
+          </p>
+          <h1 className="mt-4 max-w-2xl font-display text-3xl font-extrabold leading-tight text-white sm:text-4xl md:text-5xl">
+            Shop Smarter, <span className="text-brand-green">Live Better.</span>
+          </h1>
+          <p className="mt-4 max-w-xl text-sm text-white/80 sm:text-base">
+            Phones, accessories and repairs, all in one place in Sunyani, Ghana.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link
+              to="/shop"
+              className="inline-flex items-center gap-2 rounded-xl bg-brand-green px-6 py-3 text-sm font-bold text-brand-green-foreground transition-opacity hover:opacity-90"
+            >
+              Shop now <ArrowRight className="size-4" />
+            </Link>
+            <Link
+              to="/repairs"
+              className="inline-flex items-center rounded-xl border border-white/30 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+            >
+              Book a repair
+            </Link>
+          </div>
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl rounded-3xl bg-background px-6 py-8 shadow-[var(--shadow-card)]">
+      <div className="mx-auto mt-4 max-w-7xl rounded-3xl bg-background px-6 py-8 shadow-[var(--shadow-card)] empty:hidden">
         <DealStrips />
       </div>
     </section>

@@ -19,7 +19,7 @@ type GeminiChatResponse = {
 };
 
 const WHATSAPP_NUMBER = "0595061092";
-const WHATSAPP_URL = whatsappLink("Hello iAURA Mobile, I need help from your AI assistant.");
+const WHATSAPP_URL = whatsappLink("Hello iAURA, I need help from your AI assistant.");
 const REQUEST_TIMEOUT_MS = 45_000;
 const ERROR_MESSAGE =
   "Sorry, I couldn't reach the assistant right now. Please try again, or chat with our team on WhatsApp.";

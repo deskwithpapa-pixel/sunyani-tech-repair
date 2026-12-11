@@ -34,7 +34,7 @@ export const STORE_CONFIG = {
       "Send the exact total shown above to one of the recipient numbers.",
       "Use your order reference as the payment reference so we can match your transfer.",
     ],
-    note: "Mobile Money payments are checked manually. Your order stays unpaid until iAURA Mobile verifies the transfer.",
+    note: "Mobile Money payments are checked manually. Your order stays unpaid until iAURA verifies the transfer.",
   },
   email: "hello.iauramobile@gmail.com",
 };

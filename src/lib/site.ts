@@ -1,8 +1,8 @@
 import { STORE_CONFIG } from "@/config/store";
 
 export const BUSINESS = {
-  name: "iAURA Mobile",
-  tagline: "Your Tech. Restored.",
+  name: "iAURA",
+  tagline: "Shop Smarter, Live Better.",
   address: "Opposite YEA Office, Sunyani, Ghana",
   city: "Sunyani",
   region: "Bono Region",
@@ -15,7 +15,7 @@ export const BUSINESS = {
   hours: "Mon – Sat · 8:00 AM – 6:00 PM",
 } as const;
 
-export const whatsappLink = (message = "Hello iAURA Mobile, I'd like to make an enquiry.") =>
+export const whatsappLink = (message = "Hello iAURA, I'd like to make an enquiry.") =>
   `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(message)}`;
 
 export const PAYMENT_CONFIG = STORE_CONFIG.payment;

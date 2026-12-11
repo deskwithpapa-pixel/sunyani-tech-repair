@@ -35,11 +35,11 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/product/$slug")({
   head: ({ params }) => ({
     meta: [
-      { title: `${params.slug} | iAURA Mobile` },
+      { title: `${params.slug} | iAURA` },
       {
         name: "description",
         content:
-          "Buy genuine phones, accessories and repair parts at iAURA Mobile in Sunyani, Ghana.",
+          "Buy genuine phones, accessories and repair parts at iAURA in Sunyani, Ghana.",
       },
       { property: "og:type", content: "product" },
     ],
@@ -157,7 +157,7 @@ function ProductPage() {
   const preorderEta = estimatedDelivery || "10-21 days";
   const canBuy = !out;
   const preorderLink = whatsappLink(
-    `[PRE-ORDER] Hello iAURA Mobile, I'd like to reserve the ${p.name} (${formatGHS(price)}). Please confirm availability, deposit and delivery timeline.`,
+    `[PRE-ORDER] Hello iAURA, I'd like to reserve the ${p.name} (${formatGHS(price)}). Please confirm availability, deposit and delivery timeline.`,
   );
 
   const addToCart = () =>

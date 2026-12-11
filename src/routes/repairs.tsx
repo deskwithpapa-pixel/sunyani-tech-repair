@@ -12,13 +12,13 @@ import { RequestImageUpload } from "@/components/site/RequestImageUpload";
 export const Route = createFileRoute("/repairs")({
   head: () => ({
     meta: [
-      { title: "Phone Repairs in Sunyani, Ghana | Book a Repair — iAURA Mobile" },
+      { title: "Phone Repairs in Sunyani, Ghana | Book a Repair — iAURA" },
       {
         name: "description",
         content:
-          "Book a professional phone repair in Sunyani, Ghana. Screen replacement, battery, charging port, water damage and diagnostics at iAURA Mobile.",
+          "Book a professional phone repair in Sunyani, Ghana. Screen replacement, battery, charging port, water damage and diagnostics at iAURA.",
       },
-      { property: "og:title", content: "Book a Phone Repair | iAURA Mobile" },
+      { property: "og:title", content: "Book a Phone Repair | iAURA" },
       {
         property: "og:description",
         content: "Screens, batteries, charging ports and diagnostics — repairs handled in Sunyani.",
@@ -135,7 +135,7 @@ function RepairsPage() {
                     Track this repair
                   </Link>
                   <a
-                    href={whatsappLink(`Hello iAURA Mobile, I just submitted repair request ${trackingCode}.`)}
+                    href={whatsappLink(`Hello iAURA, I just submitted repair request ${trackingCode}.`)}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-2 rounded-xl bg-brand-green px-5 py-2.5 text-sm font-semibold text-brand-green-foreground"
@@ -268,7 +268,7 @@ function RepairsPage() {
                 <a href={`tel:${BUSINESS.phoneTel}`} className="rounded-xl bg-primary px-4 py-3 text-center text-sm font-semibold text-primary-foreground">
                   Call {BUSINESS.phoneDisplay}
                 </a>
-                <a href={whatsappLink("Hello iAURA Mobile, I have a repair enquiry.")} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-green px-4 py-3 text-sm font-semibold text-brand-green-foreground">
+                <a href={whatsappLink("Hello iAURA, I have a repair enquiry.")} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-green px-4 py-3 text-sm font-semibold text-brand-green-foreground">
                   <MessageCircle className="size-4" /> WhatsApp
                 </a>
               </div>

@@ -9,10 +9,10 @@ import { recordRegistrationPolicyAcceptance } from "@/lib/policyAcceptance";
 export const Route = createFileRoute("/auth/callback")({
   head: () => ({
     meta: [
-      { title: "Confirming Your Account — iAURA Mobile" },
+      { title: "Confirming Your Account — iAURA" },
       {
         name: "description",
-        content: "Confirming your iAURA Mobile account so you can sign in and place orders.",
+        content: "Confirming your iAURA account so you can sign in and place orders.",
       },
     ],
   }),

@@ -25,7 +25,7 @@ import {
 export const Route = createFileRoute("/admin/settings")({
   head: () => ({
     meta: [
-      { title: "Settings | Admin - iAURA Mobile" },
+      { title: "Settings | Admin - iAURA" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

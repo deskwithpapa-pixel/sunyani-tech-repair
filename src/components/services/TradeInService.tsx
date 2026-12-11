@@ -106,7 +106,7 @@ export function TradeInService() {
                 <div className="mt-6 flex flex-wrap gap-3">
                   <a
                     href={whatsappLink(
-                      `Hello iAURA Mobile, I just submitted trade-in request ${trackingCode}.`,
+                      `Hello iAURA, I just submitted trade-in request ${trackingCode}.`,
                     )}
                     target="_blank"
                     rel="noreferrer"
@@ -369,7 +369,7 @@ export function TradeInService() {
                   Call {BUSINESS.phoneDisplay}
                 </a>
                 <a
-                  href={whatsappLink("Hello iAURA Mobile, I want to trade in my phone.")}
+                  href={whatsappLink("Hello iAURA, I want to trade in my phone.")}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-green px-4 py-3 text-sm font-semibold text-brand-green-foreground"

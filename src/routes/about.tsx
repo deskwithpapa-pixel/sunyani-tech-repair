@@ -5,16 +5,16 @@ import { BUSINESS } from "@/lib/site";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About iAURA Mobile — Mobile Technology in Sunyani, Ghana" },
+      { title: "About iAURA — Mobile Technology in Sunyani, Ghana" },
       {
         name: "description",
         content:
-          "iAURA Mobile is a mobile technology business in Sunyani, Ghana, offering phone repairs, accessories and devices. Learn about our mission and vision.",
+          "iAURA is a mobile technology business in Sunyani, Ghana, offering phone repairs, accessories and devices. Learn about our mission and vision.",
       },
-      { property: "og:title", content: "About iAURA Mobile" },
+      { property: "og:title", content: "About iAURA" },
       {
         property: "og:description",
-        content: "A mobile technology business built in Sunyani, Ghana. Your Tech. Restored.",
+        content: "A mobile technology business built in Sunyani, Ghana. Shop Smarter, Live Better.",
       },
     ],
   }),
@@ -29,7 +29,7 @@ function AboutPage() {
           <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground">
             <Link to="/" className="hover:text-foreground">Home</Link> <span aria-hidden="true">/</span> About
           </nav>
-          <h1 className="mt-3 font-display text-3xl font-extrabold sm:text-4xl">About iAURA Mobile</h1>
+          <h1 className="mt-3 font-display text-3xl font-extrabold sm:text-4xl">About iAURA</h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
             {BUSINESS.name} is a mobile technology business based {BUSINESS.address.toLowerCase()}.
             We repair phones, supply accessories and devices, and are building toward a wider
@@ -50,7 +50,7 @@ function AboutPage() {
           <div className="rounded-2xl border border-border bg-card p-8 shadow-[var(--shadow-card)]">
             <h2 className="text-xl font-bold">Our vision</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              To build iAURA Mobile into a trusted Ghanaian mobile technology brand, and in time a
+              To build iAURA into a trusted Ghanaian mobile technology brand, and in time a
               nationwide technology marketplace serving customers across the country.
             </p>
           </div>
@@ -87,7 +87,7 @@ function AboutPage() {
             <div className="mt-4 space-y-4 rounded-2xl border border-dashed border-border bg-surface p-6 text-sm leading-relaxed text-muted-foreground">
               <p>
                 <span className="font-semibold text-foreground">Placeholder:</span> the founding
-                story, the year the business started, and the team behind iAURA Mobile will be
+                story, the year the business started, and the team behind iAURA will be
                 published here once confirmed.
               </p>
               <p>

@@ -28,19 +28,19 @@ const SLIDES: HeroSlide[] = [
   {
     id: "rare-imports",
     image: "/images/hero/slide-1-rare-imports.jpg",
-    alt: "Rare technology and global imports available from iAURA Mobile",
+    alt: "Rare technology and global imports available from iAURA",
     destination: { to: "/pre-orders" },
   },
   {
     id: "deals",
     image: "/images/hero/slide-2-deals.jpg",
-    alt: "Current deals and price drops at iAURA Mobile",
+    alt: "Current deals and price drops at iAURA",
     destination: { to: "/deals" },
   },
   {
     id: "accessories",
     image: "/images/hero/slide-3-accessories.jpg",
-    alt: "Accessories and audio products available at iAURA Mobile",
+    alt: "Accessories and audio products available at iAURA",
     destination: { to: "/category/$slug", params: { slug: "accessories" } },
   },
   {
@@ -52,19 +52,19 @@ const SLIDES: HeroSlide[] = [
   {
     id: "preorders",
     image: "/images/hero/slide-5-preorders.jpg",
-    alt: "Pre-orders and special imports from iAURA Mobile",
+    alt: "Pre-orders and special imports from iAURA",
     destination: { to: "/pre-orders" },
   },
   {
     id: "marketplace",
     image: "/images/hero/slide-6-marketplace.jpg",
-    alt: "Shop the complete iAURA Mobile marketplace with confidence",
+    alt: "Shop the complete iAURA marketplace with confidence",
     destination: { to: "/shop" },
   },
   {
     id: "weekly-deals",
     image: "/images/hero/slide-7-weekly-deals.jpg",
-    alt: "Weekly deals at iAURA Mobile",
+    alt: "Weekly deals at iAURA",
     destination: { to: "/deals" },
   },
 ];

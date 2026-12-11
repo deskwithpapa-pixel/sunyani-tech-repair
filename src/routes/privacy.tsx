@@ -27,17 +27,17 @@ const SECTIONS = [
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: "Privacy Policy — iAURA Mobile" },
+      { title: "Privacy Policy — iAURA" },
       {
         name: "description",
         content:
-          "How iAURA Mobile collects, uses, stores and shares personal information for orders, repairs, trade-ins, photos and AI chat.",
+          "How iAURA collects, uses, stores and shares personal information for orders, repairs, trade-ins, photos and AI chat.",
       },
-      { property: "og:title", content: "Privacy Policy — iAURA Mobile" },
+      { property: "og:title", content: "Privacy Policy — iAURA" },
       {
         property: "og:description",
         content:
-          "Privacy information for iAURA Mobile customers in Sunyani, Ghana, including data categories, providers and your rights.",
+          "Privacy information for iAURA customers in Sunyani, Ghana, including data categories, providers and your rights.",
       },
       { property: "og:type", content: "website" },
     ],
@@ -49,7 +49,7 @@ function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      description="This policy explains what information iAURA Mobile collects through this website, why we collect it, who processes it, and the choices available to you."
+      description="This policy explains what information iAURA collects through this website, why we collect it, who processes it, and the choices available to you."
       lastUpdated={POLICY_LAST_UPDATED}
       version={POLICY_VERSIONS.privacy}
       sections={SECTIONS}
@@ -78,7 +78,7 @@ function PrivacyPage() {
 
       <LegalSection id="scope" title="2. Scope">
         <p>
-          This policy applies to personal information collected through the iAURA Mobile website,
+          This policy applies to personal information collected through the iAURA website,
           including account registration, orders, repairs, trade-in and sell requests, contact
           messages, wishlists and the AI assistant. It does not apply to third-party websites or
           services that we do not control, including WhatsApp and Google services.

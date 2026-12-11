@@ -40,13 +40,13 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/pre-order")({
   head: () => ({
     meta: [
-      { title: "Pre-Order Home, Office & Computing Tech | iAURA Mobile Ghana" },
+      { title: "Pre-Order Home, Office & Computing Tech | iAURA Ghana" },
       {
         name: "description",
         content:
           "Pre-order home appliances, office equipment, smartwatches and computing workstations from verified global warehouses. Delivery typically within 7-30 days to Sunyani, Accra or Kumasi.",
       },
-      { property: "og:title", content: "Pre-Order Tech | iAURA Mobile" },
+      { property: "og:title", content: "Pre-Order Tech | iAURA" },
       {
         property: "og:description",
         content:
@@ -233,7 +233,7 @@ function depositFor(price: number) {
 
 function preOrderLink(item: PreOrderItem) {
   return whatsappLink(
-    `[PRE-ORDER] Hello iAURA Mobile, I'd like to pre-order the ${item.name} (${formatGHS(item.price)}). Please confirm availability, the deposit and the delivery timeline.`,
+    `[PRE-ORDER] Hello iAURA, I'd like to pre-order the ${item.name} (${formatGHS(item.price)}). Please confirm availability, the deposit and the delivery timeline.`,
   );
 }
 
@@ -400,7 +400,7 @@ function PreOrdersPage() {
             </a>
             <a
               href={whatsappLink(
-                "[PRE-ORDER] Hello iAURA Mobile, I have a question about a pre-order.",
+                "[PRE-ORDER] Hello iAURA, I have a question about a pre-order.",
               )}
               target="_blank"
               rel="noreferrer"
@@ -486,7 +486,7 @@ function PreOrdersPage() {
           action={
             <a
               href={whatsappLink(
-                "[PRE-ORDER] Hello iAURA Mobile, I'm looking for a rare device that isn't listed on your pre-order page.",
+                "[PRE-ORDER] Hello iAURA, I'm looking for a rare device that isn't listed on your pre-order page.",
               )}
               target="_blank"
               rel="noreferrer"
@@ -604,7 +604,7 @@ function PreOrdersPage() {
             <div className="flex flex-col gap-2.5 sm:flex-row lg:flex-col">
               <a
                 href={whatsappLink(
-                  "[PRE-ORDER] Hello iAURA Mobile, I'd like help sourcing a rare device through Pre-Orders.",
+                  "[PRE-ORDER] Hello iAURA, I'd like help sourcing a rare device through Pre-Orders.",
                 )}
                 target="_blank"
                 rel="noreferrer"

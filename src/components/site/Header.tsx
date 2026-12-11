@@ -84,17 +84,14 @@ export function AnnouncementBar() {
 
 function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link to="/" className="flex shrink-0 items-center" aria-label="iAURA Mobile home">
+    <Link to="/" className="flex shrink-0 items-center" aria-label="iAURA home">
       <span className="leading-tight">
         <span
           className={`block font-display font-extrabold tracking-tight ${
             compact ? "text-base sm:text-lg" : "text-xl"
           }`}
         >
-          <span className="text-brand-green">i</span>AURA{" "}
-          <span className="rounded-md bg-brand-green px-1.5 text-brand-green-foreground">
-            MOBILE
-          </span>
+          <span className="text-brand-green">i</span>AURA
         </span>
         {compact ? null : (
           <span className="block text-[10px] font-medium tracking-wide text-muted-foreground">
@@ -588,7 +585,7 @@ function MyAccountDropdown({
         <div className="absolute right-0 top-full mt-2 w-72 rounded-xl border border-border bg-background p-2 shadow-lift">
           <div className="px-2 py-1.5">
             <p className="truncate text-sm font-semibold">{user.email}</p>
-            <p className="text-xs text-muted-foreground">iAURA Mobile Customer</p>
+            <p className="text-xs text-muted-foreground">iAURA Customer</p>
           </div>
           <div className="my-1 h-px bg-border" />
           <Link to="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-surface">

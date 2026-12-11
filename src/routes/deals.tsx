@@ -9,13 +9,13 @@ import { discountPercent, productsQuery } from "@/lib/catalog";
 export const Route = createFileRoute("/deals")({
   head: () => ({
     meta: [
-      { title: "Weekly Deals & Discounts | iAURA Mobile Sunyani" },
+      { title: "Weekly Deals & Discounts | iAURA Sunyani" },
       {
         name: "description",
         content:
-          "Weekly deals at iAURA Mobile in Sunyani, Ghana — discounted phones, accessories, chargers and power banks while stocks last.",
+          "Weekly deals at iAURA in Sunyani, Ghana — discounted phones, accessories, chargers and power banks while stocks last.",
       },
-      { property: "og:title", content: "Weekly Deals | iAURA Mobile" },
+      { property: "og:title", content: "Weekly Deals | iAURA" },
       { property: "og:description", content: "Discounted devices and accessories, refreshed weekly." },
     ],
   }),
@@ -47,7 +47,7 @@ function DealsPage() {
           <div>
             <h1 className="font-display text-3xl font-extrabold sm:text-4xl">Weekly Deals</h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Discounted phones, accessories and repair parts at iAURA Mobile. Every price below
+              Discounted phones, accessories and repair parts at iAURA. Every price below
               is live — collect in store in Sunyani while stocks last.
             </p>
           </div>

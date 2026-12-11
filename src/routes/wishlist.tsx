@@ -20,16 +20,16 @@ import { formatGHS } from "@/lib/site";
 export const Route = createFileRoute("/wishlist")({
   head: () => ({
     meta: [
-      { title: "My Wishlist | iAURA Mobile Sunyani" },
+      { title: "My Wishlist | iAURA Sunyani" },
       {
         name: "description",
         content:
-          "Save phones, accessories and repair parts you love at iAURA Mobile Sunyani and add them to your cart any time.",
+          "Save phones, accessories and repair parts you love at iAURA Sunyani and add them to your cart any time.",
       },
-      { property: "og:title", content: "My Wishlist | iAURA Mobile" },
+      { property: "og:title", content: "My Wishlist | iAURA" },
       {
         property: "og:description",
-        content: "Everything you have saved at iAURA Mobile, ready to add to your cart.",
+        content: "Everything you have saved at iAURA, ready to add to your cart.",
       },
     ],
   }),

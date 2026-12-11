@@ -13,12 +13,12 @@ export const Route = createFileRoute("/category/$slug")({
     const name = known?.name ?? "Category";
     return {
       meta: [
-        { title: `${name} | iAURA Mobile Sunyani` },
+        { title: `${name} | iAURA Sunyani` },
         {
           name: "description",
-          content: `Shop ${name.toLowerCase()} at iAURA Mobile in Sunyani, Ghana. Phones, accessories, devices and repair parts.`,
+          content: `Shop ${name.toLowerCase()} at iAURA in Sunyani, Ghana. Phones, accessories, devices and repair parts.`,
         },
-        { property: "og:title", content: `${name} | iAURA Mobile` },
+        { property: "og:title", content: `${name} | iAURA` },
       ],
     };
   },

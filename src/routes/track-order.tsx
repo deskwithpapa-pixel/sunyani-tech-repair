@@ -13,10 +13,10 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/track-order")({
   head: () => ({
     meta: [
-      { title: "Track Your Order — iAURA Mobile, Sunyani" },
-      { name: "description", content: "Check the status of your iAURA Mobile order, from packing in Sunyani to delivery anywhere in Ghana." },
-      { property: "og:title", content: "Track Your Order — iAURA Mobile" },
-      { property: "og:description", content: "See where your iAURA Mobile order is." },
+      { title: "Track Your Order — iAURA, Sunyani" },
+      { name: "description", content: "Check the status of your iAURA order, from packing in Sunyani to delivery anywhere in Ghana." },
+      { property: "og:title", content: "Track Your Order — iAURA" },
+      { property: "og:description", content: "See where your iAURA order is." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -39,7 +39,7 @@ function TrackOrderPage() {
           <p className="text-muted-foreground">{loading ? "Checking your account…" : "Sign in with the account you ordered with to see your order status."}</p>
           <div className="mt-4 flex flex-wrap gap-3">
             <Button asChild><Link to="/login">Sign in</Link></Button>
-            <Button asChild variant="outline"><a href={whatsappLink("Hello iAURA Mobile, I'd like an update on my order.")} target="_blank" rel="noreferrer"><MessageCircle className="mr-2 h-4 w-4" />Ask on WhatsApp</a></Button>
+            <Button asChild variant="outline"><a href={whatsappLink("Hello iAURA, I'd like an update on my order.")} target="_blank" rel="noreferrer"><MessageCircle className="mr-2 h-4 w-4" />Ask on WhatsApp</a></Button>
           </div>
         </div>
       ) : (

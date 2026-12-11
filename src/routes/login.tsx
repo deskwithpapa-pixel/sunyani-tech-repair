@@ -8,14 +8,14 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
-      { title: "Sign In — iAURA Mobile" },
+      { title: "Sign In — iAURA" },
       {
         name: "description",
         content:
-          "Sign in to your iAURA Mobile account to follow your orders, repairs and wishlist in Sunyani, Ghana.",
+          "Sign in to your iAURA account to follow your orders, repairs and wishlist in Sunyani, Ghana.",
       },
-      { property: "og:title", content: "Sign In — iAURA Mobile" },
-      { property: "og:description", content: "Access your iAURA Mobile customer account." },
+      { property: "og:title", content: "Sign In — iAURA" },
+      { property: "og:description", content: "Access your iAURA customer account." },
     ],
   }),
   component: LoginPage,

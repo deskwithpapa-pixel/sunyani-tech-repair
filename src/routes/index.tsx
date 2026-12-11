@@ -27,13 +27,13 @@ import { BRANDS, BUSINESS, CATEGORY_SHORTCUTS, SERVICES, whatsappLink } from "@/
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "iAURA Mobile" },
+      { title: "iAURA — Shop Smarter, Live Better." },
       {
         name: "description",
         content:
-          "Ghana's Premier E-Commerce Platform for Rare Tech Imports, Smart Innovations, and Fast Doorstep Delivery Across All 16 Regions — iAURA Mobile in Sunyani, Ghana: professional phone repairs, chargers, cases, earbuds, power banks, smartwatches and devices. Your Tech. Restored.",
+          "Ghana's Premier E-Commerce Platform for Rare Tech Imports, Smart Innovations, and Fast Doorstep Delivery Across All 16 Regions — iAURA in Sunyani, Ghana: professional phone repairs, chargers, cases, earbuds, power banks, smartwatches and devices. Shop Smarter, Live Better.",
       },
-      { property: "og:title", content: "iAURA Mobile — Your Tech. Restored." },
+      { property: "og:title", content: "iAURA — Shop Smarter, Live Better." },
       {
         property: "og:description",
         content:
@@ -238,7 +238,7 @@ function HomePage() {
                 Book a Repair <ArrowRight className="size-4" />
               </Link>
               <a
-                href={whatsappLink("Hello iAURA Mobile, I'd like to book a phone repair.")}
+                href={whatsappLink("Hello iAURA, I'd like to book a phone repair.")}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-green px-6 py-3.5 text-sm font-semibold text-brand-green-foreground"
@@ -256,7 +256,7 @@ function HomePage() {
           align="center"
           eyebrow="Devices"
           title="Brands we support"
-          description="Common brands we work with. Brand names are used for identification only — iAURA Mobile is an independent repair service."
+          description="Common brands we work with. Brand names are used for identification only — iAURA is an independent repair service."
         />
         <div className="flex flex-wrap justify-center gap-2.5">
           {BRANDS.map((b) => (

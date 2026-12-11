@@ -10,13 +10,13 @@ import { useAuth } from "@/lib/auth";
 export const Route = createFileRoute("/track-repair")({
   head: () => ({
     meta: [
-      { title: "Track Your Repair — iAURA Mobile, Sunyani" },
+      { title: "Track Your Repair — iAURA, Sunyani" },
       {
         name: "description",
-        content: "Follow the progress of your phone repair at iAURA Mobile in Sunyani, Ghana with your tracking code.",
+        content: "Follow the progress of your phone repair at iAURA in Sunyani, Ghana with your tracking code.",
       },
-      { property: "og:title", content: "Track Your Repair — iAURA Mobile" },
-      { property: "og:description", content: "Follow your repair at iAURA Mobile with your tracking code." },
+      { property: "og:title", content: "Track Your Repair — iAURA" },
+      { property: "og:description", content: "Follow your repair at iAURA with your tracking code." },
     ],
   }),
   component: TrackRepairPage,
@@ -90,7 +90,7 @@ function TrackRepairPage() {
             <Link to="/login" className="rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground">
               Sign in
             </Link>
-            <a href={whatsappLink("Hello iAURA Mobile, I'd like an update on my repair.")} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-brand-green px-6 py-3 text-sm font-semibold text-brand-green-foreground">
+            <a href={whatsappLink("Hello iAURA, I'd like an update on my repair.")} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-brand-green px-6 py-3 text-sm font-semibold text-brand-green-foreground">
               <MessageCircle className="size-4" /> WhatsApp us
             </a>
           </div>
@@ -191,7 +191,7 @@ function TrackRepairPage() {
                 <a href={`tel:${BUSINESS.phoneTel}`} className="rounded-xl border border-border px-4 py-3 text-center text-sm font-semibold transition-colors hover:bg-surface">
                   Call {BUSINESS.phoneDisplay}
                 </a>
-                <a href={whatsappLink("Hello iAURA Mobile, I'd like an update on my repair.")} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-green px-4 py-3 text-sm font-semibold text-brand-green-foreground">
+                <a href={whatsappLink("Hello iAURA, I'd like an update on my repair.")} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-green px-4 py-3 text-sm font-semibold text-brand-green-foreground">
                   <MessageCircle className="size-4" /> WhatsApp
                 </a>
               </div>

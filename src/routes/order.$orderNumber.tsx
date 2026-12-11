@@ -12,10 +12,10 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/order/$orderNumber")({
   head: () => ({
     meta: [
-      { title: "Order Confirmation — iAURA Mobile" },
+      { title: "Order Confirmation — iAURA" },
       {
         name: "description",
-        content: "Your iAURA Mobile order confirmation and Mobile Money payment instructions.",
+        content: "Your iAURA order confirmation and Mobile Money payment instructions.",
       },
       { name: "robots", content: "noindex, nofollow" },
     ],
@@ -64,7 +64,7 @@ function OrderConfirmationPage() {
       queryClient.invalidateQueries({ queryKey: ["my-orders"] });
       toast.success("Payment reported", {
         description:
-          "Your payment report was recorded. iAURA Mobile will verify it before marking the order paid.",
+          "Your payment report was recorded. iAURA will verify it before marking the order paid.",
       });
     },
     onError: () => {
@@ -138,7 +138,7 @@ function OrderConfirmationPage() {
   const isCancelled = order.status === "cancelled";
   const reportedAt = order.payment_reported_at;
   const showWhatsApp = isMomo && !isPaid && !!reportedAt && !isCancelled;
-  const whatsappMessage = `Hello iAURA Mobile, I have made payment for my order. Order reference: ${order.order_number}. Amount: GHS ${total.toFixed(2)}. Please confirm receipt of payment.`;
+  const whatsappMessage = `Hello iAURA, I have made payment for my order. Order reference: ${order.order_number}. Amount: GHS ${total.toFixed(2)}. Please confirm receipt of payment.`;
   const deliveryLabel = DELIVERY_LABEL[order.delivery_method] ?? order.delivery_method;
 
   return (
@@ -259,7 +259,7 @@ function OrderConfirmationPage() {
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
             {isPaid
-              ? "iAURA Mobile has verified your payment. Thank you."
+              ? "iAURA has verified your payment. Thank you."
               : isCancelled
                 ? "This order was cancelled. Contact us if you need help."
                 : "No online payment is needed. Pay cash when you receive your items."}

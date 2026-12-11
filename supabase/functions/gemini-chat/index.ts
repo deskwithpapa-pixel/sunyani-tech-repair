@@ -10,7 +10,7 @@ const TEMPORARILY_UNAVAILABLE_MESSAGE =
   "The assistant is temporarily unavailable. Please try again shortly, or chat with our team on WhatsApp.";
 
 const SYSTEM_INSTRUCTION = [
-  "You are the iAURA Mobile AI assistant for a phone and electronics store and repair shop in Sunyani, Ghana.",
+  "You are the iAURA AI assistant for a phone and electronics store and repair shop in Sunyani, Ghana.",
   "Be concise, friendly, and practical.",
   "Do not invent prices, stock levels, order statuses, booking confirmations, or delivery timelines.",
   "When you do not know exact inventory, pricing, or account details, ask the customer to contact the shop on WhatsApp at 0595061092.",

@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/originals")({
   head: () => ({
     meta: [
-      { title: "Originals | 100% Authentic Premium Tech | iAURA Mobile" },
+      { title: "Originals | 100% Authentic Premium Tech | iAURA" },
       {
         name: "description",
         content:

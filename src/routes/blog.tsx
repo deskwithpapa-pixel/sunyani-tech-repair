@@ -5,14 +5,14 @@ import { BLOG_POSTS } from "@/lib/site";
 export const Route = createFileRoute("/blog")({
   head: () => ({
     meta: [
-      { title: "Blog — Phone Care Guides | iAURA Mobile Sunyani" },
+      { title: "Blog — Phone Care Guides | iAURA Sunyani" },
       {
         name: "description",
         content:
-          "Practical guides on phone care, repairs and accessories from iAURA Mobile in Sunyani, Ghana.",
+          "Practical guides on phone care, repairs and accessories from iAURA in Sunyani, Ghana.",
       },
-      { property: "og:title", content: "iAURA Mobile Blog" },
-      { property: "og:description", content: "Phone care and repair guides from iAURA Mobile, Sunyani." },
+      { property: "og:title", content: "iAURA Blog" },
+      { property: "og:description", content: "Phone care and repair guides from iAURA, Sunyani." },
     ],
   }),
   component: BlogPage,

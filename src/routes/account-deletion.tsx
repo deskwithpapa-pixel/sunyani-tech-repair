@@ -20,17 +20,17 @@ const REQUEST_CHECKLIST = [
 export const Route = createFileRoute("/account-deletion")({
   head: () => ({
     meta: [
-      { title: "Account Deletion — iAURA Mobile" },
+      { title: "Account Deletion — iAURA" },
       {
         name: "description",
         content:
-          "Request permanent deletion of your iAURA Mobile account and learn how associated personal information and retained records are handled.",
+          "Request permanent deletion of your iAURA account and learn how associated personal information and retained records are handled.",
       },
-      { property: "og:title", content: "Account Deletion — iAURA Mobile" },
+      { property: "og:title", content: "Account Deletion — iAURA" },
       {
         property: "og:description",
         content:
-          "How to delete your iAURA Mobile account in the app or request permanent deletion by email.",
+          "How to delete your iAURA account in the app or request permanent deletion by email.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -58,7 +58,7 @@ function AccountDeletionPage() {
                 Delete your account
               </h1>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-                You can permanently delete your iAURA Mobile account in the app. If you cannot sign
+                You can permanently delete your iAURA account in the app. If you cannot sign
                 in or no longer have access to the account, you can ask us to delete it by email.
               </p>
             </div>

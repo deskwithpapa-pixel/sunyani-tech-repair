@@ -21,10 +21,10 @@ const FREE_DELIVERY_MIN = 350;
 export const Route = createFileRoute("/cart")({
   head: () => ({
     meta: [
-      { title: "Your Basket — iAURA Mobile Sunyani" },
-      { name: "description", content: "Review the phones and accessories in your iAURA Mobile basket before checkout. Pickup in Sunyani or delivery across Ghana." },
-      { property: "og:title", content: "Your Basket — iAURA Mobile" },
-      { property: "og:description", content: "Review your basket and check out with iAURA Mobile, Sunyani." },
+      { title: "Your Basket — iAURA Sunyani" },
+      { name: "description", content: "Review the phones and accessories in your iAURA basket before checkout. Pickup in Sunyani or delivery across Ghana." },
+      { property: "og:title", content: "Your Basket — iAURA" },
+      { property: "og:description", content: "Review your basket and check out with iAURA, Sunyani." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

@@ -8,10 +8,10 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
-      { title: "Admin — iAURA Mobile" },
-      { name: "description", content: "iAURA Mobile staff area for products, orders and requests." },
+      { title: "Admin — iAURA" },
+      { name: "description", content: "iAURA staff area for products, orders and requests." },
       { name: "robots", content: "noindex, nofollow" },
-      { property: "og:title", content: "Admin — iAURA Mobile" },
+      { property: "og:title", content: "Admin — iAURA" },
       { property: "og:description", content: "Staff area." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

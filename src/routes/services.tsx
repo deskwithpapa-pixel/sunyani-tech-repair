@@ -23,13 +23,13 @@ export const Route = createFileRoute("/services")({
   },
   head: () => ({
     meta: [
-      { title: "Services — Repairs, Trade-Ins & Device Resale | iAURA Mobile" },
+      { title: "Services — Repairs, Trade-Ins & Device Resale | iAURA" },
       {
         name: "description",
         content:
-          "Book a phone repair, trade in your old device, or sell your pre-owned phone with iAURA Mobile in Sunyani, Ghana.",
+          "Book a phone repair, trade in your old device, or sell your pre-owned phone with iAURA in Sunyani, Ghana.",
       },
-      { property: "og:title", content: "Services | iAURA Mobile" },
+      { property: "og:title", content: "Services | iAURA" },
       {
         property: "og:description",
         content: "Repairs, trade-ins and device resale handled by one team in Sunyani.",
@@ -59,7 +59,7 @@ function ServicesPage() {
             Services for your device
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Repair a device, trade it in for something new, or sell it through iAURA Mobile. One
+            Repair a device, trade it in for something new, or sell it through iAURA. One
             team, one shop, and clear advice at every step.
           </p>
         </Container>
@@ -169,7 +169,7 @@ function RepairServicePanel() {
                   Call {BUSINESS.phoneDisplay}
                 </a>
                 <a
-                  href={whatsappLink("Hello iAURA Mobile, I have a repair enquiry.")}
+                  href={whatsappLink("Hello iAURA, I have a repair enquiry.")}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-green px-4 py-3 text-sm font-semibold text-brand-green-foreground"
@@ -278,7 +278,7 @@ function BuySellServicePanel() {
                   Call {BUSINESS.phoneDisplay}
                 </a>
                 <a
-                  href={whatsappLink("Hello iAURA Mobile, I want to sell my phone.")}
+                  href={whatsappLink("Hello iAURA, I want to sell my phone.")}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-green px-4 py-3 text-sm font-semibold text-brand-green-foreground"

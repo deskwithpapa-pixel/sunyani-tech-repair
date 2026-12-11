@@ -81,11 +81,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { title: "iAURA Mobile" },
+      { title: "iAURA" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "author", content: "iAURA Mobile" },
+      { name: "author", content: "iAURA" },
       { name: "theme-color", content: "#773788" },
-      { property: "og:site_name", content: "iAURA Mobile" },
+      { property: "og:site_name", content: "iAURA" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -106,7 +106,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "LocalBusiness",
-          name: "iAURA Mobile",
+          name: "iAURA",
           description:
             "Ghana's Premier E-Commerce Platform for Rare Tech Imports, Smart Innovations, and Fast Doorstep Delivery Across All 16 Regions. Professional mobile phone repairs, accessories and devices in Sunyani, Ghana.",
           telephone: "+233595061092",
@@ -117,7 +117,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
             addressRegion: "Bono Region",
             addressCountry: "GH",
           },
-          slogan: "Your Tech. Restored.",
+          slogan: "Shop Smarter, Live Better.",
         }),
       },
     ],

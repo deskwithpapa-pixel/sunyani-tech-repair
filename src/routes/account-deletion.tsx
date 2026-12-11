@@ -235,26 +235,27 @@ function AccountDeletionPage() {
         </div>
       </Section>
 
-      <Section>
+<Section>
         <div className="max-w-3xl">
           <h2 className="font-display text-2xl font-bold">What happens to your information</h2>
           <div className="mt-4 space-y-4 text-sm leading-relaxed text-muted-foreground">
             <p>
-              When we delete an account, we delete or anonymise the account and associated personal
-              information that we are not required to keep. This may include your profile, contact
-              details, order and request records, uploaded request photos, wishlist, reviews and
-              related account data where applicable.
+              When you request account deletion, the following happens in order:
+            </p>
+            <ol className="list-decimal list-inside space-y-2">
+              <li><strong>Deletion requested:</strong> A durable deletion record is created and your account is blocked from new activity.</li>
+              <li><strong>Database preservation:</strong> Your personal data (profile, addresses, wishlist, reviews) is deleted. Business records are <em>preserved with your identity detached</em> — orders, submitted repair/trade-in/sell requests, photos, policy acceptances, affiliate history, and referral records remain but are no longer linked to your account.</li>
+              <li><strong>Authentication deletion:</strong> Your Supabase Auth account is permanently removed. You can no longer sign in.</li>
+              <li><strong>Completion:</strong> The deletion status is marked complete. The status record survives for audit purposes.</li>
+            </ol>
+            <p>
+              <strong>Preserved records (identity detached):</strong> Orders and order items, submitted repair/trade-in/sell requests and their photos, policy acceptance evidence, affiliate commissions and clicks, referral history.
             </p>
             <p>
-              Some records may be retained where required or permitted by law, including for tax,
-              accounting, fraud prevention, dispute resolution, or to establish or defend legal
-              claims. Where records are retained, we limit them to what is necessary and keep them
-              only for the applicable retention period.
+              <strong>Deleted personal data:</strong> Profile, addresses, wishlist items, reviews, user roles, upload sessions.
             </p>
             <p>
-              Photos and other uploaded files may need a separate deletion step. If we cannot delete
-              a record immediately because of a legal obligation, we will explain what is retained
-              and why.
+              <strong>Never deleted by email matching:</strong> Contact messages, requests, or any records are never deleted solely because they contain your email address.
             </p>
           </div>
 
@@ -269,7 +270,7 @@ function AccountDeletionPage() {
               </Link>{" "}
               and{" "}
               <Link to="/terms" className="font-semibold text-primary underline underline-offset-4">
-                Terms &amp; Conditions
+                Terms & Conditions
               </Link>
               .
             </p>

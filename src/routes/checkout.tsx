@@ -32,21 +32,24 @@ export const Route = createFileRoute("/checkout")({
   component: CheckoutPage,
 });
 
-type Delivery = "pickup" | "sunyani" | "nationwide";
+type Delivery = "pickup" | "sunyani" | "accra" | "nationwide";
 type PaymentChoice = "cash" | "momo";
 
 const DELIVERY: { id: Delivery; label: string; desc: string }[] = [
   { id: "pickup", label: "Store pickup — Free", desc: BUSINESS.address },
-  { id: "sunyani", label: "Sunyani delivery — GH₵15", desc: "Same/next day. Free on orders from GH₵200." },
-  { id: "nationwide", label: "Nationwide dispatch — GH₵35", desc: "Sent via bus/courier parcel service." },
+  { id: "sunyani", label: "Sunyani delivery — GH₵20", desc: "Same/next day. Free on orders from GH₵350." },
+  { id: "accra", label: "Accra delivery — GH₵20", desc: "Free on orders from GH₵350." },
+  { id: "nationwide", label: "Other locations — fee confirmed after order", desc: "Sent via bus/courier parcel service. We contact you with the delivery fee." },
 ];
 const REGIONS = ["Bono", "Bono East", "Ahafo", "Ashanti", "Greater Accra", "Eastern", "Western", "Western North", "Central", "Volta", "Oti", "Northern", "Savannah", "North East", "Upper East", "Upper West"];
 
-const fee = (d: Delivery, sub: number) => (d === "pickup" ? 0 : d === "sunyani" ? (sub >= 200 ? 0 : 15) : 35);
+// Must match place_order_v3. Nationwide fees are agreed with the customer after ordering.
+const fee = (d: Delivery, sub: number) =>
+  d === "sunyani" || d === "accra" ? (sub >= 350 ? 0 : 20) : 0;
 
 const schema = z.object({
   name: z.string().trim().min(2, "Enter your full name").max(100),
-  phone: z.string().trim().regex(/^(\+?233|0)\d{9}$/, "Enter a valid Ghana number, e.g. 0201801637"),
+  phone: z.string().trim().regex(/^(\+?233|0)\d{9}$/, "Enter a valid Ghana number, e.g. 0595061092"),
   region: z.string().max(60),
   city: z.string().trim().max(60),
   area: z.string().trim().max(100),
@@ -239,7 +242,7 @@ function CheckoutPage() {
             <legend className="px-1 font-display font-semibold">1. Contact</legend>
             <div className="grid gap-4 sm:grid-cols-2">
               {field("name", "Full name", { autoComplete: "name" })}
-              {field("phone", "Phone number", { type: "tel", autoComplete: "tel", placeholder: "020 180 1637" })}
+              {field("phone", "Phone number", { type: "tel", autoComplete: "tel", placeholder: "059 506 1092" })}
             </div>
           </fieldset>
 
@@ -248,7 +251,11 @@ function CheckoutPage() {
             <div className="space-y-3">
               {DELIVERY.map((d) => (
                 <label key={d.id} className={`flex cursor-pointer gap-3 rounded-xl border p-4 ${delivery === d.id ? "border-primary bg-primary/5" : ""}`}>
-                  <input type="radio" name="delivery" checked={delivery === d.id} onChange={() => setDelivery(d.id)} className="mt-1 accent-[hsl(var(--primary))]" />
+                  <input type="radio" name="delivery" checked={delivery === d.id} onChange={() => {
+                    setDelivery(d.id);
+                    if (d.id === "accra") setForm((f) => ({ ...f, region: "Greater Accra", city: "Accra" }));
+                    if (d.id === "sunyani") setForm((f) => ({ ...f, region: "Bono", city: "Sunyani" }));
+                  }} className="mt-1 accent-[hsl(var(--primary))]" />
                   <span><span className="block font-medium">{d.label}</span><span className="text-sm text-muted-foreground">{d.desc}</span></span>
                 </label>
               ))}
@@ -327,7 +334,7 @@ function CheckoutPage() {
           </ul>
           <div className="space-y-1 border-t pt-3 text-sm">
             <div className="flex justify-between"><span>Subtotal</span><span>{formatGHS(subtotal)}</span></div>
-            <div className="flex justify-between"><span>Delivery</span><span>{deliveryFee === 0 ? "Free" : formatGHS(deliveryFee)}</span></div>
+            <div className="flex justify-between"><span>Delivery</span><span>{delivery === "nationwide" ? "To be confirmed" : deliveryFee === 0 ? "Free" : formatGHS(deliveryFee)}</span></div>
             <div className="flex justify-between pt-2 text-base font-bold"><span>Total</span><span>{formatGHS(total)}</span></div>
           </div>
           <div className="space-y-1.5">

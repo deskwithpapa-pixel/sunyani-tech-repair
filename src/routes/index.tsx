@@ -115,10 +115,10 @@ function TrustStrip() {
   const items = [
     {
       icon: Truck,
-      title: "Free Sunyani Delivery",
+      title: "Free Sunyani & Accra Delivery",
       text: (
         <>
-          On orders from <span className="font-semibold text-brand-green">GH₵200</span>
+          On orders from <span className="font-semibold text-brand-green">GH₵350</span>
         </>
       ),
     },

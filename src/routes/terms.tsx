@@ -161,13 +161,14 @@ function TermsPage() {
 
       <LegalSection id="delivery" title="7. Delivery and pickup">
         <p>
-          The website currently offers store pickup, Sunyani delivery and nationwide dispatch.
+          The website currently offers store pickup, Sunyani delivery, Accra delivery and nationwide dispatch.
           Current website rates are:
         </p>
         <ul>
           <li>Store pickup — free.</li>
-          <li>Sunyani delivery — GH₵15, free on orders from GH₵200.</li>
-          <li>Nationwide dispatch — GH₵35.</li>
+          <li>Sunyani delivery — GH₵20, free on orders from GH₵350.</li>
+          <li>Accra delivery — GH₵20, free on orders from GH₵350.</li>
+          <li>Nationwide dispatch — the fee is calculated and confirmed with you after you order.</li>
         </ul>
         <p>
           Delivery estimates shown on the website are not a guarantee. Risk and responsibility for

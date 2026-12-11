@@ -13,7 +13,7 @@ export const Route = createFileRoute("/contact")({
       {
         name: "description",
         content:
-          "Contact iAURA Mobile, opposite the YEA Office in Sunyani, Ghana. Call or WhatsApp +233 20 180 1637 for repairs, accessories and devices.",
+          "Contact iAURA Mobile, opposite the YEA Office in Sunyani, Ghana. Call or WhatsApp +233 59 506 1092 for repairs, accessories and devices.",
       },
       { property: "og:title", content: "Contact iAURA Mobile" },
       {

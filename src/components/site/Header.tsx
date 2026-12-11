@@ -216,13 +216,13 @@ export function Header() {
                 <Menu className="size-5" />
               </button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-[85vw] max-w-sm p-0">
+            <SheetContent side="left" className="flex w-[85vw] max-w-sm flex-col gap-0 p-0">
               <SheetHeader className="border-b border-border p-4">
                 <SheetTitle className="text-left">
                   <Logo />
                 </SheetTitle>
               </SheetHeader>
-              <nav className="flex flex-col overflow-y-auto">
+              <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto">
                 {user ? (
                   <div className="border-b border-border p-3">
                     <p className="mb-2 px-2 text-xs font-semibold text-muted-foreground">My Account</p>
@@ -323,6 +323,47 @@ export function Header() {
                       {l.hot && l.to === "/pre-order" ? (
                         <span className="rounded-sm bg-destructive px-1 py-px text-[8px] font-bold uppercase text-destructive-foreground">Hot</span>
                       ) : null}
+                    </Link>
+                  ))}
+                </div>
+                <div className="border-t border-border p-3">
+                  <p className="mb-2 px-2 text-xs font-semibold text-muted-foreground">Requests</p>
+                  <Link
+                    to="/repairs"
+                    onClick={() => setOpen(false)}
+                    className="block rounded-lg px-2 py-2 text-sm"
+                  >
+                    Book a repair
+                  </Link>
+                  <Link
+                    to="/trade-in"
+                    onClick={() => setOpen(false)}
+                    className="block rounded-lg px-2 py-2 text-sm"
+                  >
+                    Trade in your phone
+                  </Link>
+                  <Link
+                    to="/buy-sell"
+                    onClick={() => setOpen(false)}
+                    className="block rounded-lg px-2 py-2 text-sm"
+                  >
+                    Sell your phone
+                  </Link>
+                </div>
+                <div className="border-t border-border p-3">
+                  <p className="mb-2 px-2 text-xs font-semibold text-muted-foreground">
+                    Shop by category
+                  </p>
+                  {categories.map((c) => (
+                    <Link
+                      key={c.slug}
+                      to="/category/$slug"
+                      params={{ slug: c.slug }}
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm"
+                    >
+                      <span aria-hidden>{c.emoji}</span>
+                      {c.name}
                     </Link>
                   ))}
                 </div>

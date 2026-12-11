@@ -26,6 +26,7 @@ export const Route = createFileRoute("/order/$orderNumber")({
 const DELIVERY_LABEL: Record<string, string> = {
   pickup: "Store pickup",
   sunyani: "Sunyani delivery",
+  accra: "Accra delivery",
   nationwide: "Nationwide dispatch",
 };
 
@@ -178,6 +179,11 @@ function OrderConfirmationPage() {
             Pay the total below using Mobile Money, then report your payment. Your order is not
             marked paid until we verify the transfer.
           </p>
+          {order.delivery_method === "nationwide" && Number(order.delivery_fee) === 0 ? (
+            <p className="mt-2 text-sm font-semibold">
+              The delivery fee is not included. We will contact you with the amount.
+            </p>
+          ) : null}
 
           <dl className="mt-4 grid gap-3 rounded-xl bg-muted p-4 text-sm">
             <div className="flex flex-wrap justify-between gap-2">
@@ -298,7 +304,11 @@ function OrderConfirmationPage() {
             <div className="flex justify-between">
               <span>Delivery</span>
               <span>
-                {Number(order.delivery_fee) === 0 ? "Free" : formatGHS(Number(order.delivery_fee))}
+                {Number(order.delivery_fee) > 0
+                  ? formatGHS(Number(order.delivery_fee))
+                  : order.delivery_method === "nationwide"
+                    ? "To be confirmed"
+                    : "Free"}
               </span>
             </div>
             <div className="flex justify-between font-bold">

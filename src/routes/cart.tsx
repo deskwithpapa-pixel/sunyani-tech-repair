@@ -16,7 +16,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-const FREE_DELIVERY_MIN = 200;
+const FREE_DELIVERY_MIN = 350;
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
@@ -104,8 +104,8 @@ function CartPage() {
           <div className="mt-4 flex items-start gap-2 rounded-xl bg-primary/10 p-3 text-sm">
             <Truck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
             {remaining > 0
-              ? <span>Add {formatGHS(remaining)} more for free Sunyani delivery.</span>
-              : <span>You qualify for free Sunyani delivery.</span>}
+              ? <span>Add {formatGHS(remaining)} more for free Sunyani or Accra delivery.</span>
+              : <span>You qualify for free Sunyani or Accra delivery.</span>}
           </div>
           <Button asChild className="mt-6 w-full" size="lg"><Link to="/checkout">Proceed to checkout</Link></Button>
         </aside>

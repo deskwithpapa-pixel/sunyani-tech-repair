@@ -1,8 +1,8 @@
 export const STORE_CONFIG = {
   phone: {
-    display: "+233 20 180 1637",
-    raw: "+233201801637",
-    local: "0201801637",
+    display: "+233 59 506 1092",
+    raw: "+233595061092",
+    local: "0595061092",
   },
   momo: {
     display: "0595061092",

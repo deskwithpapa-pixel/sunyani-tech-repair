@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { formatGHS } from "@/lib/site";
 import { ORDER_STEPS, STATUS_LABEL, type MyOrder } from "@/lib/orders";
 
-const DELIVERY_LABEL: Record<string, string> = { pickup: "Store pickup", sunyani: "Sunyani delivery", nationwide: "Nationwide dispatch" };
+const DELIVERY_LABEL: Record<string, string> = { pickup: "Store pickup", sunyani: "Sunyani delivery", accra: "Accra delivery", nationwide: "Nationwide dispatch" };
 
 export function OrderCard({ order, showSteps = false }: { order: MyOrder; showSteps?: boolean }) {
   const idx = ORDER_STEPS.indexOf(order.status as (typeof ORDER_STEPS)[number]);

@@ -1,27 +1,21 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
-  BatteryCharging,
   Cable,
-  ChevronRight,
   Headphones,
   Headset,
   MessageCircle,
   Package,
-  Percent,
-  Plug,
-  Shield,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   Truck,
   Wrench,
 } from "lucide-react";
 
-import { Container, Section, SectionHeading } from "@/components/site/Section";
-import { HeroCarousel } from "@/components/site/HeroCarousel";
+import { Section, SectionHeading } from "@/components/site/Section";
+import { Hero } from "@/components/site/Hero";
 import { ProductGrid } from "@/components/site/ProductGrid";
-import { BRANDS, BUSINESS, CATEGORY_SHORTCUTS, SERVICES, whatsappLink } from "@/lib/site";
+import { BRANDS, BUSINESS, SERVICES, whatsappLink } from "@/lib/site";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -35,76 +29,63 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "iAURA — Shop Smarter, Live Better." },
       {
         property: "og:description",
-        content:
-          "Phones, accessories and professional phone repairs in Sunyani, Ghana.",
+        content: "Phones, accessories and professional phone repairs in Sunyani, Ghana.",
       },
     ],
   }),
   component: HomePage,
 });
 
-/* -------------------------- Category shortcut row ------------------------ */
+/* ------------------------ Delivery strip + categories --------------------- */
 
-const SHORTCUT_ICONS = {
-  smartphone: Smartphone,
-  plug: Plug,
-  cable: Cable,
-  headphones: Headphones,
-  "battery-charging": BatteryCharging,
-  shield: Shield,
-  sparkles: Sparkles,
-  package: Package,
-  percent: Percent,
-} as const;
+const CHIPS = [
+  { name: "Smartphones", slug: "smartphones", tone: "bg-primary text-primary-foreground" },
+  {
+    name: "Earbuds & Headphones",
+    slug: "earbuds",
+    tone: "bg-brand-green text-brand-green-foreground",
+  },
+  { name: "Power Banks", slug: "power-banks", tone: "bg-slate-950 text-white" },
+  { name: "Smartwatches", slug: "smartwatches", tone: "bg-accent text-accent-foreground" },
+  { name: "Chargers & Cables", slug: "chargers-cables", tone: "bg-brand-purple/80 text-white" },
+  { name: "Accessories", slug: "accessories", tone: "bg-background text-foreground" },
+] as const;
 
-function CategoryShortcuts() {
+function DeliveryStrip() {
   return (
-    <div className="bg-surface px-3 pt-4 sm:px-6 lg:px-8 md:pt-6">
-      <div className="relative mx-auto max-w-7xl rounded-2xl bg-background px-3 py-4 shadow-sm md:rounded-3xl md:px-6 md:py-8 md:shadow-[var(--shadow-card)]">
-        <div className="grid grid-cols-4 gap-y-4 sm:grid-cols-5 lg:grid-cols-9 md:gap-y-6">
-          {CATEGORY_SHORTCUTS.slice(0, 8).map((c) => {
-            const Icon = SHORTCUT_ICONS[c.icon as keyof typeof SHORTCUT_ICONS] ?? Package;
-            const isDeal = c.icon === "percent";
-            const inner = (
-              <>
-                <span
-                  className={`grid size-12 place-items-center rounded-full transition-all group-hover:-translate-y-0.5 group-hover:shadow-[var(--shadow-lift)] sm:size-16 md:size-20 ${
-                    isDeal
-                      ? "bg-destructive text-destructive-foreground"
-                      : "bg-brand-purple-soft text-primary group-hover:ring-2 group-hover:ring-brand-green"
-                  }`}
-                >
-                  <Icon className="size-5 sm:size-6 md:size-7" />
-                </span>
-                <span className="max-w-16 text-[10px] font-semibold leading-tight text-center sm:max-w-20 sm:text-xs">{c.name}</span>
-              </>
-            );
-            const className = "group flex flex-col items-center gap-1.5 text-center md:gap-2.5";
-            return c.categorySlug ? (
-              <Link
-                key={c.name}
-                to="/category/$slug"
-                params={{ slug: c.categorySlug }}
-                className={className}
-              >
-                {inner}
-              </Link>
-            ) : (
-              <Link key={c.name} to={c.to} className={className}>
-                {inner}
-              </Link>
-            );
-          })}
-        </div>
-        <Link
-          to="/shop"
-          aria-label="See all categories"
-          className="absolute -right-3 top-1/2 hidden size-9 -translate-y-1/2 place-items-center rounded-full border border-border bg-background shadow-[var(--shadow-card)] transition-colors hover:bg-surface lg:grid"
-        >
-          <ChevronRight className="size-4" />
-        </Link>
+    <div className="bg-primary text-primary-foreground">
+      <div className="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-8 gap-y-1 px-4 py-2.5 text-center text-xs font-medium sm:text-sm">
+        <span>Free delivery in Sunyani and Accra from GH₵350</span>
+        <span>GH₵20 below that</span>
+        <span className="hidden sm:inline">Nationwide delivery calculated and added on</span>
       </div>
     </div>
+  );
+}
+
+/** Slim, swipeable category row. Sticks under the 56px mobile header. */
+function CategoryChips() {
+  return (
+    <nav
+      aria-label="Shop by category"
+      className="sticky top-14 z-40 border-b border-border bg-surface/95 backdrop-blur md:static"
+    >
+      <div className="mx-auto max-w-7xl">
+        <ul className="flex gap-2.5 overflow-x-auto px-4 py-3 [scrollbar-width:none] sm:px-6 lg:px-8 [&::-webkit-scrollbar]:hidden">
+          {CHIPS.map((c) => (
+            <li key={c.slug} className="shrink-0">
+              <Link
+                to="/category/$slug"
+                params={{ slug: c.slug }}
+                className={`inline-flex items-center whitespace-nowrap rounded-full border border-primary/20 px-4 py-2.5 text-sm font-semibold transition-transform hover:-translate-y-0.5 ${c.tone}`}
+              >
+                {c.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </nav>
   );
 }
 
@@ -154,8 +135,24 @@ const SERVICE_ICONS = { wrench: Wrench, cable: Cable, smartphone: Smartphone, re
 function HomePage() {
   return (
     <>
-      <HeroCarousel />
-      <CategoryShortcuts />
+      <Hero />
+      <DeliveryStrip />
+      <CategoryChips />
+      {/* Products first: they are the point of the page */}
+      <Section muted className="!pt-6 md:!pt-10">
+        <SectionHeading
+          eyebrow="New in the store"
+          title="Latest arrivals"
+          description="Live prices and stock."
+          action={
+            <Link to="/shop" className="text-sm font-semibold text-primary hover:underline">
+              View all
+            </Link>
+          }
+        />
+        <ProductGrid filters={{ limit: 8 }} />
+      </Section>
+
       <TrustStrip />
 
       {/* Services */}
@@ -188,26 +185,6 @@ function HomePage() {
               </Link>
             );
           })}
-        </div>
-      </Section>
-
-      {/* Featured products */}
-      <Section muted>
-        <SectionHeading
-          eyebrow="New in the shop"
-          title="Latest arrivals"
-          description="Our latest arrivals — genuine devices and accessories, with live prices and stock."
-          action={
-            <Link to="/shop" className="hidden text-sm font-semibold text-primary hover:underline md:inline">
-              Browse the shop
-            </Link>
-          }
-        />
-        <ProductGrid filters={{ limit: 8 }} />
-        <div className="mt-4 text-center md:hidden">
-          <Link to="/shop" className="text-sm font-semibold text-primary hover:underline">
-            Browse the shop
-          </Link>
         </div>
       </Section>
 

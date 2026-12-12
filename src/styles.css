@@ -188,3 +188,47 @@
     radial-gradient(55% 65% at 85% 15%, color-mix(in oklab, var(--brand-green) 22%, transparent), transparent 70%),
     radial-gradient(60% 70% at 5% 85%, color-mix(in oklab, var(--brand-purple) 18%, transparent), transparent 70%);
 }
+
+/* Homepage hero depth effect (CSS only) */
+.hero-scene {
+  perspective: 1300px;
+}
+.hero-stage {
+  transform-style: preserve-3d;
+  transform: rotateY(-20deg) rotateX(8deg);
+  transition: transform 0.6s ease;
+}
+.hero-scene:hover .hero-stage {
+  transform: rotateY(-6deg) rotateX(3deg);
+}
+.hero-stage > * {
+  transform-style: preserve-3d;
+}
+@keyframes hero-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -14px;
+  }
+}
+.hero-float-a {
+  animation: hero-float 6s ease-in-out infinite;
+}
+.hero-float-b {
+  animation: hero-float 7s ease-in-out -2s infinite;
+}
+.hero-float-c {
+  animation: hero-float 8s ease-in-out -4s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-float-a,
+  .hero-float-b,
+  .hero-float-c {
+    animation: none;
+  }
+  .hero-stage {
+    transition: none;
+  }
+}

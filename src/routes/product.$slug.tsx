@@ -1,15 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  BadgeCheck,
-  Check,
-  ChevronRight,
-  Clock3,
-  Heart,
-  MessageCircle,
-  ShoppingCart,
-  Zap,
-} from "lucide-react";
+import { BadgeCheck, Check, ChevronRight, Clock3, Heart, ShoppingCart, Zap } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -29,8 +20,9 @@ import {
   productQuery,
   wishlistQuery,
 } from "@/lib/catalog";
-import { formatGHS, whatsappLink } from "@/lib/site";
+import { formatGHS } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { useAutoAdvance } from "@/lib/useAutoAdvance";
 
 export const Route = createFileRoute("/product/$slug")({
   head: ({ params }) => ({
@@ -38,8 +30,7 @@ export const Route = createFileRoute("/product/$slug")({
       { title: `${params.slug} | iAURA` },
       {
         name: "description",
-        content:
-          "Buy genuine phones, accessories and repair parts at iAURA in Sunyani, Ghana.",
+        content: "Buy genuine phones, accessories and repair parts at iAURA in Sunyani, Ghana.",
       },
       { property: "og:type", content: "product" },
     ],
@@ -57,9 +48,20 @@ function ProductPage() {
   const { data: wishlistItems } = useQuery(wishlistQuery(user?.id ?? null));
   const [activeImage, setActiveImage] = useState<string | null>(null);
 
+  const [autoIndex, setAutoIndex] = useState(0);
+  const imageCount = p ? productImages(p).length : 0;
+
   useEffect(() => {
     setActiveImage(null);
+    setAutoIndex(0);
   }, [slug]);
+
+  useAutoAdvance({
+    active: activeImage === null && imageCount > 1,
+    index: autoIndex,
+    intervalMs: 2500,
+    onAdvance: () => setAutoIndex((index) => (index + 1) % imageCount),
+  });
 
   const toggleWishlist = useMutation({
     mutationFn: async ({ productId, saved }: { productId: string; saved: boolean }) => {
@@ -150,15 +152,12 @@ function ProductPage() {
   const categorySlug = p.categories?.slug;
   const categoryName = p.categories?.name;
   const saved = (wishlistItems ?? []).some((item) => item.product_id === p.id);
-  const displayImage = activeImage ?? image;
+  const displayImage = activeImage ?? images[autoIndex] ?? image;
   const specs = (p.specifications ?? {}) as Record<string, unknown>;
   const estimatedDelivery =
     typeof specs["estimated_delivery"] === "string" ? specs["estimated_delivery"].trim() : "";
-  const preorderEta = estimatedDelivery || "10-21 days";
+  const preorderEta = estimatedDelivery;
   const canBuy = !out;
-  const preorderLink = whatsappLink(
-    `[PRE-ORDER] Hello iAURA, I'd like to reserve the ${p.name} (${formatGHS(price)}). Please confirm availability, deposit and delivery timeline.`,
-  );
 
   const addToCart = () =>
     cart.add(
@@ -185,18 +184,35 @@ function ProductPage() {
                 -{discount}% OFF
               </span>
             ) : null}
-            <ProductImage src={displayImage} alt={p.name} loading="eager" />
+            {images.length > 1 ? (
+              images.map((img, idx) => (
+                <ProductImage
+                  key={img + idx}
+                  src={img}
+                  alt={img === displayImage ? p.name : ""}
+                  loading={idx === 0 ? "eager" : "lazy"}
+                  className={cn(
+                    "absolute inset-0 transition-opacity duration-500",
+                    img === displayImage ? "opacity-100" : "opacity-0",
+                  )}
+                />
+              ))
+            ) : (
+              <ProductImage src={displayImage} alt={p.name} loading="eager" />
+            )}
           </div>
           {images.length > 1 ? (
             <div className="mt-3 flex flex-wrap gap-2">
-              {images.slice(0, 4).map((img, idx) => (
+              {images.slice(0, 8).map((img, idx) => (
                 <button
                   key={img + idx}
                   type="button"
                   onClick={() => setActiveImage(img)}
                   className={cn(
                     "relative h-16 w-16 overflow-hidden rounded-lg border bg-surface transition-all sm:h-20 sm:w-20",
-                    displayImage === img ? "border-primary ring-1 ring-primary" : "border-border hover:border-primary/60",
+                    displayImage === img
+                      ? "border-primary ring-1 ring-primary"
+                      : "border-border hover:border-primary/60",
                   )}
                   aria-label={`View image ${idx + 1} of ${p.name}`}
                 >
@@ -211,13 +227,21 @@ function ProductPage() {
             aria-label="Breadcrumb"
             className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground"
           >
-            <Link to="/" className="hover:text-foreground">Home</Link>
+            <Link to="/" className="hover:text-foreground">
+              Home
+            </Link>
             <ChevronRight className="size-3" aria-hidden="true" />
-            <Link to="/shop" className="hover:text-foreground">Shop</Link>
+            <Link to="/shop" className="hover:text-foreground">
+              Shop
+            </Link>
             {categorySlug ? (
               <>
                 <ChevronRight className="size-3" aria-hidden="true" />
-                <Link to="/category/$slug" params={{ slug: categorySlug }} className="hover:text-foreground">
+                <Link
+                  to="/category/$slug"
+                  params={{ slug: categorySlug }}
+                  className="hover:text-foreground"
+                >
                   {categoryName ?? "Category"}
                 </Link>
               </>
@@ -230,15 +254,15 @@ function ProductPage() {
           {p.is_original || p.is_preorder ? (
             <div className="mt-3 flex flex-wrap gap-2">
               {p.is_original ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-300 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-950">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-green px-2.5 py-1 text-[11px] font-bold text-brand-green-foreground">
                   <BadgeCheck className="size-3.5" aria-hidden="true" />
-                  100% Authentic / Quality Guaranteed
+                  Original
                 </span>
               ) : null}
               {p.is_preorder ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-950 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-200">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-primary-foreground">
                   <Clock3 className="size-3.5" aria-hidden="true" />
-                  Pre-Order · {preorderEta}
+                  Pre-order{preorderEta ? ` · ${preorderEta}` : ""}
                 </span>
               ) : null}
             </div>
@@ -247,7 +271,9 @@ function ProductPage() {
           <p className="mt-4 flex flex-wrap items-baseline gap-3">
             <span className="text-2xl font-bold text-brand-green">{formatGHS(price)}</span>
             {originalPrice != null && discount > 0 ? (
-              <span className="text-sm text-muted-foreground line-through">{formatGHS(originalPrice)}</span>
+              <span className="text-sm text-muted-foreground line-through">
+                {formatGHS(originalPrice)}
+              </span>
             ) : null}
             {discount > 0 ? (
               <span className="rounded-md bg-brand-green px-2 py-0.5 text-[10px] font-bold text-brand-green-foreground">
@@ -264,7 +290,9 @@ function ProductPage() {
           <p className="mt-2 text-sm">
             {out ? (
               p.is_preorder ? (
-                <span className="text-muted-foreground">Sourced to order — reserve on WhatsApp</span>
+                <span className="text-muted-foreground">
+                  Sourced to order. Send a pre-order request.
+                </span>
               ) : (
                 <span className="text-destructive">Out of stock</span>
               )
@@ -278,15 +306,14 @@ function ProductPage() {
           ) : null}
 
           <div className="mt-8 flex flex-wrap gap-3">
-            {out && p.is_preorder ? (
-              <a
-                href={preorderLink}
-                target="_blank"
-                rel="noreferrer"
+            {p.is_preorder ? (
+              <Link
+                to="/pre-order"
+                search={{ item: p.name, product: p.id }}
                 className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
               >
-                <MessageCircle className="size-4" /> Reserve on WhatsApp
-              </a>
+                <Clock3 className="size-4" /> Pre-order this
+              </Link>
             ) : (
               <>
                 {cartItem ? (

@@ -190,13 +190,12 @@ export function AdminProducts() {
           </div>
           <div className="flex items-center gap-2">
             <Switch id="is_original" checked={f.is_original} onCheckedChange={(checked) => set("is_original", checked)} />
-            <Label htmlFor="is_original">Originals (pure quality)</Label>
+            <Label htmlFor="is_original">Original (shows the Original tag)</Label>
           </div>
         </div>
         <p className="text-xs leading-relaxed text-muted-foreground">
-          Assign a category above to control where this product appears under the Pre-Order and
-          Originals filters. Pre-order items show in the Pre-Order catalogue; Originals items show
-          the 100% authentic badge and gallery.
+          Pre-order items show on the Pre-order page with a Pre-order tag. Original items show on
+          the Originals page and carry an Original tag. Leave both off for a normal product.
         </p>
         <div className="flex gap-3">
           <Button type="submit" disabled={save.isPending}>{save.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Save product</Button>

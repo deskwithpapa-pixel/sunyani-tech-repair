@@ -198,6 +198,29 @@ export async function submitSellRequest(input: {
   return trackingCodeFromRpc(data);
 }
 
+export async function submitPreOrderRequest(input: {
+  name: string;
+  phone: string;
+  email?: string | undefined;
+  item: string;
+  details?: string | undefined;
+  quantity?: number;
+  productId?: string | null;
+}): Promise<string> {
+  const { data, error } = await supabase.rpc("submit_pre_order_request", {
+    _customer_name: input.name,
+    _phone: input.phone,
+    _email: input.email ?? null,
+    _item_name: input.item,
+    _details: input.details ?? null,
+    _product_id: input.productId ?? null,
+    _quantity: input.quantity ?? 1,
+  });
+
+  if (error) throw error;
+  return trackingCodeFromRpc(data);
+}
+
 export async function submitContactMessage(input: {
   name: string;
   phone: string;

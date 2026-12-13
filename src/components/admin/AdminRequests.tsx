@@ -8,18 +8,20 @@ import { RequestPhotos } from "@/components/admin/RequestPhotos";
 
 type ReqStatus = Database["public"]["Enums"]["request_status"];
 const STATUSES: ReqStatus[] = ["submitted", "reviewing", "quoted", "accepted", "in_progress", "ready", "completed", "declined", "cancelled"];
-type Table = "repair_requests" | "trade_in_requests" | "sell_requests";
+type Table = "repair_requests" | "trade_in_requests" | "sell_requests" | "pre_order_requests";
 const TABS: { id: Table; label: string }[] = [
   { id: "repair_requests", label: "Repairs" },
   { id: "trade_in_requests", label: "Trade-ins" },
   { id: "sell_requests", label: "Sell requests" },
+  { id: "pre_order_requests", label: "Pre-orders" },
 ];
 
 type Row = {
   id: string; tracking_code: string; customer_name: string; phone: string; email: string | null;
-  device_brand: string; device_model: string | null; status: ReqStatus; admin_notes: string | null; created_at: string;
+  device_brand?: string; device_model?: string | null; status: ReqStatus; admin_notes: string | null; created_at: string;
   issue?: string; description?: string | null; condition?: string; faults?: string | null; asking_price?: number | null; storage?: string | null;
   image_urls?: string[] | null;
+  item_name?: string; details?: string | null; quantity?: number;
 };
 
 export function AdminRequests() {
@@ -44,7 +46,7 @@ export function AdminRequests() {
 
   return (
     <div className="space-y-4">
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {TABS.map((t) => (
           <button key={t.id} onClick={() => setTable(t.id)} className={`rounded-full px-4 py-1.5 text-sm ${table === t.id ? "bg-primary text-primary-foreground" : "bg-muted"}`}>{t.label}</button>
         ))}
@@ -59,11 +61,15 @@ export function AdminRequests() {
               <p className="font-mono font-bold">{r.tracking_code}</p>
               <p className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleString("en-GH")}</p>
               <p className="mt-1">{r.customer_name} · {r.phone}{r.email ? ` · ${r.email}` : ""}</p>
-              <p className="font-medium">{r.device_brand} {r.device_model}{r.storage ? ` · ${r.storage}` : ""}</p>
+              {r.item_name ? (
+                <p className="font-medium">{r.item_name}{r.quantity && r.quantity > 1 ? ` × ${r.quantity}` : ""}</p>
+              ) : (
+                <p className="font-medium">{r.device_brand} {r.device_model}{r.storage ? ` · ${r.storage}` : ""}</p>
+              )}
               {r.issue && <p>Issue: {r.issue}</p>}
               {r.condition && <p>Condition: {r.condition}</p>}
               {r.asking_price != null && <p>Asking: GH₵ {r.asking_price}</p>}
-              {(r.description || r.faults) && <p className="text-muted-foreground">{r.description ?? r.faults}</p>}
+              {(r.description || r.faults || r.details) && <p className="text-muted-foreground">{r.description ?? r.faults ?? r.details}</p>}
               <RequestPhotos urls={r.image_urls ?? []} />
             </div>
             <select aria-label="Request status" value={r.status} onChange={(e) => update.mutate({ id: r.id, patch: { status: e.target.value as ReqStatus } })} className="h-9 rounded-md border bg-background px-2 text-sm capitalize">

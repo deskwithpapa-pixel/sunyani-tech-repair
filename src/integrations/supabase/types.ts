@@ -469,6 +469,57 @@ export type Database = {
         }
         Relationships: []
       }
+      pre_order_requests: {
+        Row: {
+          admin_notes: string | null
+          created_at: string
+          customer_name: string
+          details: string | null
+          email: string | null
+          id: string
+          item_name: string
+          phone: string
+          product_id: string | null
+          quantity: number
+          status: Database["public"]["Enums"]["request_status"]
+          tracking_code: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          admin_notes?: string | null
+          created_at?: string
+          customer_name: string
+          details?: string | null
+          email?: string | null
+          id?: string
+          item_name: string
+          phone: string
+          product_id?: string | null
+          quantity?: number
+          status?: Database["public"]["Enums"]["request_status"]
+          tracking_code: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          created_at?: string
+          customer_name?: string
+          details?: string | null
+          email?: string | null
+          id?: string
+          item_name?: string
+          phone?: string
+          product_id?: string | null
+          quantity?: number
+          status?: Database["public"]["Enums"]["request_status"]
+          tracking_code?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       products: {
         Row: {
           brand: string | null
@@ -970,6 +1021,18 @@ export type Database = {
           _accessories?: string | null
           _faults?: string | null
           _image_urls?: string[] | null
+        }
+        Returns: { tracking_code: string }[]
+      }
+      submit_pre_order_request: {
+        Args: {
+          _customer_name: string
+          _phone: string
+          _email?: string | null
+          _item_name?: string | null
+          _details?: string | null
+          _product_id?: string | null
+          _quantity?: number | null
         }
         Returns: { tracking_code: string }[]
       }

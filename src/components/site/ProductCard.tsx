@@ -25,6 +25,7 @@ import {
 } from "@/lib/catalog";
 import { formatGHS } from "@/lib/site";
 import { ProductImage } from "@/components/site/ProductImage";
+import { staggerMs, useAutoAdvance } from "@/lib/useAutoAdvance";
 import { QuantityStepper } from "@/components/site/QuantityStepper";
 
 export function ProductCard({
@@ -48,10 +49,17 @@ export function ProductCard({
   const image = images[activeImage] ?? productImage(product);
   const outOfStock = product.stock_quantity <= 0;
   const cartItem = cart.items.find((item) => item.productId === product.id);
-  const gallery = variant === "original" && images.length > 1;
+  const gallery = images.length > 1;
+  const [paused, setPaused] = useState(false);
   const showPreviousImage = () =>
     setActiveImage((index) => (index - 1 + images.length) % images.length);
   const showNextImage = () => setActiveImage((index) => (index + 1) % images.length);
+  useAutoAdvance({
+    active: gallery && !paused,
+    index: activeImage,
+    intervalMs: staggerMs(product.id),
+    onAdvance: showNextImage,
+  });
 
   const toggleWishlist = useMutation({
     mutationFn: async () => {
@@ -87,18 +95,36 @@ export function ProductCard({
   });
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-shadow duration-200 hover:shadow-[var(--shadow-lift)] md:rounded-2xl md:shadow-[var(--shadow-card)]">
+    <article
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+      className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-shadow duration-200 hover:shadow-[var(--shadow-lift)] md:rounded-2xl md:shadow-[var(--shadow-card)]">
       <div className="relative aspect-square overflow-hidden bg-surface">
         <Link
           to="/product/$slug"
           params={{ slug: product.slug }}
-          className="block size-full"
+          className="relative block size-full"
         >
-          <ProductImage
-            src={image}
-            alt={product.name}
-            className="transition-transform duration-300 group-hover:scale-105"
-          />
+          {gallery ? (
+            images.map((img, index) => (
+              <ProductImage
+                key={img + index}
+                src={img}
+                alt={index === activeImage ? product.name : ""}
+                className={`absolute inset-0 transition-[opacity,transform] duration-500 group-hover:scale-105 ${
+                  index === activeImage ? "opacity-100" : "opacity-0"
+                }`}
+              />
+            ))
+          ) : (
+            <ProductImage
+              src={image}
+              alt={product.name}
+              className="transition-transform duration-300 group-hover:scale-105"
+            />
+          )}
         </Link>
         <div className="pointer-events-none absolute left-2 top-2 z-10 flex max-w-[calc(100%-1rem)] flex-col items-start gap-1 whitespace-nowrap sm:left-3 sm:top-3 sm:max-w-[calc(100%-1.5rem)]">
           {discount > 0 ? (
@@ -106,16 +132,16 @@ export function ProductCard({
               -{discount}% OFF
             </span>
           ) : null}
-          {(product.is_original || variant === "original") ? (
-            <span className="inline-flex items-center gap-1 rounded-md bg-amber-300 px-2 py-0.5 text-[9px] font-bold tracking-wide text-amber-950 shadow-sm sm:text-[10px]">
+          {product.is_original || variant === "original" ? (
+            <span className="inline-flex items-center gap-1 rounded-md bg-brand-green px-2 py-0.5 text-[10px] font-bold text-brand-green-foreground shadow-sm">
               <BadgeCheck className="size-3" aria-hidden="true" />
-              100% Original
+              Original
             </span>
           ) : null}
-          {(product.is_preorder || variant === "preorder") ? (
-            <span className="inline-flex items-center gap-1 rounded-md bg-indigo-950 px-2 py-0.5 text-[8px] font-bold tracking-wide text-amber-200 shadow-sm sm:text-[9px]">
+          {product.is_preorder || variant === "preorder" ? (
+            <span className="inline-flex items-center gap-1 rounded-md bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground shadow-sm">
               <Clock3 className="size-3" aria-hidden="true" />
-              Pre-Order: 7-14 Days
+              Pre-order
             </span>
           ) : null}
         </div>
@@ -182,14 +208,20 @@ export function ProductCard({
             aria-pressed={wishlisted}
             className="grid size-6 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:text-primary sm:size-8"
           >
-            <Heart className={`size-3.5 sm:size-4 ${wishlisted ? "fill-primary text-primary" : ""}`} />
+            <Heart
+              className={`size-3.5 sm:size-4 ${wishlisted ? "fill-primary text-primary" : ""}`}
+            />
           </button>
         </div>
 
-        {product.brand ? <p className="hidden text-xs text-muted-foreground sm:block">{product.brand}</p> : null}
+        {product.brand ? (
+          <p className="hidden text-xs text-muted-foreground sm:block">{product.brand}</p>
+        ) : null}
 
         <p className="flex flex-wrap items-baseline gap-x-1.5 sm:gap-x-2">
-          <span className="whitespace-nowrap text-sm font-bold text-brand-green sm:text-base">{formatGHS(price)}</span>
+          <span className="whitespace-nowrap text-sm font-bold text-brand-green sm:text-base">
+            {formatGHS(price)}
+          </span>
           {originalPrice != null && discount > 0 ? (
             <span className="whitespace-nowrap text-[10px] text-muted-foreground line-through sm:text-xs">
               {formatGHS(originalPrice)}
@@ -206,7 +238,17 @@ export function ProductCard({
             >
               Details
             </Link>
-            {cartItem ? (
+            {product.is_preorder ? (
+              <Link
+                to="/pre-order"
+                search={{ item: product.name, product: product.id }}
+                aria-label={`Pre-order ${product.name}`}
+                className="flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-2 text-[10px] font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:h-9 sm:rounded-xl sm:text-xs"
+              >
+                <Clock3 className="size-3.5 sm:size-4" />
+                Pre-order this
+              </Link>
+            ) : cartItem ? (
               <span
                 role="status"
                 className="flex h-8 flex-1 items-center justify-center gap-1 rounded-lg bg-brand-green/10 px-2 text-[10px] font-bold text-brand-green sm:h-9 sm:rounded-xl sm:text-xs"

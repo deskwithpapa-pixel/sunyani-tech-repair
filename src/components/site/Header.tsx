@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
+import { BagMark } from "@/components/site/BagMark";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -92,6 +93,11 @@ function Logo({ compact = false }: { compact?: boolean }) {
           }`}
         >
           <span className="text-brand-green">i</span>AURA
+          <BagMark
+            className={`ml-0.5 inline-block align-baseline ${
+              compact ? "size-4 sm:size-[18px]" : "size-5"
+            }`}
+          />
         </span>
         {compact ? null : (
           <span className="block text-[10px] font-medium tracking-wide text-muted-foreground">

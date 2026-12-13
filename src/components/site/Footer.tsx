@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { BagMark } from "@/components/site/BagMark";
 import { MapPin, Phone, MessageCircle } from "lucide-react";
 import { BUSINESS, NAV_LINKS, whatsappLink } from "@/lib/site";
 import { useCategoryOptions } from "@/lib/catalog";
@@ -21,7 +22,8 @@ export function Footer() {
             <div className="mb-6">
               <div className="flex items-center">
                 <span className="font-display text-lg font-extrabold tracking-tight">
-                  iAURA<span className="text-brand-green">.</span>
+                  iAURA
+                  <BagMark className="ml-0.5 inline-block size-5 align-baseline" />
                 </span>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
@@ -87,7 +89,8 @@ export function Footer() {
             <div>
               <div className="flex items-center">
                 <span className="font-display text-lg font-extrabold tracking-tight">
-                  iAURA<span className="text-brand-green">.</span>
+                  iAURA
+                  <BagMark className="ml-0.5 inline-block size-5 align-baseline" />
                 </span>
               </div>
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground">

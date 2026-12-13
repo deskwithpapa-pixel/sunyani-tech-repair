@@ -1,20 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="iAURA Mobile">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="iAURA">
   <defs>
-    <linearGradient id="brand" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#773788" />
-      <stop offset="1" stop-color="#4e2160" />
+    <linearGradient id="bag" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7dff1a" />
+      <stop offset="1" stop-color="#14d62a" />
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="14" fill="url(#brand)" />
-  <circle cx="46" cy="18" r="4" fill="#1fed3b" />
-  <text
-    x="31"
-    y="47"
-    text-anchor="middle"
-    font-family="Poppins, Arial, sans-serif"
-    font-size="34"
-    font-weight="800"
-    fill="#ffffff"
-  >iA</text>
-  <rect x="14" y="52" width="36" height="3" rx="1.5" fill="#1fed3b" />
+  <path d="M22 26V19a10 10 0 0 1 20 0v7" fill="none" stroke="#773788" stroke-width="5" stroke-linecap="round" />
+  <path d="M15 24h34l7 33a2 2 0 0 1-2 2.5H10a2 2 0 0 1-2-2.5z" fill="url(#bag)" />
+  <circle cx="23" cy="31" r="3" fill="#ffffff" />
+  <circle cx="41" cy="31" r="3" fill="#ffffff" />
 </svg>

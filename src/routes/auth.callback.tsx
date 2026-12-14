@@ -20,7 +20,19 @@ export const Route = createFileRoute("/auth/callback")({
 });
 
 type ViewState =
-  { status: "checking" } | { status: "success" } | { status: "error"; message: string };
+  | { status: "checking" }
+  | { status: "success" }
+  | { status: "confirmed" }
+  | { status: "error"; message: string };
+
+// Supabase has already confirmed the email by the time the browser lands here.
+// When the link is opened in a different browser or app than the one used to sign
+// up, the browser cannot finish signing in (no PKCE verifier), but the account is
+// confirmed and the person only needs to sign in.
+function isMissingVerifier(message: string | undefined | null): boolean {
+  const text = (message ?? "").toLowerCase();
+  return text.includes("code verifier") || text.includes("pkce");
+}
 
 function getUrlError(): string | null {
   if (typeof window === "undefined") return null;
@@ -65,7 +77,7 @@ function AuthCallbackPage() {
         window.history.replaceState({}, "", window.location.pathname);
       }
       redirectId = window.setTimeout(() => {
-        if (active) navigate({ to: "/dashboard", replace: true });
+        if (active) navigate({ to: "/", replace: true });
       }, 800);
     };
 
@@ -78,7 +90,11 @@ function AuthCallbackPage() {
       .then(({ data, error }) => {
         if (!active) return;
         if (error) {
-          setState({ status: "error", message: error.message });
+          setState(
+            isMissingVerifier(error.message)
+              ? { status: "confirmed" }
+              : { status: "error", message: error.message },
+          );
           return;
         }
         if (data.session) {
@@ -95,6 +111,8 @@ function AuthCallbackPage() {
               if (!active) return;
               if (exchanged.session) {
                 finish();
+              } else if (isMissingVerifier(exchangeError?.message)) {
+                setState({ status: "confirmed" });
               } else {
                 setState({
                   status: "error",
@@ -159,8 +177,28 @@ function AuthCallbackPage() {
               </div>
               <h1 className="mt-5 font-display text-2xl font-extrabold">Email confirmed</h1>
               <p className="mt-2 text-sm text-muted-foreground">
-                Your account is ready. Taking you to your dashboard…
+                Your account is ready. Taking you to the home page…
               </p>
+            </>
+          )}
+
+          {state.status === "confirmed" && (
+            <>
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+                <CheckCircle2 className="h-7 w-7 text-primary" />
+              </div>
+              <h1 className="mt-5 font-display text-2xl font-extrabold">Email confirmed</h1>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Your account is ready. Sign in with your email and password to continue.
+              </p>
+              <div className="mt-6 grid gap-2">
+                <Link
+                  to="/login"
+                  className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                >
+                  Sign in
+                </Link>
+              </div>
             </>
           )}
 

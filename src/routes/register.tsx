@@ -60,7 +60,7 @@ function RegisterPage() {
     if (data.session) {
       await recordRegistrationPolicyAcceptance();
       toast.success("Account created");
-      navigate({ to: "/dashboard" });
+      navigate({ to: "/" });
     } else {
       setCheckEmail(true);
     }

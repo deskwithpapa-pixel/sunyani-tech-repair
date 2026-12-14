@@ -3,6 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { Container } from "@/components/site/Section";
+import { recordRegistrationPolicyAcceptance } from "@/lib/policyAcceptance";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/login")({
@@ -47,7 +48,8 @@ function LoginPage() {
       return;
     }
     toast.success("Welcome back");
-    navigate({ to: "/dashboard" });
+    void recordRegistrationPolicyAcceptance();
+    navigate({ to: "/" });
   }
 
   async function onResend() {

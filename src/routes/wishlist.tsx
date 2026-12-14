@@ -24,12 +24,12 @@ export const Route = createFileRoute("/wishlist")({
       {
         name: "description",
         content:
-          "Save phones, accessories and repair parts you love at iAURA Sunyani and add them to your cart any time.",
+          "Save phones, accessories and repair parts you love at iAURA Sunyani and add them to your basket any time.",
       },
       { property: "og:title", content: "My Wishlist | iAURA" },
       {
         property: "og:description",
-        content: "Everything you have saved at iAURA, ready to add to your cart.",
+        content: "Everything you have saved at iAURA, ready to add to your basket.",
       },
     ],
   }),
@@ -155,7 +155,7 @@ function WishlistPage() {
             <h1 className="font-display text-3xl font-extrabold sm:text-4xl">My Wishlist</h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
               {saved.length > 0
-                ? `${saved.length} item${saved.length === 1 ? "" : "s"} saved. Add them to your cart or collect them in store in Sunyani.`
+                ? `${saved.length} item${saved.length === 1 ? "" : "s"} saved. Add them to your basket or collect them in store in Sunyani.`
                 : "Nothing saved yet — tap the heart on any product to keep it here."}
             </p>
           </div>
@@ -167,7 +167,7 @@ function WishlistPage() {
               className="inline-flex items-center gap-2 self-start rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:self-auto"
             >
               <ShoppingCart className="size-4" aria-hidden="true" />
-              {available.length === 0 ? "No items in stock" : "Add all to cart"}
+              {available.length === 0 ? "No items in stock" : "Add all to basket"}
             </button>
           ) : null}
         </div>
@@ -299,7 +299,7 @@ function WishlistPage() {
                           className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           <ShoppingCart className="size-3.5" aria-hidden="true" />
-                          Add to cart
+                          Add to basket
                         </button>
                         <button
                           type="button"
@@ -332,7 +332,7 @@ function WishlistPage() {
             {unavailableCount > 0
               ? ` ${unavailableCount} saved item${unavailableCount === 1 ? " is" : "s are"} no longer available.`
               : ""}{" "}
-            Add available items to your cart to check out with delivery in Sunyani.
+            Add available items to your basket to check out with delivery in Sunyani.
           </p>
         ) : null}
       </Container>

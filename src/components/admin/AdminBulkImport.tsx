@@ -25,13 +25,7 @@ import {
 } from "@/lib/bulk-import";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
@@ -187,8 +181,13 @@ export function AdminBulkImport() {
     try {
       const categoryDefs = new Map<string, BulkCategory>();
       for (const product of ready) {
-        const definition = BULK_CATEGORIES[product.categorySlug];
-        if (definition) categoryDefs.set(definition.slug, definition);
+        const definition: BulkCategory = BULK_CATEGORIES[product.categorySlug] ?? {
+          slug: product.categorySlug,
+          name: product.categoryName,
+          description: "",
+          sortOrder: 100,
+        };
+        categoryDefs.set(definition.slug, definition);
       }
 
       // Categories: only create the ones that are missing. Existing categories are left
@@ -366,7 +365,9 @@ export function AdminBulkImport() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base">2. Or paste rows</CardTitle>
-            <CardDescription>Comma-separated values with a header row, or a JSON array.</CardDescription>
+            <CardDescription>
+              Comma-separated values with a header row, or a JSON array.
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
             <Label htmlFor="bulk-paste" className="sr-only">
@@ -405,15 +406,15 @@ export function AdminBulkImport() {
         >
           <p className="flex items-center gap-2 font-semibold">
             <AlertCircle className="h-4 w-4" />
-            {parsed.errors.length === 1 ? "1 problem found" : `${parsed.errors.length} problems found`}
+            {parsed.errors.length === 1
+              ? "1 problem found"
+              : `${parsed.errors.length} problems found`}
           </p>
           <ul className="list-disc space-y-0.5 pl-6">
             {parsed.errors.slice(0, 12).map((error) => (
               <li key={error}>{error}</li>
             ))}
-            {parsed.errors.length > 12 ? (
-              <li>...and {parsed.errors.length - 12} more</li>
-            ) : null}
+            {parsed.errors.length > 12 ? <li>...and {parsed.errors.length - 12} more</li> : null}
           </ul>
         </div>
       ) : null}
@@ -573,7 +574,10 @@ function PreviewRow({
           ) : null}
         </TableCell>
         <TableCell>
-          <p>{product.categoryName}</p>
+          <p>
+            {product.categoryName}
+            {product.categoryAuto ? " (auto)" : ""}
+          </p>
           {product.subCategory ? (
             <p className="text-xs text-muted-foreground">{product.subCategory}</p>
           ) : null}

@@ -70,7 +70,7 @@ function AboutPage() {
             ["Devices", "Smartphones and smartwatches, checked before they reach you."],
             ["Trade-in (coming soon)", "Put the value of your old device toward your next one."],
             ["Buy & sell (coming soon)", "A safer way to sell a used device through iAURA."],
-            ["Online ordering (coming soon)", "Cart, checkout and order tracking are in development."],
+            ["Online ordering (coming soon)", "Basket, checkout and order tracking are in development."],
           ].map(([t, d]) => (
             <div key={t} className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-card)]">
               <h3 className="text-base font-semibold">{t}</h3>

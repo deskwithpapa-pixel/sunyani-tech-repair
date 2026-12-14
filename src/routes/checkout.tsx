@@ -175,7 +175,7 @@ function CheckoutPage() {
         (item) => !item.product_id || !Number.isInteger(item.quantity) || item.quantity < 1,
       )
     ) {
-      setServerError("Some items in your basket are invalid. Please review your cart and try again.");
+      setServerError("Some items in your basket are invalid. Please review your basket and try again.");
       return;
     }
 

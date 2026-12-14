@@ -30,13 +30,7 @@ import { BUSINESS, NAV_LINKS, SECONDARY_NAV, formatGHS, whatsappLink } from "@/l
 import { useCategoryOptions, wishlistQuery } from "@/lib/catalog";
 import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 export function AnnouncementBar() {
   return (
@@ -199,7 +193,7 @@ export function Header() {
         <div className="flex shrink-0 items-center">
           <Link
             to="/cart"
-            aria-label={`Cart, ${cartCount} items`}
+            aria-label={`Basket, ${cartCount} items`}
             className="relative grid size-9 place-items-center rounded-lg text-foreground"
           >
             <ShoppingCart className="size-5" />
@@ -228,40 +222,85 @@ export function Header() {
               <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto">
                 {user ? (
                   <div className="border-b border-border p-3">
-                    <p className="mb-2 px-2 text-xs font-semibold text-muted-foreground">My Account</p>
-                    <Link to="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm">
+                    <p className="mb-2 px-2 text-xs font-semibold text-muted-foreground">
+                      My Account
+                    </p>
+                    <Link
+                      to="/dashboard"
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm"
+                    >
                       <LayoutGrid className="size-4" /> Dashboard
                     </Link>
-                    <Link to="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm">
+                    <Link
+                      to="/dashboard"
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm"
+                    >
                       <Package className="size-4" /> Orders
                     </Link>
-                    <Link to="/account" search={{ tab: "pre-orders" }} onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm">
+                    <Link
+                      to="/account"
+                      search={{ tab: "pre-orders" }}
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm"
+                    >
                       <Sparkles className="size-4" /> Pre-Orders
                     </Link>
-                    <Link to="/wishlist" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm">
+                    <Link
+                      to="/wishlist"
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm"
+                    >
                       <Heart className="size-4" /> Wishlist
                     </Link>
-                    <Link to="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm">
+                    <Link
+                      to="/dashboard"
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm"
+                    >
                       <MapPinned className="size-4" /> Delivery Addresses
                     </Link>
-                    <Link to="/track-repair" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm">
+                    <Link
+                      to="/track-repair"
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm"
+                    >
                       <Wrench className="size-4" /> Trade-In & Repair Status
                     </Link>
-                    <Link to="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm">
+                    <Link
+                      to="/dashboard"
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm"
+                    >
                       <Settings className="size-4" /> Account Settings
                     </Link>
                     {isAdmin && (
-                      <Link to="/admin" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm">
+                      <Link
+                        to="/admin"
+                        onClick={() => setOpen(false)}
+                        className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm"
+                      >
                         <LayoutDashboard className="size-4" /> Admin
                       </Link>
                     )}
-                    <button onClick={() => { setOpen(false); handleSignOut(); }} className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm">
+                    <button
+                      onClick={() => {
+                        setOpen(false);
+                        handleSignOut();
+                      }}
+                      className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm"
+                    >
                       <LogOut className="size-4" /> Sign Out
                     </button>
                   </div>
                 ) : (
                   <div className="border-b border-border p-3">
-                    <Link to="/login" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-semibold">
+                    <Link
+                      to="/login"
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-semibold"
+                    >
                       <User className="size-4" /> Sign in / Register
                     </Link>
                   </div>
@@ -324,49 +363,10 @@ export function Header() {
                         {l.label}
                       </span>
                       {l.hot && l.to === "/pre-order" ? (
-                        <span className="rounded-sm bg-destructive px-1 py-px text-[8px] font-bold uppercase text-destructive-foreground">Hot</span>
+                        <span className="rounded-sm bg-destructive px-1 py-px text-[8px] font-bold uppercase text-destructive-foreground">
+                          Hot
+                        </span>
                       ) : null}
-                    </Link>
-                  ))}
-                </div>
-                <div className="border-t border-border p-3">
-                  <p className="mb-2 px-2 text-xs font-semibold text-muted-foreground">Requests</p>
-                  <Link
-                    to="/repairs"
-                    onClick={() => setOpen(false)}
-                    className="block rounded-lg px-2 py-2 text-sm"
-                  >
-                    Book a repair
-                  </Link>
-                  <Link
-                    to="/trade-in"
-                    onClick={() => setOpen(false)}
-                    className="block rounded-lg px-2 py-2 text-sm"
-                  >
-                    Trade in your phone
-                  </Link>
-                  <Link
-                    to="/buy-sell"
-                    onClick={() => setOpen(false)}
-                    className="block rounded-lg px-2 py-2 text-sm"
-                  >
-                    Sell your phone
-                  </Link>
-                </div>
-                <div className="border-t border-border p-3">
-                  <p className="mb-2 px-2 text-xs font-semibold text-muted-foreground">
-                    Shop by category
-                  </p>
-                  {categories.map((c) => (
-                    <Link
-                      key={c.slug}
-                      to="/category/$slug"
-                      params={{ slug: c.slug }}
-                      onClick={() => setOpen(false)}
-                      className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm"
-                    >
-                      <span aria-hidden>{c.emoji}</span>
-                      {c.name}
                     </Link>
                   ))}
                 </div>
@@ -400,7 +400,11 @@ export function Header() {
               </Link>
             )}
 
-            <Link to="/wishlist" className="hidden items-center gap-2 md:flex" aria-label="Wishlist">
+            <Link
+              to="/wishlist"
+              className="hidden items-center gap-2 md:flex"
+              aria-label="Wishlist"
+            >
               <span className="relative">
                 <Heart className="size-6 text-muted-foreground" />
                 {wishlistCount > 0 ? (
@@ -415,7 +419,7 @@ export function Header() {
             <Link
               to="/cart"
               className="flex items-center gap-2"
-              aria-label={`Cart, ${cartCount} item${cartCount === 1 ? "" : "s"}, ${formatGHS(cartSubtotal)}`}
+              aria-label={`Basket, ${cartCount} item${cartCount === 1 ? "" : "s"}, ${formatGHS(cartSubtotal)}`}
             >
               <span className="relative">
                 <ShoppingCart className="size-6 text-muted-foreground" />
@@ -426,7 +430,7 @@ export function Header() {
                 )}
               </span>
               <span className="hidden leading-tight sm:block">
-                <span className="block text-sm font-semibold">Cart</span>
+                <span className="block text-sm font-semibold">Basket</span>
                 <span className="block text-xs font-bold text-brand-green">
                   {cartCount > 0 ? `${cartCount} · ` : ""}
                   {formatGHS(cartSubtotal)}
@@ -534,7 +538,6 @@ export function Header() {
           </a>
         </div>
       </div>
-
     </header>
   );
 }
@@ -594,37 +597,73 @@ function MyAccountDropdown({
             <p className="text-xs text-muted-foreground">iAURA Customer</p>
           </div>
           <div className="my-1 h-px bg-border" />
-          <Link to="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-surface">
+          <Link
+            to="/dashboard"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-surface"
+          >
             <LayoutGrid className="size-4" /> Dashboard Overview
           </Link>
-          <Link to="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-surface">
+          <Link
+            to="/dashboard"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-surface"
+          >
             <Package className="size-4" /> Order History & Live Tracking
           </Link>
-          <Link to="/account" search={{ tab: "pre-orders" }} onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-surface">
+          <Link
+            to="/account"
+            search={{ tab: "pre-orders" }}
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-surface"
+          >
             <Sparkles className="size-4" /> Global Pre-Orders Tracker
           </Link>
-          <Link to="/wishlist" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-surface">
+          <Link
+            to="/wishlist"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-surface"
+          >
             <Heart className="size-4" /> Saved Wishlist
           </Link>
-          <Link to="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-surface">
+          <Link
+            to="/dashboard"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-surface"
+          >
             <MapPinned className="size-4" /> Delivery Addresses
           </Link>
-          <Link to="/track-repair" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-surface">
+          <Link
+            to="/track-repair"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-surface"
+          >
             <Wrench className="size-4" /> Trade-In & Repair Status
           </Link>
-          <Link to="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-surface">
+          <Link
+            to="/dashboard"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-surface"
+          >
             <Settings className="size-4" /> Account Settings
           </Link>
           {isAdmin && (
             <>
               <div className="my-1 h-px bg-border" />
-              <Link to="/admin" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-surface">
+              <Link
+                to="/admin"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-surface"
+              >
                 <LayoutDashboard className="size-4" /> Admin Dashboard
               </Link>
             </>
           )}
           <div className="my-1 h-px bg-border" />
-          <button onClick={handleSignOut} className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-surface">
+          <button
+            onClick={handleSignOut}
+            className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-surface"
+          >
             <LogOut className="size-4" /> Logout / Sign Out
           </button>
         </div>

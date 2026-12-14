@@ -60,6 +60,30 @@ export const BULK_CATEGORIES: Record<string, BulkCategory> = {
     description: "Car chargers, holders and everyday add-ons",
     sortOrder: 9,
   },
+  toys: {
+    slug: "toys",
+    name: "Toys",
+    description: "Toys and games for kids",
+    sortOrder: 11,
+  },
+  electricals: {
+    slug: "electricals",
+    name: "Electricals",
+    description: "Bulbs, sockets, extension cables and wiring",
+    sortOrder: 12,
+  },
+  "hardware-tools": {
+    slug: "hardware-tools",
+    name: "Hardware & Tools",
+    description: "Hand tools, power tools and fixings",
+    sortOrder: 13,
+  },
+  "home-appliances": {
+    slug: "home-appliances",
+    name: "Home Appliances",
+    description: "Kitchen and household appliances",
+    sortOrder: 14,
+  },
   "tech-repair-parts": {
     slug: "tech-repair-parts",
     name: "Tech Repair & Spare Parts",
@@ -100,7 +124,61 @@ const SUB_CATEGORY_ALIASES: Record<string, string> = {
   "screen protectors": "screen-protectors",
   accessories: "accessories",
   "pre orders": "electronics-tech",
+  toys: "toys",
+  toy: "toys",
+  electricals: "electricals",
+  electrical: "electricals",
+  hardware: "hardware-tools",
+  tools: "hardware-tools",
+  "home appliances": "home-appliances",
+  appliances: "home-appliances",
+  "phone shop": "smartphones",
 };
+
+/**
+ * Used only when the sheet has no category for a row. First match wins, so the more
+ * specific accessory words come before the broad ones (a "phone case" is a case,
+ * not a phone). Anything that matches nothing goes to Other Accessories and is
+ * flagged in the preview so it can be checked.
+ */
+const KEYWORD_RULES: Array<[RegExp, string]> = [
+  [/\b(screen protectors?|tempered glass|hydrogel)\b/, "screen-protectors"],
+  [/\b(case|cases|cover|covers|pouch)\b/, "cases"],
+  [/\b(power ?banks?)\b/, "power-banks"],
+  [/\b(chargers?|charging|cables?|adapters?|adaptors?|usb|lightning)\b/, "chargers-cables"],
+  [/\b(earbuds?|earphones?|headphones?|airpods?|buds|speakers?|headsets?)\b/, "earbuds"],
+  [/\b(smart ?watch(es)?|watch|fitness band)\b/, "smartwatches"],
+  [/\b(battery|batteries|replacement|spare parts?|lcd|toolkit)\b/, "tech-repair-parts"],
+  [
+    /\b(iphone|galaxy|redmi|tecno|infinix|itel|pixel|oppo|vivo|huawei|nokia|realme|smartphones?|phones?)\b/,
+    "smartphones",
+  ],
+  [
+    /\b(laptops?|macbook|tablets?|ipad|monitors?|keyboards?|mouse|console|playstation|xbox|router)\b/,
+    "electronics-tech",
+  ],
+  [/\b(toys?|lego|dolls?|puzzles?)\b/, "toys"],
+  [/\b(bulbs?|sockets?|extension|plugs?|fuse|breaker|wiring|lamps?)\b/, "electricals"],
+  [/\b(drill|hammer|screwdrivers?|spanners?|wrench|pliers|paint)\b/, "hardware-tools"],
+  [/\b(blender|kettle|iron|fans?|fridge|microwave|cooker|toaster|heater)\b/, "home-appliances"],
+];
+
+export function detectCategoryFromText(text: string): BulkCategory | null {
+  const lower = text.toLowerCase();
+  for (const [pattern, slug] of KEYWORD_RULES) {
+    if (pattern.test(lower)) return BULK_CATEGORIES[slug] ?? null;
+  }
+  return null;
+}
+
+function titleCase(value: string): string {
+  return value
+    .trim()
+    .replace(/\s+/g, " ")
+    .split(" ")
+    .map((word) => (word ? word.charAt(0).toUpperCase() + word.slice(1).toLowerCase() : word))
+    .join(" ");
+}
 
 export type BulkProduct = {
   title: string;
@@ -109,6 +187,8 @@ export type BulkProduct = {
   subCategory: string;
   categorySlug: string;
   categoryName: string;
+  /** true when the sheet had no category and the system picked one from the product name. */
+  categoryAuto: boolean;
   brand: string;
   priceGhs: number;
   stockQuantity: number;
@@ -204,7 +284,9 @@ export function parseCatalogText(text: string): BulkParseResult {
 
     const category = clean(record["category"]);
     const subCategory = clean(record["sub_category"] ?? record["subcategory"]);
-    const definition = resolveCategory(category, subCategory);
+    const brand = clean(record["brand"]);
+    const resolved = resolveCategory(category, subCategory, `${title} ${brand}`);
+    const definition = resolved.category;
 
     if (rowErrors.length > 0) {
       errors.push(`Row ${rowNumber}: ${rowErrors.join(", ")}`);
@@ -217,7 +299,8 @@ export function parseCatalogText(text: string): BulkParseResult {
       subCategory,
       categorySlug: definition.slug,
       categoryName: definition.name,
-      brand: clean(record["brand"]),
+      categoryAuto: resolved.auto,
+      brand,
       priceGhs: Number.isFinite(priceGhs) ? priceGhs : 0,
       stockQuantity: Number.isInteger(stockQuantity) ? stockQuantity : 0,
       description: clean(record["description"]),
@@ -231,20 +314,29 @@ export function parseCatalogText(text: string): BulkParseResult {
   return { products, errors, format };
 }
 
-export function resolveCategory(category: string, subCategory: string): BulkCategory {
+export function resolveCategory(
+  category: string,
+  subCategory: string,
+  productText = "",
+): { category: BulkCategory; auto: boolean } {
   for (const candidate of [subCategory, category]) {
     const normalized = normalizeKey(candidate);
     if (!normalized) continue;
     const slug = SUB_CATEGORY_ALIASES[normalized];
-    if (slug) {
-      const definition = BULK_CATEGORIES[slug];
-      if (definition) return definition;
+    const known = slug ? BULK_CATEGORIES[slug] : BULK_CATEGORIES[normalizeSlug(candidate)];
+    if (known) return { category: known, auto: false };
+    // A category the system has not seen before: it is created from the sheet.
+    const newSlug = normalizeSlug(candidate);
+    if (newSlug) {
+      return {
+        category: { slug: newSlug, name: titleCase(candidate), description: "", sortOrder: 100 },
+        auto: false,
+      };
     }
-    const direct = normalizeSlug(candidate);
-    const definition = BULK_CATEGORIES[direct];
-    if (definition) return definition;
   }
-  return BULK_CATEGORIES["accessories"] as BulkCategory;
+  const detected = detectCategoryFromText(productText);
+  if (detected) return { category: detected, auto: true };
+  return { category: BULK_CATEGORIES["accessories"] as BulkCategory, auto: true };
 }
 
 export function normalizeSlug(value: string): string {
@@ -259,7 +351,9 @@ function parseJsonRecords(text: string): RawRecord[] {
   const parsed: unknown = JSON.parse(text);
   const list = Array.isArray(parsed)
     ? parsed
-    : parsed && typeof parsed === "object" && Array.isArray((parsed as { products?: unknown }).products)
+    : parsed &&
+        typeof parsed === "object" &&
+        Array.isArray((parsed as { products?: unknown }).products)
       ? (parsed as { products: unknown[] }).products
       : null;
 

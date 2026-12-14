@@ -152,7 +152,7 @@ function PrivacyPage() {
         <h3>Wishlist and local storage</h3>
         <p>
           If you sign in and save items, we store the link between your account and the products you
-          have saved. Your browser may also store your cart and authentication session in local
+          have saved. Your browser may also store your basket and authentication session in local
           storage. Staff accounts may have local settings stored in the browser.
         </p>
 
@@ -171,7 +171,7 @@ function PrivacyPage() {
           <li>Process orders, pickup, delivery and payment verification.</li>
           <li>Respond to repair, trade-in, sell and contact requests.</li>
           <li>Arrange inspections, assessments, repairs and follow-up contact.</li>
-          <li>Operate wishlists and keep your cart available on your device.</li>
+          <li>Operate wishlists and keep your basket available on your device.</li>
           <li>Provide the AI assistant and respond to your questions.</li>
           <li>Protect the website, prevent fraud or abuse, and troubleshoot faults.</li>
           <li>Record and evidence acceptance of the current Privacy Policy and Terms.</li>
@@ -374,7 +374,7 @@ function PrivacyPage() {
       <LegalSection id="storage" title="13. Cookies and local storage">
         <p>
           The website does not currently set advertising cookies. We use browser local storage for
-          the cart, the Supabase authentication session, and staff-side settings. Google Fonts and
+          the basket, the Supabase authentication session, and staff-side settings. Google Fonts and
           Unsplash may receive network requests when their resources load.
         </p>
         <p>

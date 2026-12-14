@@ -44,41 +44,89 @@ export function Footer() {
             </div>
 
             <Accordion type="multiple" className="w-full">
-              <AccordionItem value="about">
-                <AccordionTrigger className="text-sm font-semibold">About Us</AccordionTrigger>
+              <AccordionItem value="shop">
+                <AccordionTrigger className="text-sm font-semibold">Shop</AccordionTrigger>
                 <AccordionContent>
                   <ul className="space-y-2 text-sm">
-                    <li><Link to="/contact" className="text-muted-foreground">Contact us</Link></li>
-                    <li><Link to="/track-order" className="text-muted-foreground">Track an order</Link></li>
-                    <li><Link to="/track-repair" className="text-muted-foreground">Track a repair</Link></li>
+                    {categories.slice(0, 8).map((c) => (
+                      <li key={c.slug}>
+                        <Link
+                          to="/category/$slug"
+                          params={{ slug: c.slug }}
+                          className="text-muted-foreground"
+                        >
+                          {c.name}
+                        </Link>
+                      </li>
+                    ))}
                   </ul>
                 </AccordionContent>
               </AccordionItem>
-              <AccordionItem value="store">
-                <AccordionTrigger className="text-sm font-semibold">Store Locations</AccordionTrigger>
+              <AccordionItem value="help">
+                <AccordionTrigger className="text-sm font-semibold">Help</AccordionTrigger>
                 <AccordionContent>
-                  <p className="text-sm text-muted-foreground">
-                    {BUSINESS.address}, {BUSINESS.city}, {BUSINESS.country}
-                  </p>
-                  <p className="mt-2 text-xs text-muted-foreground">Hours: {BUSINESS.hours}</p>
+                  <ul className="space-y-2 text-sm">
+                    <li>
+                      <Link to="/track-order" className="text-muted-foreground">
+                        Track an order
+                      </Link>
+                    </li>
+                    <li>
+                      <Link to="/track-repair" className="text-muted-foreground">
+                        Track a repair
+                      </Link>
+                    </li>
+                    <li>
+                      <Link to="/login" className="text-muted-foreground">
+                        Sign in
+                      </Link>
+                    </li>
+                    <li>
+                      <Link to="/register" className="text-muted-foreground">
+                        Create account
+                      </Link>
+                    </li>
+                  </ul>
                 </AccordionContent>
               </AccordionItem>
               <AccordionItem value="policies">
                 <AccordionTrigger className="text-sm font-semibold">Policies</AccordionTrigger>
                 <AccordionContent>
                   <ul className="space-y-2 text-sm">
-                    <li><Link to="/privacy" className="text-muted-foreground">Privacy Policy</Link></li>
-                    <li><Link to="/terms" className="text-muted-foreground">Terms &amp; Conditions</Link></li>
-                    <li><Link to="/login" className="text-muted-foreground">Sign in</Link></li>
-                    <li><Link to="/register" className="text-muted-foreground">Create account</Link></li>
-                    {categories.slice(0, 4).map((c) => (
-                      <li key={c.slug}>
-                        <Link to="/category/$slug" params={{ slug: c.slug }} className="text-muted-foreground">
-                          {c.name}
-                        </Link>
-                      </li>
-                    ))}
+                    <li>
+                      <Link to="/privacy" className="text-muted-foreground">
+                        Privacy Policy
+                      </Link>
+                    </li>
+                    <li>
+                      <Link to="/terms" className="text-muted-foreground">
+                        Terms &amp; Conditions
+                      </Link>
+                    </li>
                   </ul>
+                </AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="about">
+                <AccordionTrigger className="text-sm font-semibold">
+                  About &amp; Contact
+                </AccordionTrigger>
+                <AccordionContent>
+                  <ul className="space-y-2 text-sm">
+                    <li>
+                      <Link to="/about" className="text-muted-foreground">
+                        About us
+                      </Link>
+                    </li>
+                    <li>
+                      <Link to="/contact" className="text-muted-foreground">
+                        Contact us
+                      </Link>
+                    </li>
+                  </ul>
+                  <p className="mt-3 text-sm text-muted-foreground">
+                    {BUSINESS.address}, {BUSINESS.city}, {BUSINESS.country}
+                  </p>
+                  <p className="mt-2 text-xs text-muted-foreground">Hours: {BUSINESS.hours}</p>
                 </AccordionContent>
               </AccordionItem>
             </Accordion>
@@ -94,8 +142,8 @@ export function Footer() {
                 </span>
               </div>
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-                {BUSINESS.tagline} Ghana's Premier E-Commerce Platform for Rare Tech Imports, Smart Innovations, and Fast Doorstep Delivery Across All 16 Regions. Professional mobile repairs, accessories and devices in{" "}
-                {BUSINESS.city}, {BUSINESS.country}.
+                {BUSINESS.tagline} Phones, accessories and repairs in {BUSINESS.city},{" "}
+                {BUSINESS.country}.
               </p>
               <div className="mt-4 space-y-2 text-sm text-muted-foreground">
                 <p className="flex items-start gap-2">
@@ -109,10 +157,29 @@ export function Footer() {
                   </a>
                 </p>
               </div>
+              <p className="mt-4 flex gap-4 text-sm">
+                <Link
+                  to="/about"
+                  className="text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  About us
+                </Link>
+                <Link
+                  to="/contact"
+                  className="text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  Contact us
+                </Link>
+              </p>
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                Opening hours: {BUSINESS.hours}
+              </p>
             </div>
 
             <nav aria-label="Explore">
-              <p className="text-xs font-semibold uppercase tracking-wider text-foreground">Explore</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-foreground">
+                Explore
+              </p>
               <ul className="mt-4 space-y-2.5 text-sm">
                 {NAV_LINKS.map((l) => (
                   <li key={l.label}>
@@ -135,7 +202,10 @@ export function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link to="/buy-sell" className="text-muted-foreground transition-colors hover:text-foreground">
+                  <Link
+                    to="/buy-sell"
+                    className="text-muted-foreground transition-colors hover:text-foreground"
+                  >
                     Buy &amp; Sell
                   </Link>
                 </li>
@@ -160,25 +230,72 @@ export function Footer() {
             </div>
 
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-foreground">Account & Support</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-foreground">Help</p>
               <ul className="mt-4 space-y-2.5 text-sm">
-                <li><Link to="/login" className="text-muted-foreground transition-colors hover:text-foreground">Sign in</Link></li>
-                <li><Link to="/register" className="text-muted-foreground transition-colors hover:text-foreground">Create account</Link></li>
-                <li><Link to="/track-repair" className="text-muted-foreground transition-colors hover:text-foreground">Track a repair</Link></li>
-                <li><Link to="/track-order" className="text-muted-foreground transition-colors hover:text-foreground">Track an order</Link></li>
-                <li><Link to="/contact" className="text-muted-foreground transition-colors hover:text-foreground">Contact us</Link></li>
-                <li><Link to="/privacy" className="text-muted-foreground transition-colors hover:text-foreground">Privacy Policy</Link></li>
-                <li><Link to="/terms" className="text-muted-foreground transition-colors hover:text-foreground">Terms &amp; Conditions</Link></li>
+                <li>
+                  <Link
+                    to="/track-order"
+                    className="text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    Track an order
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/track-repair"
+                    className="text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    Track a repair
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/login"
+                    className="text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    Sign in
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/register"
+                    className="text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    Create account
+                  </Link>
+                </li>
               </ul>
-              <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-                Opening hours: {BUSINESS.hours}
+              <p className="mt-6 text-xs font-semibold uppercase tracking-wider text-foreground">
+                Policies
               </p>
+              <ul className="mt-4 space-y-2.5 text-sm">
+                <li>
+                  <Link
+                    to="/privacy"
+                    className="text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    Privacy Policy
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/terms"
+                    className="text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    Terms &amp; Conditions
+                  </Link>
+                </li>
+              </ul>
             </div>
           </div>
 
           <div className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-border pt-4 text-xs text-muted-foreground md:mt-12 md:pt-6 sm:flex-row">
-            <p>© {new Date().getFullYear()} {BUSINESS.name}. All rights reserved.</p>
-            <p>{BUSINESS.city} · {BUSINESS.region} · {BUSINESS.country}</p>
+            <p>
+              © {new Date().getFullYear()} {BUSINESS.name}. All rights reserved.
+            </p>
+            <p>
+              {BUSINESS.city} · {BUSINESS.region} · {BUSINESS.country}
+            </p>
           </div>
         </div>
       </footer>

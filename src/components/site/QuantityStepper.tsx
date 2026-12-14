@@ -35,7 +35,7 @@ export function QuantityStepper({
         type="button"
         onClick={() => onChange(Math.max(0, value - 1))}
         disabled={value <= 0}
-        aria-label={value === 1 ? `Remove ${label} from cart` : `Decrease quantity for ${label}`}
+        aria-label={value === 1 ? `Remove ${label} from basket` : `Decrease quantity for ${label}`}
         className={cn(
           "grid h-full shrink-0 place-items-center text-muted-foreground transition-colors hover:bg-surface hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40",
           compact ? "w-7" : "w-10",

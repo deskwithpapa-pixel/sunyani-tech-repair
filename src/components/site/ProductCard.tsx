@@ -254,7 +254,7 @@ export function ProductCard({
                 className="flex h-8 flex-1 items-center justify-center gap-1 rounded-lg bg-brand-green/10 px-2 text-[10px] font-bold text-brand-green sm:h-9 sm:rounded-xl sm:text-xs"
               >
                 <Check className="size-3.5 sm:size-4" aria-hidden="true" />
-                Added to Cart
+                Added to Basket
               </span>
             ) : variant === "preorder" && outOfStock ? (
               <Link
@@ -282,11 +282,11 @@ export function ProductCard({
                     isPreorder: product.is_preorder,
                   });
                 }}
-                aria-label={`Add ${product.name} to cart`}
+                aria-label={`Add ${product.name} to basket`}
                 className="flex h-8 flex-1 items-center justify-center gap-1 rounded-lg bg-primary px-2 text-[10px] font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:h-9 sm:rounded-xl sm:text-xs"
               >
                 <ShoppingCart className="size-3.5 sm:size-4" />
-                Add to Cart
+                Add to Basket
               </button>
             )}
           </div>

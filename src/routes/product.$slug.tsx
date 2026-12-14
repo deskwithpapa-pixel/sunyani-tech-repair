@@ -323,7 +323,7 @@ function ProductPage() {
                       className="inline-flex h-11 items-center gap-2 rounded-xl bg-brand-green/10 px-4 text-sm font-semibold text-brand-green"
                     >
                       <Check className="size-4" aria-hidden="true" />
-                      Added to Cart
+                      Added to Basket
                     </span>
                     <QuantityStepper
                       value={cartItem.quantity}
@@ -341,7 +341,7 @@ function ProductPage() {
                     }}
                     className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                   >
-                    <ShoppingCart className="size-4" /> Add to cart
+                    <ShoppingCart className="size-4" /> Add to basket
                   </button>
                 )}
                 <button

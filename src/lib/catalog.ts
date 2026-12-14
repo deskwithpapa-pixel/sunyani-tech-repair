@@ -13,9 +13,7 @@ export type ProductWithCategory = DbProduct & {
 export const PRODUCT_IMAGE_BUCKET = "products";
 
 /** Supabase project URL (e.g. https://abc.supabase.co) — never a secret. */
-const SUPABASE_URL = (
-  import.meta.env["VITE_SUPABASE_URL"] ?? process.env["SUPABASE_URL"] ?? ""
-)
+const SUPABASE_URL = (import.meta.env["VITE_SUPABASE_URL"] ?? process.env["SUPABASE_URL"] ?? "")
   .trim()
   .replace(/\/+$/, "");
 
@@ -25,7 +23,9 @@ export const effectivePrice = (p: Pick<DbProduct, "price" | "sale_price" | "comp
   return p.price;
 };
 
-export const discountPercent = (p: Pick<DbProduct, "price" | "sale_price" | "compare_at_price">) => {
+export const discountPercent = (
+  p: Pick<DbProduct, "price" | "sale_price" | "compare_at_price">,
+) => {
   if (p.sale_price != null && p.sale_price < p.price) {
     return Math.round(((p.price - p.sale_price) / p.price) * 100);
   }
@@ -35,7 +35,9 @@ export const discountPercent = (p: Pick<DbProduct, "price" | "sale_price" | "com
   return 0;
 };
 
-export const getOriginalPrice = (p: Pick<DbProduct, "price" | "sale_price" | "compare_at_price">) => {
+export const getOriginalPrice = (
+  p: Pick<DbProduct, "price" | "sale_price" | "compare_at_price">,
+) => {
   if (p.sale_price != null && p.sale_price < p.price) return p.price;
   if (p.compare_at_price != null && p.compare_at_price > p.price) return p.compare_at_price;
   return null;
@@ -176,8 +178,10 @@ export const useCategoryOptions = () => {
     }
   }
 
+  // The built-in list is only a safety net for when the database cannot be reached.
+  // An empty database means "no categories yet", which must not bring back old ones.
   const categories: CategoryOption[] =
-    fromDb.length > 0
+    fromDb.length > 0 || !isError
       ? fromDb
       : FALLBACK_CATEGORIES.map((c) => ({
           id: null,

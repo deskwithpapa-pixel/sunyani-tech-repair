@@ -116,7 +116,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           })
           .filter((p) => p.quantity > 0);
         if (item && quantity <= 0) {
-          toast.success(`${item.name} removed from your cart`);
+          toast.success(`${item.name} removed from your basket`);
         }
         commit(next);
       },
@@ -124,7 +124,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         const item = itemsRef.current.find((p) => p.productId === productId);
         const next = itemsRef.current.filter((p) => p.productId !== productId);
         if (item) {
-          toast.success(`${item.name} removed from your cart`);
+          toast.success(`${item.name} removed from your basket`);
         }
         commit(next);
       },

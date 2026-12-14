@@ -32,7 +32,7 @@ const NAV: { to: string; label: string; icon: typeof Package; perm?: Permission 
   { to: "/admin/reviews", label: "Reviews", icon: Star, perm: "manage_reviews" },
   { to: "/admin/messages", label: "Messages", icon: Mail, perm: "manage_messages" },
   { to: "/admin/reports", label: "Reports", icon: BarChart3, perm: "view_reports" },
-  { to: "/admin/activity", label: "Activity log", icon: History, perm: "view_reports" },
+  { to: "/admin/activity", label: "Activity log", icon: History, perm: "manage_admins" },
   { to: "/admin/settings", label: "Settings", icon: Settings, perm: "view_reports" },
 ];
 

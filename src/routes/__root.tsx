@@ -8,13 +8,12 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AnnouncementBar, Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { ChatWidget } from "@/components/site/ChatWidget";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth";
 import { CartProvider } from "@/lib/cart";
@@ -74,6 +73,25 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
         </div>
       </div>
     </div>
+  );
+}
+
+const ChatWidget = lazy(() =>
+  import("@/components/site/ChatWidget").then((m) => ({ default: m.ChatWidget })),
+);
+
+/** Loads the chat bubble after the page is ready so it never slows the first view. */
+function LazyChat() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setReady(true), 2500);
+    return () => window.clearTimeout(t);
+  }, []);
+  if (!ready) return null;
+  return (
+    <Suspense fallback={null}>
+      <ChatWidget />
+    </Suspense>
   );
 }
 
@@ -169,7 +187,7 @@ function RootComponent() {
             </main>
             <Footer />
           </div>
-          <ChatWidget />
+          <LazyChat />
           <Toaster />
         </CartProvider>
       </AuthProvider>

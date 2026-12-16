@@ -36,7 +36,7 @@ export type NavLink = {
 
 export const NAV_LINKS: NavLink[] = [
   { to: "/", label: "Home" },
-  { to: "/category/$slug", label: "Smartphones", params: { slug: "smartphones" } },
+  { to: "/shop", label: "Shop" },
   { to: "/accessories", label: "Accessories" },
   { to: "/services", label: "Services" },
   { to: "/deals", label: "Deals", hot: true },

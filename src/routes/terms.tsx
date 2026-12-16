@@ -161,14 +161,16 @@ function TermsPage() {
 
       <LegalSection id="delivery" title="7. Delivery and pickup">
         <p>
-          The website currently offers store pickup, Sunyani delivery, Accra delivery and nationwide dispatch.
-          Current website rates are:
+          The website currently offers store pickup, Sunyani delivery, Accra delivery and nationwide
+          dispatch. Current website rates are:
         </p>
         <ul>
           <li>Store pickup — free.</li>
           <li>Sunyani delivery — GH₵20, free on orders from GH₵350.</li>
           <li>Accra delivery — GH₵20, free on orders from GH₵350.</li>
-          <li>Nationwide dispatch — the fee is calculated and confirmed with you after you order.</li>
+          <li>
+            Nationwide dispatch — the fee is calculated and confirmed with you after you order.
+          </li>
         </ul>
         <p>
           Delivery estimates shown on the website are not a guarantee. Risk and responsibility for
@@ -230,9 +232,8 @@ function TermsPage() {
           warranty coverage must be confirmed in the final Terms.
         </p>
         <p>
-          The website refers to a repair warranty, but no warranty duration, coverage or exclusion
-          terms are currently published. Do not rely on a specific warranty period until it is
-          confirmed in writing.
+          Any warranty on a repair is confirmed in writing at the shop when you book the repair.
+          Please ask about the warranty before you approve the work.
         </p>
         <ConfirmationNote>
           Confirm the repair warranty duration, what is covered, what is excluded, how repeat faults
@@ -274,8 +275,8 @@ function TermsPage() {
 
       <LegalSection id="intellectual-property" title="13. Intellectual property">
         <p>
-          The iAURA name, branding, website design, text and other content are owned by or
-          licensed to the business. You may view the website for personal use, but you may not copy,
+          The iAURA name, branding, website design, text and other content are owned by or licensed
+          to the business. You may view the website for personal use, but you may not copy,
           reproduce or redistribute its content for commercial purposes without permission.
         </p>
         <p>
@@ -299,9 +300,9 @@ function TermsPage() {
 
       <LegalSection id="liability" title="15. Liability">
         <p>
-          To the maximum extent permitted by applicable law, iAURA is not liable for indirect
-          or consequential loss, loss of profit, loss of opportunity, or loss of data arising from
-          your use of the website or services. Nothing in these Terms excludes liability that cannot
+          To the maximum extent permitted by applicable law, iAURA is not liable for indirect or
+          consequential loss, loss of profit, loss of opportunity, or loss of data arising from your
+          use of the website or services. Nothing in these Terms excludes liability that cannot
           lawfully be excluded, including liability for fraud or for death or personal injury caused
           by negligence.
         </p>

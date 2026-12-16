@@ -51,13 +51,15 @@ export function LegalPage({
             </div>
           </div>
 
-          <p className="mt-6 rounded-2xl border border-dashed border-amber-300/70 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-950">
-            <span className="font-semibold">Draft for business and legal review.</span> This page
-            describes the current iAURA website and its verified integrations. Items marked
-            <span className="font-semibold"> “Business confirmation required”</span> must be
-            verified before publication. This page is not legal advice and does not certify legal
-            compliance.
-          </p>
+          {import.meta.env.DEV && (
+            <p className="mt-6 rounded-2xl border border-dashed border-amber-300/70 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-950">
+              <span className="font-semibold">Draft for business and legal review.</span> This page
+              describes the current iAURA website and its verified integrations. Items marked
+              <span className="font-semibold"> “Business confirmation required”</span> must be
+              verified before publication. This page is not legal advice and does not certify legal
+              compliance.
+            </p>
+          )}
         </Container>
       </div>
 
@@ -124,6 +126,8 @@ export function LegalSection({
 }
 
 export function ConfirmationNote({ children }: { children: ReactNode }) {
+  // Owner reminder: visible while developing on localhost, hidden on the live site.
+  if (!import.meta.env.DEV) return null;
   return (
     <p className="rounded-xl border border-dashed border-amber-300/70 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-950">
       <span className="font-semibold">Business confirmation required:</span> {children}

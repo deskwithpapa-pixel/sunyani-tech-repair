@@ -27,7 +27,10 @@ function AboutPage() {
       <div className="border-b border-border bg-surface">
         <Container className="py-12 sm:py-16">
           <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground">
-            <Link to="/" className="hover:text-foreground">Home</Link> <span aria-hidden="true">/</span> About
+            <Link to="/" className="hover:text-foreground">
+              Home
+            </Link>{" "}
+            <span aria-hidden="true">/</span> About
           </nav>
           <h1 className="mt-3 font-display text-3xl font-extrabold sm:text-4xl">About iAURA</h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
@@ -65,14 +68,23 @@ function AboutPage() {
         />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            ["Professional phone repairs", "Screens, batteries, charging ports, water damage and diagnostics."],
-            ["Phone accessories", "Chargers, cables, cases, screen protectors, earbuds and power banks."],
+            [
+              "Professional phone repairs",
+              "Screens, batteries, charging ports, water damage and diagnostics.",
+            ],
+            [
+              "Phone accessories",
+              "Chargers, cables, cases, screen protectors, earbuds and power banks.",
+            ],
             ["Devices", "Smartphones and smartwatches, checked before they reach you."],
             ["Trade-in (coming soon)", "Put the value of your old device toward your next one."],
             ["Buy & sell (coming soon)", "A safer way to sell a used device through iAURA."],
-            ["Online ordering (coming soon)", "Basket, checkout and order tracking are in development."],
+            ["Online ordering", "Add to your basket, check out and track your order."],
           ].map(([t, d]) => (
-            <div key={t} className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-card)]">
+            <div
+              key={t}
+              className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-card)]"
+            >
               <h3 className="text-base font-semibold">{t}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{d}</p>
             </div>
@@ -81,20 +93,7 @@ function AboutPage() {
       </Section>
 
       <Section>
-        <div className="grid gap-8 lg:grid-cols-2">
-          <div>
-            <h2 className="text-xl font-bold">Our story</h2>
-            <div className="mt-4 space-y-4 rounded-2xl border border-dashed border-border bg-surface p-6 text-sm leading-relaxed text-muted-foreground">
-              <p>
-                <span className="font-semibold text-foreground">Placeholder:</span> the founding
-                story, the year the business started, and the team behind iAURA will be
-                published here once confirmed.
-              </p>
-              <p>
-                Nothing about the company's history, size or achievements has been invented.
-              </p>
-            </div>
-          </div>
+        <div className="max-w-xl">
           <div>
             <h2 className="text-xl font-bold">Visit us</h2>
             <div className="mt-4 rounded-2xl border border-border bg-card p-6 text-sm shadow-[var(--shadow-card)]">
@@ -110,8 +109,8 @@ function AboutPage() {
             </div>
             <div className="mt-4">
               <PlaceholderNote>
-                Business registration details, certifications and team profiles are left blank
-                until verified information is provided.
+                Business registration details, certifications and team profiles are left blank until
+                verified information is provided.
               </PlaceholderNote>
             </div>
           </div>

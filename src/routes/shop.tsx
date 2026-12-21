@@ -7,9 +7,7 @@ import { useCategoryOptions } from "@/lib/catalog";
 
 export const Route = createFileRoute("/shop")({
   validateSearch: (search: Record<string, unknown>): { q?: string; category?: string } => ({
-    ...(typeof search["q"] === "string" && search["q"]
-      ? { q: search["q"].slice(0, 80) }
-      : {}),
+    ...(typeof search["q"] === "string" && search["q"] ? { q: search["q"].slice(0, 80) } : {}),
     ...(typeof search["category"] === "string" && search["category"]
       ? { category: search["category"].slice(0, 80) }
       : {}),
@@ -20,12 +18,12 @@ export const Route = createFileRoute("/shop")({
       {
         name: "description",
         content:
-          "Browse smartphones, chargers, cables, cases, screen protectors, earbuds, power banks and smartwatches at iAURA in Sunyani, Ghana.",
+          "Browse phones, accessories, electronics and everyday products at iAURA, a Ghanaian online shop based in Sunyani.",
       },
       { property: "og:title", content: "Shop | iAURA" },
       {
         property: "og:description",
-        content: "Phones, accessories and mobile technology from iAURA, Sunyani.",
+        content: "Phones, accessories, electronics and everyday products from iAURA, Sunyani.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -65,17 +63,22 @@ function ShopPage() {
     <div className="py-10 sm:py-14">
       <Container>
         <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground">
-          <Link to="/" className="hover:text-foreground">Home</Link> <span aria-hidden="true">/</span> Shop
+          <Link to="/" className="hover:text-foreground">
+            Home
+          </Link>{" "}
+          <span aria-hidden="true">/</span> Shop
         </nav>
         <h1 className="mt-3 font-display text-3xl font-extrabold sm:text-4xl">Shop</h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Phones, accessories and mobile technology from iAURA.
+          Phones, accessories, electronics and everyday products from iAURA.
         </p>
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <label htmlFor="shop-search" className="sr-only">Search products</label>
+            <label htmlFor="shop-search" className="sr-only">
+              Search products
+            </label>
             <input
               id="shop-search"
               type="search"
@@ -88,7 +91,9 @@ function ShopPage() {
           </div>
           <div className="relative">
             <SlidersHorizontal className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <label htmlFor="shop-category" className="sr-only">Filter by category</label>
+            <label htmlFor="shop-category" className="sr-only">
+              Filter by category
+            </label>
             <select
               id="shop-category"
               value={category}
@@ -106,7 +111,9 @@ function ShopPage() {
             >
               <option value="all">All categories</option>
               {categories.map((c) => (
-                <option key={c.slug} value={c.slug}>{c.name}</option>
+                <option key={c.slug} value={c.slug}>
+                  {c.name}
+                </option>
               ))}
             </select>
           </div>

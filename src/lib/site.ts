@@ -38,7 +38,6 @@ export const NAV_LINKS: NavLink[] = [
   { to: "/", label: "Home" },
   { to: "/shop", label: "Shop" },
   { to: "/accessories", label: "Accessories" },
-  { to: "/services", label: "Services" },
   { to: "/deals", label: "Deals", hot: true },
   { to: "/originals", label: "Originals", premium: true },
   { to: "/pre-order", label: "Pre-orders", hot: true },
@@ -46,6 +45,7 @@ export const NAV_LINKS: NavLink[] = [
 
 /** Secondary links kept reachable from the footer / mobile menu. */
 export const SECONDARY_NAV: NavLink[] = [
+  { to: "/services", label: "Services" },
   { to: "/blog", label: "Blog" },
   { to: "/about", label: "About" },
   { to: "/wishlist", label: "Wishlist" },

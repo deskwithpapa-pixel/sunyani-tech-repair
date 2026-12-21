@@ -322,7 +322,7 @@ export function Hero() {
           </div>
         </Slide>
 
-        <Slide index={1} total={TOTAL} active={index === 1} background={BG_REPAIR}>
+        <Slide index={3} total={TOTAL} active={index === 3} background={BG_REPAIR}>
           <TextSlide
             eyebrow="Repairs"
             title="Cracked screen?"
@@ -362,7 +362,7 @@ export function Hero() {
           />
         </Slide>
 
-        <Slide index={3} total={TOTAL} active={index === 3} background={BG_DELIVERY}>
+        <Slide index={1} total={TOTAL} active={index === 1} background={BG_DELIVERY}>
           <TextSlide
             eyebrow="Delivery"
             title="From our shop"

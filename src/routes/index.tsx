@@ -4,7 +4,6 @@ import {
   Cable,
   Headphones,
   Headset,
-  MessageCircle,
   Package,
   ShieldCheck,
   Smartphone,
@@ -15,7 +14,7 @@ import {
 import { Section, SectionHeading } from "@/components/site/Section";
 import { Hero } from "@/components/site/Hero";
 import { ProductGrid } from "@/components/site/ProductGrid";
-import { BRANDS, BUSINESS, SERVICES, whatsappLink } from "@/lib/site";
+import { BUSINESS, SERVICES } from "@/lib/site";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -24,12 +23,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "iAURA in Sunyani, Ghana: phones, chargers, cases, earbuds, power banks, smartwatches and accessories, plus professional phone repairs. Shop Smarter, Live Better.",
+          "iAURA is a Ghanaian online shop based in Sunyani: phones, accessories, electronics and everyday products, delivered to you. Shop Smarter, Live Better.",
       },
       { property: "og:title", content: "iAURA — Shop Smarter, Live Better." },
       {
         property: "og:description",
-        content: "Phones, accessories and professional phone repairs in Sunyani, Ghana.",
+        content:
+          "Phones, accessories, electronics and everyday products from iAURA, Sunyani, Ghana.",
       },
     ],
   }),
@@ -104,8 +104,8 @@ function TrustStrip() {
     },
     {
       icon: ShieldCheck,
-      title: "Repair warranty",
-      text: <>Cover confirmed with you at drop-off</>,
+      title: "Track your order",
+      text: <>Follow every order online, any time</>,
     },
     { icon: Headset, title: "Mon–Sat support", text: <>{BUSINESS.hours}</> },
   ];
@@ -158,9 +158,9 @@ function HomePage() {
       {/* Services */}
       <Section className="hidden md:block">
         <SectionHeading
-          eyebrow="What we do"
-          title="Services built around your device"
-          description="Repairs, accessories and devices — handled by one team in Sunyani."
+          eyebrow="Also from iAURA"
+          title="More ways we can help"
+          description="Accessories, devices, trade-in and phone repairs — handled by one team in Sunyani."
         />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {SERVICES.map((s) => {
@@ -185,59 +185,6 @@ function HomePage() {
               </Link>
             );
           })}
-        </div>
-      </Section>
-
-      {/* Repair CTA */}
-      <Section className="hidden md:block">
-        <div className="brand-gradient overflow-hidden rounded-3xl px-6 py-12 text-primary-foreground sm:px-12">
-          <div className="flex flex-col items-start gap-8 lg:flex-row lg:items-center lg:justify-between">
-            <div className="max-w-xl">
-              <h2 className="text-2xl font-bold text-balance sm:text-3xl">
-                Cracked screen? Battery fading? Book a repair.
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed opacity-90 sm:text-base">
-                Tell us the device and the issue. We'll confirm the assessment and timeline before
-                any work starts. No payment is taken online.
-              </p>
-            </div>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Link
-                to="/repairs"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-background px-6 py-3.5 text-sm font-semibold text-foreground"
-              >
-                Book a Repair <ArrowRight className="size-4" />
-              </Link>
-              <a
-                href={whatsappLink("Hello iAURA, I'd like to book a phone repair.")}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-green px-6 py-3.5 text-sm font-semibold text-brand-green-foreground"
-              >
-                <MessageCircle className="size-4" /> WhatsApp us
-              </a>
-            </div>
-          </div>
-        </div>
-      </Section>
-
-      {/* Brands */}
-      <Section muted className="hidden md:block">
-        <SectionHeading
-          align="center"
-          eyebrow="Devices"
-          title="Brands we support"
-          description="Common brands we work with. Brand names are used for identification only — iAURA is an independent repair service."
-        />
-        <div className="flex flex-wrap justify-center gap-2.5">
-          {BRANDS.map((b) => (
-            <span
-              key={b}
-              className="rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold text-muted-foreground"
-            >
-              {b}
-            </span>
-          ))}
         </div>
       </Section>
 

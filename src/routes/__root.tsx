@@ -127,7 +127,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@type": "LocalBusiness",
           name: "iAURA",
           description:
-            "Phone repairs, accessories and devices in Sunyani, Ghana.",
+            "Ghanaian online shopping platform in Sunyani: phones, accessories, electronics and everyday products.",
           telephone: "+233595061092",
           address: {
             "@type": "PostalAddress",

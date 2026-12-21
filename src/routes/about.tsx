@@ -5,16 +5,17 @@ import { BUSINESS } from "@/lib/site";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About iAURA — Mobile Technology in Sunyani, Ghana" },
+      { title: "About iAURA — Shop Smarter, Live Better | Sunyani, Ghana" },
       {
         name: "description",
         content:
-          "iAURA is a mobile technology business in Sunyani, Ghana, offering phone repairs, accessories and devices. Learn about our mission and vision.",
+          "iAURA is an emerging Ghanaian e-commerce brand based in Sunyani, offering phones, accessories and repairs. Read our story.",
       },
       { property: "og:title", content: "About iAURA" },
       {
         property: "og:description",
-        content: "A mobile technology business built in Sunyani, Ghana. Shop Smarter, Live Better.",
+        content:
+          "An emerging Ghanaian e-commerce brand based in Sunyani. Shop Smarter, Live Better.",
       },
     ],
   }),
@@ -34,27 +35,40 @@ function AboutPage() {
           </nav>
           <h1 className="mt-3 font-display text-3xl font-extrabold sm:text-4xl">About iAURA</h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            {BUSINESS.name} is a mobile technology business based {BUSINESS.address.toLowerCase()}.
-            We repair phones, supply accessories and devices, and are building toward a wider
-            technology service for Ghana.
+            iAURA is an emerging Ghanaian e-commerce brand built around a simple idea: making
+            shopping smarter, easier and more convenient for everyone.
           </p>
         </Container>
       </div>
 
       <Section>
-        <div className="grid gap-8 lg:grid-cols-2">
-          <div className="rounded-2xl border border-border bg-card p-8 shadow-[var(--shadow-card)]">
-            <h2 className="text-xl font-bold">Our mission</h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              To give people in {BUSINESS.city} a dependable place for their mobile technology —
-              honest repairs, accessories that last, and clear advice, without the guesswork.
+        <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-card p-8 shadow-[var(--shadow-card)]">
+          <h2 className="text-xl font-bold">Our story</h2>
+          <div className="mt-4 space-y-4 text-sm leading-relaxed text-muted-foreground">
+            <p>
+              Our journey began with an interest in mobile technology, accessories and providing
+              solutions to everyday customer needs. As our vision developed, we recognised an
+              opportunity to build something bigger than a traditional technology-focused business.
             </p>
-          </div>
-          <div className="rounded-2xl border border-border bg-card p-8 shadow-[var(--shadow-card)]">
-            <h2 className="text-xl font-bold">Our vision</h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              To build iAURA into a trusted Ghanaian mobile technology brand, and in time a
-              nationwide technology marketplace serving customers across the country.
+            <p>
+              We envisioned a shopping platform where customers could discover different products,
+              explore their options and shop conveniently from one place. That vision became iAURA.
+            </p>
+            <p>
+              Today, we are building iAURA into a modern online shopping destination with ambitions
+              to serve customers across Ghana and beyond.
+            </p>
+            <p>
+              We believe shopping should be convenient, accessible, transparent and enjoyable. Every
+              product, service and customer interaction should contribute to a better shopping
+              experience.
+            </p>
+            <p>
+              Our ambition is not simply to sell products. It is to build a trusted brand that makes
+              everyday shopping better.
+            </p>
+            <p className="font-semibold text-foreground">
+              Our promise is simple: Shop Smarter, Live Better.
             </p>
           </div>
         </div>

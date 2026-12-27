@@ -22,7 +22,7 @@ function Inventory() {
   const items = useQuery({
     queryKey: ["admin", "inventory"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("products").select("id, name, sku, stock_quantity, status").neq("status", "archived").order("stock_quantity").limit(1000);
+      const { data, error } = await supabase.from("products").select("id, name, sku, stock_quantity, status").eq("fulfilment_type", "own_stock").neq("status", "archived").order("stock_quantity").limit(1000);
       if (error) throw error;
       return data;
     },

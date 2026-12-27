@@ -17,6 +17,16 @@ const SUPABASE_URL = (import.meta.env["VITE_SUPABASE_URL"] ?? process.env["SUPAB
   .trim()
   .replace(/\/+$/, "");
 
+/** Most a customer can order at once for a supplier-fulfilled product (no stock is held). */
+export const SUPPLIER_ORDER_LIMIT = 10;
+
+export const isSupplierProduct = (p: Pick<DbProduct, "fulfilment_type">) =>
+  p.fulfilment_type === "supplier";
+
+/** How many a customer can add to the basket: stock for own items, a fixed limit for supplier items. */
+export const availableQuantity = (p: Pick<DbProduct, "fulfilment_type" | "stock_quantity">) =>
+  isSupplierProduct(p) ? SUPPLIER_ORDER_LIMIT : Math.max(0, p.stock_quantity);
+
 export const effectivePrice = (p: Pick<DbProduct, "price" | "sale_price" | "compare_at_price">) => {
   if (p.sale_price != null && p.sale_price < p.price) return p.sale_price;
   if (p.compare_at_price != null && p.compare_at_price > p.price) return p.price;
@@ -246,7 +256,7 @@ export const productsQuery = (filters: ProductFilters = {}) =>
       if (filters.brand) q = q.eq("brand", filters.brand);
       if (filters.minPrice != null) q = q.gte("price", filters.minPrice);
       if (filters.maxPrice != null) q = q.lte("price", filters.maxPrice);
-      if (filters.inStockOnly) q = q.gt("stock_quantity", 0);
+      if (filters.inStockOnly) q = q.or("stock_quantity.gt.0,fulfilment_type.eq.supplier");
       if (filters.featured) q = q.eq("is_featured", true);
       if (filters.flashDeal) q = q.eq("is_flash_deal", true);
       if (filters.isPreorder) q = q.eq("is_preorder", true);

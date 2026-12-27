@@ -22,6 +22,7 @@ import {
   productImage,
   productImages,
   type DbProduct,
+  availableQuantity,
 } from "@/lib/catalog";
 import { formatGHS } from "@/lib/site";
 import { ProductImage } from "@/components/site/ProductImage";
@@ -47,7 +48,7 @@ export function ProductCard({
   const images = productImages(product);
   const [activeImage, setActiveImage] = useState(0);
   const image = images[activeImage] ?? productImage(product);
-  const outOfStock = product.stock_quantity <= 0;
+  const outOfStock = availableQuantity(product) <= 0;
   const cartItem = cart.items.find((item) => item.productId === product.id);
   const gallery = images.length > 1;
   const [paused, setPaused] = useState(false);
@@ -100,7 +101,8 @@ export function ProductCard({
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-shadow duration-200 hover:shadow-[var(--shadow-lift)] md:rounded-2xl md:shadow-[var(--shadow-card)]">
+      className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-shadow duration-200 hover:shadow-[var(--shadow-lift)] md:rounded-2xl md:shadow-[var(--shadow-card)]"
+    >
       <div className="relative aspect-square overflow-hidden bg-surface">
         <Link
           to="/product/$slug"
@@ -278,7 +280,7 @@ export function ProductCard({
                     price,
                     originalPrice: discount > 0 ? originalPrice : null,
                     image,
-                    stock: product.stock_quantity,
+                    stock: availableQuantity(product),
                     isPreorder: product.is_preorder,
                   });
                 }}

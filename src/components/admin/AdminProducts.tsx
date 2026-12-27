@@ -19,7 +19,7 @@ type ListingFilter = "" | "preorder" | "originals";
 
 const slugify = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
-const empty = { name: "", slug: "", sku: "", category_id: "", brand: "", description: "", price: "", sale_price: "", stock_quantity: "0", images: [] as string[], status: "draft" as Status, is_featured: false, is_flash_deal: false, is_preorder: false, is_original: false, flash_deal_ends_at: "" };
+const empty = { name: "", slug: "", sku: "", category_id: "", brand: "", description: "", price: "", sale_price: "", stock_quantity: "0", images: [] as string[], status: "draft" as Status, is_featured: false, is_flash_deal: false, is_preorder: false, is_original: false, flash_deal_ends_at: "", fulfilment_type: "own_stock" as "own_stock" | "supplier", supplier_name: "", supplier_phone: "", cost_price: "" };
 type Form = typeof empty;
 
 const toForm = (p: Product): Form => ({
@@ -28,6 +28,8 @@ const toForm = (p: Product): Form => ({
   images: (p.images ?? []) as string[], status: p.status, is_featured: p.is_featured, is_flash_deal: p.is_flash_deal,
   is_preorder: p.is_preorder, is_original: p.is_original,
   flash_deal_ends_at: p.flash_deal_ends_at ? p.flash_deal_ends_at.slice(0, 16) : "",
+  fulfilment_type: p.fulfilment_type === "supplier" ? "supplier" : "own_stock",
+  supplier_name: "", supplier_phone: "", cost_price: "",
 });
 
 export function AdminProducts() {
@@ -46,6 +48,18 @@ export function AdminProducts() {
       return data;
     },
   });
+  const openEdit = async (p: Product) => {
+    const form = toForm(p);
+    if (p.fulfilment_type === "supplier") {
+      const { data } = await supabase.from("product_suppliers").select("supplier_name, supplier_phone, cost_price").eq("product_id", p.id).maybeSingle();
+      if (data) {
+        form.supplier_name = data.supplier_name ?? "";
+        form.supplier_phone = data.supplier_phone ?? "";
+        form.cost_price = data.cost_price == null ? "" : String(data.cost_price);
+      }
+    }
+    setEditing({ id: p.id, form });
+  };
   const categories = useQuery({
     queryKey: ["admin", "categories"],
     queryFn: async () => {
@@ -69,6 +83,12 @@ export function AdminProducts() {
       if (!Number.isFinite(price) || price < 0) throw new Error("Enter a valid price");
       if (sale !== null && (!Number.isFinite(sale) || sale < 0 || sale >= price)) throw new Error("Sale price must be lower than the price");
       if (!Number.isInteger(stock) || stock < 0) throw new Error("Enter a valid stock quantity");
+      const isSupplier = form.fulfilment_type === "supplier";
+      const cost = form.cost_price.trim() ? Number(form.cost_price) : null;
+      if (isSupplier) {
+        if (!form.supplier_name.trim()) throw new Error("Enter the supplier name");
+        if (cost === null || !Number.isFinite(cost) || cost < 0) throw new Error("Enter the price you pay the supplier");
+      }
       const row = {
         name: form.name.trim(), slug: slugify(form.slug || form.name), sku: form.sku.trim() || null,
         category_id: form.category_id || null, brand: form.brand.trim() || null,         description: form.description.trim() || null,
@@ -76,10 +96,27 @@ export function AdminProducts() {
         images: form.images,
         status: form.status, is_featured: form.is_featured, is_flash_deal: form.is_flash_deal,
         is_preorder: form.is_preorder, is_original: form.is_original,
+        fulfilment_type: form.fulfilment_type,
         flash_deal_ends_at: form.is_flash_deal && form.flash_deal_ends_at ? new Date(form.flash_deal_ends_at).toISOString() : null,
       };
-      const { error } = id ? await supabase.from("products").update(row).eq("id", id) : await supabase.from("products").insert({ ...row, specifications: {} });
-      if (error) throw error;
+      let productId = id;
+      if (id) {
+        const { error } = await supabase.from("products").update(row).eq("id", id);
+        if (error) throw error;
+      } else {
+        const { data, error } = await supabase.from("products").insert({ ...row, specifications: {} }).select("id").single();
+        if (error) throw error;
+        productId = data.id;
+      }
+      if (isSupplier && productId) {
+        const { error } = await supabase.from("product_suppliers").upsert({
+          product_id: productId,
+          supplier_name: form.supplier_name.trim(),
+          supplier_phone: form.supplier_phone.trim() || null,
+          cost_price: cost,
+        });
+        if (error) throw error;
+      }
     },
     onSuccess: () => {
       toast.success("Product saved");
@@ -159,7 +196,31 @@ export function AdminProducts() {
           {text("price", "Price (GH₵) *", { type: "number", min: 0, step: "0.01" })}
           {text("sale_price", "Sale price (GH₵)", { type: "number", min: 0, step: "0.01" })}
           {text("stock_quantity", "Stock quantity *", { type: "number", min: 0, step: 1 })}
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label htmlFor="fulfilment_type">Who fulfils this product?</Label>
+            <select id="fulfilment_type" value={f.fulfilment_type} onChange={(e) => set("fulfilment_type", e.target.value as Form["fulfilment_type"])} className="h-10 w-full rounded-md border bg-background px-3 text-sm">
+              <option value="own_stock">We hold the stock (stock quantity is used)</option>
+              <option value="supplier">A supplier fulfils it (no stock needed)</option>
+            </select>
+          </div>
         </div>
+        {f.fulfilment_type === "supplier" && (
+          <div className="space-y-3 rounded-xl border border-dashed p-4">
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Private: customers never see the supplier or your cost price. Customers order and pay on iAURA, and each order creates a supplier job under Orders.
+            </p>
+            <div className="grid gap-4 sm:grid-cols-3">
+              {text("supplier_name", "Supplier name *")}
+              {text("supplier_phone", "Supplier phone / WhatsApp")}
+              {text("cost_price", "Price you pay the supplier (GH₵) *", { type: "number", min: 0, step: "0.01" })}
+            </div>
+            {f.cost_price.trim() && Number.isFinite(Number(f.cost_price)) && Number.isFinite(Number(f.sale_price.trim() || f.price)) && (
+              <p className="text-sm">
+                Your margin per item: <strong>{formatGHS(Number(f.sale_price.trim() || f.price) - Number(f.cost_price))}</strong>
+              </p>
+            )}
+          </div>
+        )}
         <div className="space-y-1.5"><Label htmlFor="description">Description</Label><Textarea id="description" rows={4} value={f.description} onChange={(e) => set("description", e.target.value)} /></div>
         <div className="space-y-3">
           <Label>Product images</Label>
@@ -317,10 +378,10 @@ export function AdminProducts() {
                     ) : null}
                   </td>
                   <td className="p-3">{p.sale_price != null ? <><b>{formatGHS(Number(p.sale_price))}</b> <s className="text-xs text-muted-foreground">{formatGHS(Number(p.price))}</s></> : formatGHS(Number(p.price))}</td>
-                  <td className={`p-3 ${p.stock_quantity <= 3 ? "font-semibold text-destructive" : ""}`}>{p.stock_quantity}</td>
+                  <td className={`p-3 ${p.fulfilment_type !== "supplier" && p.stock_quantity <= 3 ? "font-semibold text-destructive" : ""}`}>{p.fulfilment_type === "supplier" ? "Supplier" : p.stock_quantity}</td>
                   <td className="p-3 capitalize">{p.status}</td>
                   <td className="p-3 text-right whitespace-nowrap">
-                    <Button size="icon" variant="ghost" aria-label={`Edit ${p.name}`} onClick={() => setEditing({ id: p.id, form: toForm(p) })}><Pencil className="h-4 w-4" /></Button>
+                    <Button size="icon" variant="ghost" aria-label={`Edit ${p.name}`} onClick={() => void openEdit(p)}><Pencil className="h-4 w-4" /></Button>
                     {p.status !== "archived" && <Button size="icon" variant="ghost" aria-label={`Archive ${p.name}`} onClick={() => confirm(`Archive ${p.name}?`) && remove.mutate(p.id)}><Trash2 className="h-4 w-4" /></Button>}
                   </td>
                 </tr>

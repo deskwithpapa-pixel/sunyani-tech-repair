@@ -14,6 +14,7 @@ import {
   getOriginalPrice,
   productImage,
   wishlistQuery,
+  availableQuantity,
 } from "@/lib/catalog";
 import { formatGHS } from "@/lib/site";
 
@@ -40,9 +41,13 @@ function WishlistPage() {
   const { user } = useAuth();
   const cart = useCart();
   const queryClient = useQueryClient();
-  const { data: items, isPending, isError, isFetching, refetch } = useQuery(
-    wishlistQuery(user?.id ?? null),
-  );
+  const {
+    data: items,
+    isPending,
+    isError,
+    isFetching,
+    refetch,
+  } = useQuery(wishlistQuery(user?.id ?? null));
 
   const removeItem = useMutation({
     mutationFn: async (productId: string) => {
@@ -67,8 +72,10 @@ function WishlistPage() {
   });
 
   const saved = (items ?? []).filter((i) => i.products?.status === "active");
-  const outOfStockCount = saved.filter((i) => (i.products?.stock_quantity ?? 0) <= 0).length;
-  const available = saved.filter((i) => (i.products?.stock_quantity ?? 0) > 0);
+  const outOfStockCount = saved.filter(
+    (i) => (i.products ? availableQuantity(i.products) : 0) <= 0,
+  ).length;
+  const available = saved.filter((i) => (i.products ? availableQuantity(i.products) : 0) > 0);
   const unavailableCount = (items?.length ?? 0) - saved.length;
   const total = available.reduce((sum, i) => sum + effectivePrice(i.products!), 0);
 
@@ -76,7 +83,7 @@ function WishlistPage() {
     for (const item of available) {
       const p = item.products!;
       const inCart = cart.items.find((cartItem) => cartItem.productId === p.id);
-      if ((inCart?.quantity ?? 0) >= p.stock_quantity) continue;
+      if ((inCart?.quantity ?? 0) >= availableQuantity(p)) continue;
       cart.add(
         {
           productId: p.id,
@@ -85,7 +92,7 @@ function WishlistPage() {
           price: effectivePrice(p),
           originalPrice: getOriginalPrice(p),
           image: productImage(p),
-          stock: p.stock_quantity,
+          stock: availableQuantity(p),
         },
         1,
       );
@@ -235,7 +242,7 @@ function WishlistPage() {
                 const price = effectivePrice(p);
                 const discount = discountPercent(p);
                 const image = productImage(p);
-                const outOfStock = p.stock_quantity <= 0;
+                const outOfStock = availableQuantity(p) <= 0;
 
                 return (
                   <li
@@ -293,7 +300,7 @@ function WishlistPage() {
                               price,
                               originalPrice: discount > 0 ? getOriginalPrice(p) : null,
                               image,
-                              stock: p.stock_quantity,
+                              stock: availableQuantity(p),
                             });
                           }}
                           className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"

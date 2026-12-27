@@ -13,6 +13,15 @@ type PayStatus = Database["public"]["Enums"]["payment_status"];
 const STATUSES: OrderStatus[] = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"];
 const PAY: PayStatus[] = ["unpaid", "paid", "refunded", "failed"];
 // Mirrors the database's order-status guard; the database rejects anything else.
+const SUPPLIER_STATUSES = ["to_send", "sent", "confirmed", "delivered", "failed"] as const;
+type SupplierStatus = (typeof SUPPLIER_STATUSES)[number];
+const SUPPLIER_LABEL: Record<SupplierStatus, string> = {
+  to_send: "To send to supplier",
+  sent: "Sent to supplier",
+  confirmed: "Supplier confirmed",
+  delivered: "Delivered",
+  failed: "Supplier failed",
+};
 const NEXT: Record<OrderStatus, OrderStatus[]> = {
   pending: ["confirmed", "processing", "cancelled"],
   confirmed: ["processing", "shipped", "cancelled"],
@@ -28,7 +37,7 @@ export function AdminOrders() {
   const orders = useQuery({
     queryKey: ["admin", "orders"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("orders").select("*, order_items(id, product_name, quantity, line_total)").order("created_at", { ascending: false }).limit(500);
+      const { data, error } = await supabase.from("orders").select("*, order_items(id, product_name, quantity, line_total), order_supplier_items(id, order_item_id, supplier_name, supplier_phone, unit_cost, status)").order("created_at", { ascending: false }).limit(500);
       if (error) throw error;
       return data;
     },
@@ -39,6 +48,20 @@ export function AdminOrders() {
       if (error) throw error;
     },
     onSuccess: () => { toast.success("Order updated"); qc.invalidateQueries({ queryKey: ["admin", "orders"] }); },
+    onError: (e: Error) => toast.error(adminErrorMessage(e)),
+  });
+
+  const supplierUpdate = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: SupplierStatus }) => {
+      const now = new Date().toISOString();
+      const patch: Database["public"]["Tables"]["order_supplier_items"]["Update"] = { status };
+      if (status === "sent") patch.sent_at = now;
+      if (status === "confirmed") patch.confirmed_at = now;
+      if (status === "delivered") patch.delivered_at = now;
+      const { error } = await supabase.from("order_supplier_items").update(patch).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => { toast.success("Supplier job updated"); qc.invalidateQueries({ queryKey: ["admin", "orders"] }); },
     onError: (e: Error) => toast.error(adminErrorMessage(e)),
   });
 
@@ -106,6 +129,34 @@ export function AdminOrders() {
           <ul className="mt-3 space-y-1 text-sm">
             {o.order_items.map((i) => <li key={i.id} className="flex justify-between"><span>{i.quantity} × {i.product_name}</span><span>{formatGHS(Number(i.line_total))}</span></li>)}
           </ul>
+          {o.order_supplier_items.length > 0 && (
+            <div className="mt-3 space-y-2 rounded-xl border border-dashed p-3">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Supplier jobs (private)</p>
+              {o.order_supplier_items.map((si) => {
+                const item = o.order_items.find((i) => i.id === si.order_item_id);
+                const qty = item?.quantity ?? 0;
+                const cost = si.unit_cost == null ? null : Number(si.unit_cost) * qty;
+                const profit = cost == null || !item ? null : Number(item.line_total) - cost;
+                const phone = (si.supplier_phone ?? "").replace(/^0/, "233").replace(/\D/g, "");
+                return (
+                  <div key={si.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <div>
+                      <p className="font-medium">{qty} × {item?.product_name ?? "Item"}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {si.supplier_name ?? "No supplier set"}
+                        {phone && <> · <a className="underline" href={`https://wa.me/${phone}`} target="_blank" rel="noreferrer">{si.supplier_phone}</a></>}
+                        {cost != null && <> · You pay {formatGHS(cost)}</>}
+                        {profit != null && <> · Your margin {formatGHS(profit)}</>}
+                      </p>
+                    </div>
+                    <select aria-label="Supplier job status" value={si.status} onChange={(e) => supplierUpdate.mutate({ id: si.id, status: e.target.value as SupplierStatus })} className={sel}>
+                      {SUPPLIER_STATUSES.map((st) => <option key={st} value={st}>{SUPPLIER_LABEL[st]}</option>)}
+                    </select>
+                  </div>
+                );
+              })}
+            </div>
+          )}
           <p className="mt-2 border-t pt-2 text-right text-sm font-bold">Total {formatGHS(Number(o.total))}</p>
         </article>
       ))}

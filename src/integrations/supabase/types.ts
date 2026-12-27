@@ -520,6 +520,104 @@ export type Database = {
         }
         Relationships: []
       }
+      order_supplier_items: {
+        Row: {
+          created_at: string
+          confirmed_at: string | null
+          delivered_at: string | null
+          id: string
+          notes: string | null
+          order_id: string
+          order_item_id: string
+          sent_at: string | null
+          status: string
+          supplier_name: string | null
+          supplier_phone: string | null
+          unit_cost: number | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          confirmed_at?: string | null
+          delivered_at?: string | null
+          id?: string
+          notes?: string | null
+          order_id: string
+          order_item_id: string
+          sent_at?: string | null
+          status?: string
+          supplier_name?: string | null
+          supplier_phone?: string | null
+          unit_cost?: number | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          confirmed_at?: string | null
+          delivered_at?: string | null
+          id?: string
+          notes?: string | null
+          order_id?: string
+          order_item_id?: string
+          sent_at?: string | null
+          status?: string
+          supplier_name?: string | null
+          supplier_phone?: string | null
+          unit_cost?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_supplier_items_order_item_id_fkey"
+            columns: ["order_item_id"]
+            isOneToOne: true
+            referencedRelation: "order_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_supplier_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_suppliers: {
+        Row: {
+          cost_price: number | null
+          notes: string | null
+          product_id: string
+          supplier_name: string | null
+          supplier_phone: string | null
+          updated_at: string
+        }
+        Insert: {
+          cost_price?: number | null
+          notes?: string | null
+          product_id: string
+          supplier_name?: string | null
+          supplier_phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          cost_price?: number | null
+          notes?: string | null
+          product_id?: string
+          supplier_name?: string | null
+          supplier_phone?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_suppliers_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
           brand: string | null
@@ -528,6 +626,7 @@ export type Database = {
           created_at: string
           description: string | null
           flash_deal_ends_at: string | null
+          fulfilment_type: string
           id: string
           images: string[]
           is_featured: boolean
@@ -551,6 +650,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           flash_deal_ends_at?: string | null
+          fulfilment_type?: string
           id?: string
           images?: string[]
           is_featured?: boolean
@@ -574,6 +674,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           flash_deal_ends_at?: string | null
+          fulfilment_type?: string
           id?: string
           images?: string[]
           is_featured?: boolean

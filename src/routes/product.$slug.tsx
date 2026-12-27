@@ -19,6 +19,7 @@ import {
   productImages,
   productQuery,
   wishlistQuery,
+  availableQuantity,
 } from "@/lib/catalog";
 import { formatGHS } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -147,7 +148,7 @@ function ProductPage() {
   const originalPrice = getOriginalPrice(p);
   const images = productImages(p);
   const image = images[0] ?? productImage(p);
-  const out = p.stock_quantity <= 0;
+  const out = availableQuantity(p) <= 0;
   const cartItem = cart.items.find((item) => item.productId === p.id);
   const categorySlug = p.categories?.slug;
   const categoryName = p.categories?.name;
@@ -168,7 +169,7 @@ function ProductPage() {
         price,
         originalPrice: discount > 0 ? originalPrice : null,
         image,
-        stock: p.stock_quantity,
+        stock: availableQuantity(p),
         isPreorder: p.is_preorder,
       },
       1,
@@ -297,7 +298,11 @@ function ProductPage() {
                 <span className="text-destructive">Out of stock</span>
               )
             ) : (
-              <span className="text-muted-foreground">{p.stock_quantity} in stock</span>
+              <span className="text-muted-foreground">
+                {p.fulfilment_type === "supplier"
+                  ? "Available to order. We confirm delivery time after you order."
+                  : `${p.stock_quantity} in stock`}
+              </span>
             )}
           </p>
 

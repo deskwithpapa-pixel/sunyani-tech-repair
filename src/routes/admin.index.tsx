@@ -28,7 +28,7 @@ function Dashboard() {
       const from = since(days);
       const [orders, low, repairs, msgs] = await Promise.all([
         supabase.from("orders").select("id, order_number, total, status, payment_status, contact_name, created_at").gte("created_at", from).order("created_at", { ascending: false }).limit(1000),
-        supabase.from("products").select("id, name, stock_quantity").eq("status", "active").lte("stock_quantity", 3).order("stock_quantity").limit(10),
+        supabase.from("products").select("id, name, stock_quantity").eq("status", "active").eq("fulfilment_type", "own_stock").lte("stock_quantity", 3).order("stock_quantity").limit(10),
         supabase.from("repair_requests").select("id", { count: "exact", head: true }).eq("status", "submitted"),
         supabase.from("contact_messages").select("id", { count: "exact", head: true }).eq("is_handled", false),
       ]);

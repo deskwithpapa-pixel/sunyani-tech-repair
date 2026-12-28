@@ -1,18 +1,20 @@
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
+  CalendarClock,
   ChevronLeft,
   ChevronRight,
+  Crown,
+  Headphones,
   Pause,
   Play,
   Repeat,
   Truck,
-  Wrench,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 /**
- * Homepage hero: a 4-slide brand carousel. Everything is CSS and text (no images, no 3D
+ * Homepage hero: a 6-slide brand carousel. Everything is CSS and text (no images, no 3D
  * library), so it loads fast on slow connections. Visual scenes are hidden on phones so
  * products stay close to the top of the page.
  *
@@ -30,8 +32,12 @@ const BTN_SECONDARY =
 
 const BG_BRAND =
   "radial-gradient(70% 90% at 85% 20%, color-mix(in oklab, var(--brand-green) 22%, transparent), transparent 70%), radial-gradient(80% 100% at 0% 100%, color-mix(in oklab, var(--brand-purple) 70%, transparent), transparent 70%)";
-const BG_REPAIR =
+const BG_ORIGINALS =
   "radial-gradient(70% 90% at 12% 15%, color-mix(in oklab, var(--brand-purple) 80%, transparent), transparent 70%), radial-gradient(60% 80% at 95% 90%, color-mix(in oklab, var(--brand-green) 20%, transparent), transparent 70%)";
+const BG_PREORDER =
+  "radial-gradient(75% 95% at 90% 10%, color-mix(in oklab, var(--brand-purple) 78%, transparent), transparent 70%), radial-gradient(60% 80% at 0% 100%, color-mix(in oklab, var(--brand-green) 18%, transparent), transparent 70%)";
+const BG_ACCESSORIES =
+  "radial-gradient(70% 90% at 15% 90%, color-mix(in oklab, var(--brand-purple) 76%, transparent), transparent 70%), radial-gradient(60% 80% at 100% 5%, color-mix(in oklab, var(--brand-green) 20%, transparent), transparent 70%)";
 const BG_TRADE =
   "radial-gradient(70% 90% at 80% 10%, color-mix(in oklab, var(--brand-purple) 75%, transparent), transparent 70%), radial-gradient(70% 90% at 5% 95%, color-mix(in oklab, var(--brand-green) 24%, transparent), transparent 70%)";
 const BG_DELIVERY =
@@ -98,27 +104,50 @@ function TextSlide({
   );
 }
 
-function RepairVisual() {
+function OriginalsVisual() {
   return (
     <>
-      <div className="hero-float-a absolute left-24 top-6 h-[360px] w-[200px] rounded-[36px] border-2 border-white/15 bg-gradient-to-br from-zinc-800 to-slate-950 shadow-2xl">
-        <span className="absolute inset-3 rounded-[26px] bg-gradient-to-b from-slate-800 to-slate-950" />
-        <svg
-          viewBox="0 0 200 360"
-          className="absolute inset-0 size-full"
-          fill="none"
-          stroke="rgba(255,255,255,0.75)"
-          strokeWidth="2"
-          strokeLinecap="round"
-        >
-          <path d="M120 30 L96 118 L132 160 L84 250 L112 330" />
-          <path d="M96 118 L48 140 L40 196" />
-          <path d="M132 160 L168 150 L176 214" />
-          <path d="M84 250 L44 262" />
-        </svg>
+      <div className="hero-float-a absolute left-16 top-16 grid h-60 w-60 place-items-center rounded-[44px] bg-gradient-to-br from-white to-purple-200 shadow-2xl">
+        <Crown className="size-24 text-brand-purple" />
       </div>
-      <div className="hero-float-b absolute bottom-10 left-64 grid size-24 place-items-center rounded-3xl bg-brand-green text-brand-green-foreground shadow-2xl">
-        <Wrench className="size-11" />
+      <div className="hero-float-b absolute left-6 top-52 rounded-full bg-brand-green px-5 py-2.5 text-sm font-bold text-brand-green-foreground shadow-xl">
+        iAURA Originals
+      </div>
+      <div className="hero-float-c absolute left-60 top-10 h-24 w-24 rounded-full border-4 border-white/20 bg-gradient-to-br from-zinc-800 to-slate-950 shadow-2xl">
+        <span className="absolute inset-3 rounded-full border border-white/30" />
+      </div>
+    </>
+  );
+}
+
+function PreOrderVisual() {
+  return (
+    <>
+      <div className="hero-float-a absolute left-28 top-6 h-[380px] w-[190px] rounded-[38px] border-2 border-white/15 bg-gradient-to-br from-zinc-800 to-slate-950 shadow-2xl">
+        <span className="absolute inset-3 rounded-[28px] bg-gradient-to-b from-fuchsia-600/80 via-brand-purple to-slate-950" />
+        <span className="absolute left-1/2 top-5 h-4 w-14 -translate-x-1/2 rounded-full bg-slate-950" />
+      </div>
+      <div className="hero-float-b absolute left-2 top-28 rounded-full bg-brand-green px-5 py-2.5 text-sm font-bold text-brand-green-foreground shadow-xl">
+        Pre-order
+      </div>
+      <div className="hero-float-c absolute left-56 top-60 grid size-24 place-items-center rounded-3xl bg-white shadow-2xl">
+        <CalendarClock className="size-11 text-brand-purple" />
+      </div>
+    </>
+  );
+}
+
+function AccessoriesVisual() {
+  return (
+    <>
+      <div className="hero-float-a absolute left-20 top-16 grid size-52 place-items-center rounded-[48px] bg-gradient-to-br from-white to-purple-200 shadow-2xl">
+        <Headphones className="size-24 text-brand-purple" />
+      </div>
+      <div className="hero-float-b absolute left-2 top-48 grid size-24 place-items-center rounded-full bg-brand-green text-brand-green-foreground shadow-2xl">
+        <span className="font-display text-lg font-extrabold">+</span>
+      </div>
+      <div className="hero-float-c absolute left-60 top-10 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-slate-950 shadow-xl">
+        Accessories
       </div>
     </>
   );
@@ -209,7 +238,7 @@ function LiveClock() {
   );
 }
 
-const TOTAL = 4;
+const TOTAL = 6;
 
 export function Hero() {
   const [index, setIndex] = useState(0);
@@ -276,7 +305,7 @@ export function Hero() {
                 <span className="text-brand-green">Live Better.</span>
               </h1>
               <p className="mt-4 max-w-md text-[0.95rem] text-white/80 sm:text-lg">
-                Phones, accessories and repairs, all in one place in Sunyani.
+                Phones, accessories, electronics and everyday products, delivered to you.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link
@@ -285,11 +314,8 @@ export function Hero() {
                 >
                   Shop now <ArrowRight className="size-4" />
                 </Link>
-                <Link
-                  to="/repairs"
-                  className="inline-flex items-center rounded-xl border border-white/40 px-6 py-3.5 text-sm font-semibold transition-colors hover:bg-white/10 sm:text-base"
-                >
-                  Book a repair
+                <Link to="/track-order" className={BTN_SECONDARY}>
+                  Track your order
                 </Link>
               </div>
             </div>
@@ -322,47 +348,47 @@ export function Hero() {
           </div>
         </Slide>
 
-        <Slide index={3} total={TOTAL} active={index === 3} background={BG_REPAIR}>
+        <Slide index={1} total={TOTAL} active={index === 1} background={BG_ORIGINALS}>
           <TextSlide
-            eyebrow="Repairs"
-            title="Cracked screen?"
-            accent="Let us look."
-            text="Tell us the fault. We inspect the device and confirm the assessment and cost before any work begins."
+            eyebrow="iAURA Originals"
+            title="Original quality."
+            accent="The iAURA standard."
+            text="Explore carefully selected products that deliver quality, style and value."
             actions={
               <>
-                <Link to="/repairs" className={BTN_PRIMARY}>
-                  Book a repair <ArrowRight className="size-4" />
+                <Link to="/originals" className={BTN_PRIMARY}>
+                  Discover Originals <ArrowRight className="size-4" />
                 </Link>
-                <Link to="/track-repair" className={BTN_SECONDARY}>
-                  Track a repair
+                <Link to="/shop" className={BTN_SECONDARY}>
+                  Shop all
                 </Link>
               </>
             }
-            visual={<RepairVisual />}
+            visual={<OriginalsVisual />}
           />
         </Slide>
 
-        <Slide index={2} total={TOTAL} active={index === 2} background={BG_TRADE}>
+        <Slide index={2} total={TOTAL} active={index === 2} background={BG_PREORDER}>
           <TextSlide
-            eyebrow="Trade-in & sell"
-            title="Ready for an upgrade?"
-            accent="Trade in or sell."
-            text="Send us your phone's details and photos. We review your request and get back to you."
+            eyebrow="Pre-orders"
+            title="Be first."
+            accent="Order ahead."
+            text="Request the products you want before they arrive. We confirm price and timing with you."
             actions={
               <>
-                <Link to="/trade-in" className={BTN_PRIMARY}>
-                  Trade in your phone <ArrowRight className="size-4" />
+                <Link to="/pre-order" className={BTN_PRIMARY}>
+                  Request a pre-order <ArrowRight className="size-4" />
                 </Link>
-                <Link to="/buy-sell" className={BTN_SECONDARY}>
-                  Sell your phone
+                <Link to="/shop" className={BTN_SECONDARY}>
+                  Shop now
                 </Link>
               </>
             }
-            visual={<TradeVisual />}
+            visual={<PreOrderVisual />}
           />
         </Slide>
 
-        <Slide index={1} total={TOTAL} active={index === 1} background={BG_DELIVERY}>
+        <Slide index={3} total={TOTAL} active={index === 3} background={BG_DELIVERY}>
           <TextSlide
             eyebrow="Delivery"
             title="From our shop"
@@ -379,6 +405,46 @@ export function Hero() {
               </>
             }
             visual={<DeliveryVisual />}
+          />
+        </Slide>
+
+        <Slide index={4} total={TOTAL} active={index === 4} background={BG_ACCESSORIES}>
+          <TextSlide
+            eyebrow="Accessories"
+            title="Complete"
+            accent="your style."
+            text="Discover accessories that fit your lifestyle and everyday needs."
+            actions={
+              <>
+                <Link to="/accessories" className={BTN_PRIMARY}>
+                  Shop accessories <ArrowRight className="size-4" />
+                </Link>
+                <Link to="/shop" className={BTN_SECONDARY}>
+                  Shop all
+                </Link>
+              </>
+            }
+            visual={<AccessoriesVisual />}
+          />
+        </Slide>
+
+        <Slide index={5} total={TOTAL} active={index === 5} background={BG_TRADE}>
+          <TextSlide
+            eyebrow="More than shopping"
+            title="Sell, trade in"
+            accent="or get help."
+            text="Sell or trade in your phone, book a repair and follow every order, all with iAURA."
+            actions={
+              <>
+                <Link to="/services" className={BTN_PRIMARY}>
+                  Explore services <ArrowRight className="size-4" />
+                </Link>
+                <Link to="/trade-in" className={BTN_SECONDARY}>
+                  Trade in or sell
+                </Link>
+              </>
+            }
+            visual={<TradeVisual />}
           />
         </Slide>
       </div>

@@ -6,6 +6,8 @@ import type { Database } from "@/integrations/supabase/types";
 import { adminErrorMessage } from "@/lib/permissions";
 import { formatGHS, whatsappLink } from "@/lib/site";
 import { STATUS_LABEL } from "@/lib/orders";
+import { PrintOrderDialog } from "@/components/admin/PrintOrderDialog";
+import type { PrintableOrder } from "@/lib/printOrder";
 import { Button } from "@/components/ui/button";
 
 type OrderStatus = Database["public"]["Enums"]["order_status"];
@@ -66,6 +68,7 @@ export function AdminOrders() {
   });
 
   const [q, setQ] = useState("");
+  const [printOrder, setPrintOrder] = useState<PrintableOrder | null>(null);
   const [pay, setPay] = useState<"all" | PayStatus>("all");
   const term = q.toLowerCase().trim();
   const list = (orders.data ?? []).filter((o) =>
@@ -83,6 +86,7 @@ export function AdminOrders() {
 
   return (
     <div className="space-y-4">
+      <PrintOrderDialog order={printOrder} onClose={() => setPrintOrder(null)} />
       <div className="flex flex-wrap gap-2">
         <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search orders" placeholder="Order number, name or phone" className="h-9 flex-1 min-w-48 rounded-md border bg-background px-3 text-sm" />
         <select aria-label="Filter by status" value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)} className={sel}>
@@ -113,6 +117,9 @@ export function AdminOrders() {
               )}
             </div>
             <div className="flex flex-wrap gap-2">
+              <Button type="button" size="sm" variant="outline" onClick={() => setPrintOrder(o)}>
+                Print
+              </Button>
               {o.payment_method === "momo" && o.payment_reported_at && o.payment_status === "unpaid" && (
                 <Button type="button" size="sm" variant="outline" onClick={() => markPaid(o.id, o.order_number)}>
                   Verify payment

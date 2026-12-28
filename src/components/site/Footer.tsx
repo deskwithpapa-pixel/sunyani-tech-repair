@@ -22,8 +22,8 @@ export function Footer() {
             <div className="mb-6">
               <div className="flex items-center">
                 <span className="font-display text-lg font-extrabold tracking-tight">
+                  <BagMark className="mr-1 inline-block size-5 align-baseline" />
                   iAURA
-                  <BagMark className="ml-0.5 inline-block size-5 align-baseline" />
                 </span>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
@@ -137,8 +137,8 @@ export function Footer() {
             <div>
               <div className="flex items-center">
                 <span className="font-display text-lg font-extrabold tracking-tight">
+                  <BagMark className="mr-1 inline-block size-5 align-baseline" />
                   iAURA
-                  <BagMark className="ml-0.5 inline-block size-5 align-baseline" />
                 </span>
               </div>
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground">

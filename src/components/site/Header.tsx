@@ -86,12 +86,12 @@ function Logo({ compact = false }: { compact?: boolean }) {
             compact ? "text-base sm:text-lg" : "text-xl"
           }`}
         >
-          <span className="text-brand-green">i</span>AURA
           <BagMark
-            className={`ml-0.5 inline-block align-baseline ${
+            className={`mr-1 inline-block align-baseline ${
               compact ? "size-4 sm:size-[18px]" : "size-5"
             }`}
           />
+          <span className="text-brand-green">i</span>AURA
         </span>
         {compact ? null : (
           <span className="block text-[10px] font-medium tracking-wide text-muted-foreground">

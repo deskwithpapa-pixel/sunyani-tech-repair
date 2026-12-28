@@ -2,23 +2,23 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { toast } from "sonner";
-import { Container, Section, PlaceholderNote } from "@/components/site/Section";
+import { Container, Section } from "@/components/site/Section";
 import { submitContactMessage } from "@/lib/requests";
 import { BUSINESS, whatsappLink } from "@/lib/site";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact iAURA — Sunyani, Ghana" },
+      { title: "Contact iAURA | Ghana" },
       {
         name: "description",
         content:
-          "Contact iAURA, opposite the YEA Office in Sunyani, Ghana. Call or WhatsApp +233 59 506 1092 for repairs, accessories and devices.",
+          "Contact iAURA, a Ghanaian online shop. Call or WhatsApp +233 59 506 1092 about orders, products and services.",
       },
       { property: "og:title", content: "Contact iAURA" },
       {
         property: "og:description",
-        content: "Call, WhatsApp or visit iAURA in Sunyani, Ghana.",
+        content: "Call or WhatsApp iAURA, a Ghanaian online shop.",
       },
     ],
   }),
@@ -79,7 +79,7 @@ function ContactPage() {
           </nav>
           <h1 className="mt-3 font-display text-3xl font-extrabold sm:text-4xl">Contact us</h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Call, message on WhatsApp, or walk into the shop in {BUSINESS.city}.
+            Call or message us on WhatsApp. We reply as soon as we can.
           </p>
         </Container>
       </div>
@@ -104,9 +104,9 @@ function ContactPage() {
             <div className="flex items-start gap-4 rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-card)]">
               <MapPin className="mt-0.5 size-5 text-primary" />
               <span>
-                <span className="block text-sm font-semibold">Visit the shop</span>
-                <span className="mt-1 block text-sm text-muted-foreground">{BUSINESS.address}</span>
-                <span className="mt-2 block text-xs text-muted-foreground">Opening hours: {BUSINESS.hours}</span>
+                <span className="block text-sm font-semibold">Support hours</span>
+                <span className="mt-1 block text-sm text-muted-foreground">{BUSINESS.supportHours}</span>
+                <span className="mt-2 block text-xs text-muted-foreground">We are an online shop and deliver across Ghana.</span>
               </span>
             </div>
             <div className="flex items-start gap-4 rounded-2xl border border-dashed border-border bg-surface p-6">
@@ -171,9 +171,6 @@ function ContactPage() {
                 </p>
               </form>
             )}
-            <div className="mt-4">
-              <PlaceholderNote>A map embed will be added once the exact shop coordinates are confirmed.</PlaceholderNote>
-            </div>
           </div>
         </div>
       </Section>

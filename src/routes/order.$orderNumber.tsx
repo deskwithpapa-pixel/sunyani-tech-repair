@@ -27,6 +27,7 @@ const DELIVERY_LABEL: Record<string, string> = {
   pickup: "Store pickup",
   sunyani: "Sunyani delivery",
   accra: "Accra delivery",
+  kumasi: "Kumasi delivery",
   nationwide: "Nationwide dispatch",
 };
 
@@ -347,8 +348,8 @@ function OrderConfirmationPage() {
               </div>
             ) : (
               <div>
-                <dt className="text-muted-foreground">Pickup point</dt>
-                <dd>{BUSINESS.address}</dd>
+                <dt className="text-muted-foreground">Collection</dt>
+                <dd>Arranged with you by phone or WhatsApp</dd>
               </div>
             )}
             {order.instructions ? (

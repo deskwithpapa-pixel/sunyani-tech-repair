@@ -13,7 +13,7 @@ const SECTIONS = [
   { id: "orders", title: "Orders" },
   { id: "pricing", title: "Pricing" },
   { id: "payment", title: "Payment" },
-  { id: "delivery", title: "Delivery and pickup" },
+  { id: "delivery", title: "Delivery" },
   { id: "pre-orders", title: "Pre-orders and deposits" },
   { id: "returns", title: "Returns and refunds" },
   { id: "repairs", title: "Repairs and warranties" },
@@ -40,7 +40,7 @@ export const Route = createFileRoute("/terms")({
       {
         property: "og:description",
         content:
-          "The rules that apply to iAURA orders, repairs, pre-orders, trade-ins and website use in Sunyani, Ghana.",
+          "The rules that apply to iAURA orders, repairs, pre-orders, trade-ins and website use in Ghana.",
       },
       { property: "og:type", content: "website" },
     ],
@@ -61,7 +61,7 @@ function TermsPage() {
       <LegalSection id="who-we-are" title="1. Who we are">
         <p>
           This website is operated by the business trading as <strong>{BUSINESS.name}</strong> in{" "}
-          {BUSINESS.city}, {BUSINESS.country}. Legal enquiries may be sent to{" "}
+          {BUSINESS.country}. Legal enquiries may be sent to{" "}
           <a href={`mailto:${LEGAL_EMAIL}`} className="break-all">
             {LEGAL_EMAIL}
           </a>
@@ -113,7 +113,7 @@ function TermsPage() {
 
       <LegalSection id="orders" title="4. Orders">
         <p>
-          The website allows you to select products, choose pickup or delivery, and place an order.
+          The website allows you to select products, choose a delivery option, and place an order.
           An order is not accepted merely because the website displays a confirmation page. The
           point at which an order becomes binding must be confirmed in the final Terms.
         </p>
@@ -159,15 +159,15 @@ function TermsPage() {
         </ConfirmationNote>
       </LegalSection>
 
-      <LegalSection id="delivery" title="7. Delivery and pickup">
+      <LegalSection id="delivery" title="7. Delivery">
         <p>
-          The website currently offers store pickup, Sunyani delivery, Accra delivery and nationwide
+          The website currently offers delivery to Accra, Kumasi and Sunyani, and nationwide
           dispatch. Current website rates are:
         </p>
         <ul>
-          <li>Store pickup — free.</li>
-          <li>Sunyani delivery — GH₵20, free on orders from GH₵350.</li>
           <li>Accra delivery — GH₵20, free on orders from GH₵350.</li>
+          <li>Kumasi delivery — GH₵20, free on orders from GH₵350.</li>
+          <li>Sunyani delivery — GH₵20, free on orders from GH₵350.</li>
           <li>
             Nationwide dispatch — the fee is calculated and confirmed with you after you order.
           </li>
@@ -185,7 +185,7 @@ function TermsPage() {
       <LegalSection id="pre-orders" title="8. Pre-orders and deposits">
         <p>
           Pre-order prices on the website are estimates that include shipping, duties and delivery
-          to Sunyani where stated. Global prices can change before purchase, so the final landed
+          to Ghana where stated. Global prices can change before purchase, so the final landed
           price and deposit are confirmed with you on WhatsApp before sourcing begins.
         </p>
         <p>
@@ -232,7 +232,7 @@ function TermsPage() {
           warranty coverage must be confirmed in the final Terms.
         </p>
         <p>
-          Any warranty on a repair is confirmed in writing at the shop when you book the repair.
+          Any warranty on a repair is confirmed in writing when you book the repair.
           Please ask about the warranty before you approve the work.
         </p>
         <ConfirmationNote>
@@ -244,7 +244,7 @@ function TermsPage() {
       <LegalSection id="trade-ins" title="11. Trade-ins and sell-to-us">
         <p>
           You may submit a device for trade-in or sale through the website. We review the details
-          and arrange an inspection at the shop. The final value is agreed in person after
+          and arrange an inspection with you. The final value is agreed with you after
           inspection; the website does not create a binding valuation.
         </p>
         <p>

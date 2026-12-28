@@ -13,8 +13,8 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/track-order")({
   head: () => ({
     meta: [
-      { title: "Track Your Order — iAURA, Sunyani" },
-      { name: "description", content: "Check the status of your iAURA order, from packing in Sunyani to delivery anywhere in Ghana." },
+      { title: "Track Your Order | iAURA" },
+      { name: "description", content: "Check the status of your iAURA order, from packing to delivery anywhere in Ghana." },
       { property: "og:title", content: "Track Your Order — iAURA" },
       { property: "og:description", content: "See where your iAURA order is." },
       { property: "og:type", content: "website" },

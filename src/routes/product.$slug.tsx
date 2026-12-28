@@ -31,7 +31,7 @@ export const Route = createFileRoute("/product/$slug")({
       { title: `${params.slug} | iAURA` },
       {
         name: "description",
-        content: "Buy genuine phones, accessories and repair parts at iAURA in Sunyani, Ghana.",
+        content: "Buy genuine phones, accessories and repair parts at iAURA, a Ghanaian online shop.",
       },
       { property: "og:type", content: "product" },
     ],

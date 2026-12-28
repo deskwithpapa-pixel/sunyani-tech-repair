@@ -37,7 +37,7 @@ export const Route = createFileRoute("/privacy")({
       {
         property: "og:description",
         content:
-          "Privacy information for iAURA customers in Sunyani, Ghana, including data categories, providers and your rights.",
+          "Privacy information for iAURA customers in Ghana, including data categories, providers and your rights.",
       },
       { property: "og:type", content: "website" },
     ],
@@ -58,7 +58,7 @@ function PrivacyPage() {
       <LegalSection id="who-we-are" title="1. Who we are">
         <p>
           This website is operated by the business trading as <strong>{BUSINESS.name}</strong> in{" "}
-          {BUSINESS.city}, {BUSINESS.country}. For privacy questions, requests or complaints,
+          {BUSINESS.country}. For privacy questions, requests or complaints,
           contact{" "}
           <a href={`mailto:${PRIVACY_EMAIL}`} className="break-all">
             {PRIVACY_EMAIL}
@@ -105,7 +105,7 @@ function PrivacyPage() {
 
         <h3>Orders and delivery</h3>
         <p>
-          When you place an order, we collect your contact name, phone number, delivery or pickup
+          When you place an order, we collect your contact name, phone number, delivery
           details, region, city or town, area, street address, landmark, delivery instructions,
           order notes, ordered items, quantities, prices, delivery fee, total, payment method,
           payment status and order status. We also record when you report a Mobile Money payment.
@@ -168,7 +168,7 @@ function PrivacyPage() {
       <LegalSection id="how-we-use" title="4. How we use data">
         <ul>
           <li>Create, authenticate and manage customer accounts.</li>
-          <li>Process orders, pickup, delivery and payment verification.</li>
+          <li>Process orders, delivery and payment verification.</li>
           <li>Respond to repair, trade-in, sell and contact requests.</li>
           <li>Arrange inspections, assessments, repairs and follow-up contact.</li>
           <li>Operate wishlists and keep your basket available on your device.</li>

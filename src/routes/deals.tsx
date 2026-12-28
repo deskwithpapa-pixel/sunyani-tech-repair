@@ -9,11 +9,11 @@ import { discountPercent, productsQuery } from "@/lib/catalog";
 export const Route = createFileRoute("/deals")({
   head: () => ({
     meta: [
-      { title: "Weekly Deals & Discounts | iAURA Sunyani" },
+      { title: "Weekly Deals & Discounts | iAURA" },
       {
         name: "description",
         content:
-          "Weekly deals at iAURA in Sunyani, Ghana — discounted phones, accessories, chargers and power banks while stocks last.",
+          "Weekly deals at iAURA, a Ghanaian online shop — discounted phones, accessories, chargers and power banks while stocks last.",
       },
       { property: "og:title", content: "Weekly Deals | iAURA" },
       { property: "og:description", content: "Discounted devices and accessories, refreshed weekly." },
@@ -48,7 +48,7 @@ function DealsPage() {
             <h1 className="font-display text-3xl font-extrabold sm:text-4xl">Weekly Deals</h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
               Discounted phones, accessories and repair parts at iAURA. Every price below
-              is live — collect in store in Sunyani while stocks last.
+              is live, while stocks last.
             </p>
           </div>
           <Link
@@ -89,8 +89,8 @@ function DealsPage() {
       <Section muted>
         <SectionHeading
           eyebrow="Always on"
-          title="Free Sunyani and Accra delivery from GH₵350"
-          description="Every order from GH₵350 inside Sunyani or Accra is delivered free. Add to basket and pick delivery at checkout."
+          title="Free delivery from GH₵350"
+          description="Every order from GH₵350 to Accra, Kumasi or Sunyani is delivered free. Add to basket and pick delivery at checkout."
         />
       </Section>
     </div>

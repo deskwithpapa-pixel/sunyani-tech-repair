@@ -21,11 +21,11 @@ import { formatGHS } from "@/lib/site";
 export const Route = createFileRoute("/wishlist")({
   head: () => ({
     meta: [
-      { title: "My Wishlist | iAURA Sunyani" },
+      { title: "My Wishlist | iAURA" },
       {
         name: "description",
         content:
-          "Save phones, accessories and repair parts you love at iAURA Sunyani and add them to your basket any time.",
+          "Save phones, accessories and repair parts you love at iAURA and add them to your basket any time.",
       },
       { property: "og:title", content: "My Wishlist | iAURA" },
       {
@@ -162,7 +162,7 @@ function WishlistPage() {
             <h1 className="font-display text-3xl font-extrabold sm:text-4xl">My Wishlist</h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
               {saved.length > 0
-                ? `${saved.length} item${saved.length === 1 ? "" : "s"} saved. Add them to your basket or collect them in store in Sunyani.`
+                ? `${saved.length} item${saved.length === 1 ? "" : "s"} saved. Add them to your basket when you are ready.`
                 : "Nothing saved yet — tap the heart on any product to keep it here."}
             </p>
           </div>
@@ -339,7 +339,7 @@ function WishlistPage() {
             {unavailableCount > 0
               ? ` ${unavailableCount} saved item${unavailableCount === 1 ? " is" : "s are"} no longer available.`
               : ""}{" "}
-            Add available items to your basket to check out with delivery in Sunyani.
+            Add available items to your basket to check out with delivery across Ghana.
           </p>
         ) : null}
       </Container>

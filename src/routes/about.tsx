@@ -5,17 +5,17 @@ import { BUSINESS } from "@/lib/site";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About iAURA — Shop Smarter, Live Better | Sunyani, Ghana" },
+      { title: "About iAURA — Shop Smarter, Live Better | Ghana" },
       {
         name: "description",
         content:
-          "iAURA is an emerging Ghanaian e-commerce brand based in Sunyani, offering phones, accessories and repairs. Read our story.",
+          "iAURA is an emerging Ghanaian e-commerce brand offering phones, accessories, electronics and everyday products. Read our story.",
       },
       { property: "og:title", content: "About iAURA" },
       {
         property: "og:description",
         content:
-          "An emerging Ghanaian e-commerce brand based in Sunyani. Shop Smarter, Live Better.",
+          "An emerging Ghanaian e-commerce brand. Shop Smarter, Live Better.",
       },
     ],
   }),
@@ -109,17 +109,17 @@ function AboutPage() {
       <Section>
         <div className="max-w-xl">
           <div>
-            <h2 className="text-xl font-bold">Visit us</h2>
+            <h2 className="text-xl font-bold">Get in touch</h2>
             <div className="mt-4 rounded-2xl border border-border bg-card p-6 text-sm shadow-[var(--shadow-card)]">
               <p className="font-semibold">{BUSINESS.name}</p>
-              <p className="mt-1 text-muted-foreground">{BUSINESS.address}</p>
+              <p className="mt-1 text-muted-foreground">Online shop, delivering across Ghana</p>
               <p className="mt-3 text-muted-foreground">
                 Phone:{" "}
                 <a href={`tel:${BUSINESS.phoneTel}`} className="font-semibold text-foreground">
                   {BUSINESS.phoneDisplay}
                 </a>
               </p>
-              <p className="mt-3 text-muted-foreground">Opening hours: {BUSINESS.hours}</p>
+              <p className="mt-3 text-muted-foreground">Support hours: {BUSINESS.supportHours}</p>
             </div>
             <div className="mt-4">
               <PlaceholderNote>

@@ -12,16 +12,16 @@ import { RequestImageUpload } from "@/components/site/RequestImageUpload";
 export const Route = createFileRoute("/repairs")({
   head: () => ({
     meta: [
-      { title: "Phone Repairs in Sunyani, Ghana | Book a Repair — iAURA" },
+      { title: "Phone Repairs in Ghana | Book a Repair — iAURA" },
       {
         name: "description",
         content:
-          "Book a professional phone repair in Sunyani, Ghana. Screen replacement, battery, charging port, water damage and diagnostics at iAURA.",
+          "Book a professional phone repair with iAURA. Screen replacement, battery, charging port, water damage and diagnostics at iAURA.",
       },
       { property: "og:title", content: "Book a Phone Repair | iAURA" },
       {
         property: "og:description",
-        content: "Screens, batteries, charging ports and diagnostics — repairs handled in Sunyani.",
+        content: "Screens, batteries, charging ports and diagnostics — repairs booked online.",
       },
     ],
   }),
@@ -34,7 +34,7 @@ const STEPS = [
   { t: "Tell us the fault", d: "Send the device details and the issue through the form, WhatsApp or a call." },
   { t: "Diagnostics", d: "We inspect the device and identify what actually needs replacing." },
   { t: "You approve", d: "We share the assessment and cost. Nothing is repaired until you agree." },
-  { t: "Repair & collect", d: "We complete the work and let you know when it's ready for pickup." },
+  { t: "Repair & collect", d: "We complete the work and let you know when it's ready, then arrange the return with you." },
 ];
 
 function RepairsPage() {
@@ -272,7 +272,6 @@ function RepairsPage() {
                   <MessageCircle className="size-4" /> WhatsApp
                 </a>
               </div>
-              <p className="mt-4 text-xs text-muted-foreground">{BUSINESS.address}</p>
             </div>
             <PlaceholderNote>
               Repair pricing is not published yet. Costs are quoted after diagnostics.

@@ -13,7 +13,7 @@ export const Route = createFileRoute("/login")({
       {
         name: "description",
         content:
-          "Sign in to your iAURA account to follow your orders, repairs and wishlist in Sunyani, Ghana.",
+          "Sign in to your iAURA account to follow your orders, repairs and wishlist.",
       },
       { property: "og:title", content: "Sign In — iAURA" },
       { property: "og:description", content: "Access your iAURA customer account." },

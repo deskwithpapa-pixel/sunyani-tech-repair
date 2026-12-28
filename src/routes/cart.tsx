@@ -21,10 +21,10 @@ const FREE_DELIVERY_MIN = 350;
 export const Route = createFileRoute("/cart")({
   head: () => ({
     meta: [
-      { title: "Your Basket — iAURA Sunyani" },
-      { name: "description", content: "Review the phones and accessories in your iAURA basket before checkout. Pickup in Sunyani or delivery across Ghana." },
+      { title: "Your Basket | iAURA" },
+      { name: "description", content: "Review the phones and accessories in your iAURA basket before checkout. Delivery across Ghana." },
       { property: "og:title", content: "Your Basket — iAURA" },
-      { property: "og:description", content: "Review your basket and check out with iAURA, Sunyani." },
+      { property: "og:description", content: "Review your basket and check out with iAURA." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -104,8 +104,8 @@ function CartPage() {
           <div className="mt-4 flex items-start gap-2 rounded-xl bg-primary/10 p-3 text-sm">
             <Truck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
             {remaining > 0
-              ? <span>Add {formatGHS(remaining)} more for free Sunyani or Accra delivery.</span>
-              : <span>You qualify for free Sunyani or Accra delivery.</span>}
+              ? <span>Add {formatGHS(remaining)} more for free delivery to Accra, Kumasi or Sunyani.</span>
+              : <span>You qualify for free delivery to Accra, Kumasi or Sunyani.</span>}
           </div>
           <Button asChild className="mt-6 w-full" size="lg"><Link to="/checkout">Proceed to checkout</Link></Button>
         </aside>

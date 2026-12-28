@@ -12,16 +12,16 @@ import { RequestImageUpload } from "@/components/site/RequestImageUpload";
 export const Route = createFileRoute("/buy-sell")({
   head: () => ({
     meta: [
-      { title: "Sell Your Phone — iAURA, Sunyani" },
+      { title: "Sell Your Phone | iAURA" },
       {
         name: "description",
         content:
-          "Sell your pre-owned phone through iAURA in Sunyani, Ghana. Tell us the device and your asking price and we'll get back to you.",
+          "Sell your pre-owned phone through iAURA. Tell us the device and your asking price and we'll get back to you.",
       },
       { property: "og:title", content: "Sell Your Phone — iAURA" },
       {
         property: "og:description",
-        content: "A safer way to sell a used device in Sunyani.",
+        content: "A safer way to sell a used device.",
       },
     ],
   }),
@@ -33,7 +33,7 @@ type Errors = Partial<Record<"brand" | "model" | "condition" | "name" | "phone" 
 const STEPS = [
   { t: "Tell us about the device", d: "Brand, model, storage, condition and the price you have in mind." },
   { t: "We review it", d: "Our team checks the details and contacts you to arrange an inspection." },
-  { t: "Inspection & payment", d: "We verify the device at our shop in Sunyani and agree the final deal in person." },
+  { t: "Inspection & payment", d: "We inspect the device and agree the final deal with you before any payment." },
 ];
 
 function BuySellPage() {
@@ -117,7 +117,7 @@ function BuySellPage() {
           <h1 className="mt-3 font-display text-3xl font-extrabold sm:text-4xl">Sell your device</h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
             Tell us what you're selling and the price you have in mind. Every device is inspected by
-            our technicians in Sunyani before any deal is agreed.
+            our technicians before any deal is agreed.
           </p>
         </Container>
       </div>
@@ -282,7 +282,6 @@ function BuySellPage() {
                   <MessageCircle className="size-4" /> WhatsApp
                 </a>
               </div>
-              <p className="mt-4 text-xs text-muted-foreground">{BUSINESS.address}</p>
             </div>
           </aside>
         </div>

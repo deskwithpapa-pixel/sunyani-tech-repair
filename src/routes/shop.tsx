@@ -14,16 +14,16 @@ export const Route = createFileRoute("/shop")({
   }),
   head: () => ({
     meta: [
-      { title: "Shop Phones & Accessories | iAURA Sunyani" },
+      { title: "Shop Phones & Accessories | iAURA" },
       {
         name: "description",
         content:
-          "Browse phones, accessories, electronics and everyday products at iAURA, a Ghanaian online shop based in Sunyani.",
+          "Browse phones, accessories, electronics and everyday products at iAURA, a Ghanaian online shop.",
       },
       { property: "og:title", content: "Shop | iAURA" },
       {
         property: "og:description",
-        content: "Phones, accessories, electronics and everyday products from iAURA, Sunyani.",
+        content: "Phones, accessories, electronics and everyday products from iAURA.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

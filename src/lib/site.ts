@@ -3,16 +3,13 @@ import { STORE_CONFIG } from "@/config/store";
 export const BUSINESS = {
   name: "iAURA",
   tagline: "Shop Smarter, Live Better.",
-  address: "Opposite YEA Office, Sunyani, Ghana",
-  city: "Sunyani",
-  region: "Bono Region",
   country: "Ghana",
   phone: STORE_CONFIG.phone,
   phoneDisplay: STORE_CONFIG.phone.display,
   phoneTel: STORE_CONFIG.phone.raw,
   whatsapp: STORE_CONFIG.phone.raw,
   email: STORE_CONFIG.email,
-  hours: "Mon – Sat · 8:00 AM – 6:00 PM",
+  supportHours: "Mon – Sat · 8:00 AM – 6:00 PM",
 } as const;
 
 export const whatsappLink = (message = "Hello iAURA, I'd like to make an enquiry.") =>

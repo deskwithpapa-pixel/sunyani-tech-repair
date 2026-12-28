@@ -27,12 +27,12 @@ export const Route = createFileRoute("/services")({
       {
         name: "description",
         content:
-          "Book a phone repair, trade in your old device, or sell your pre-owned phone with iAURA in Sunyani, Ghana.",
+          "Book a phone repair, trade in your old device, or sell your pre-owned phone with iAURA.",
       },
       { property: "og:title", content: "Services | iAURA" },
       {
         property: "og:description",
-        content: "Repairs, trade-ins and device resale handled by one team in Sunyani.",
+        content: "Repairs, trade-ins and device resale handled by one team.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -116,7 +116,7 @@ function RepairServicePanel() {
       <Section className="pb-0 sm:pb-0">
         <SectionHeading
           eyebrow="Repair Device"
-          title="Repairs done right in Sunyani"
+          title="Repairs done right"
           description="Screens, batteries, charging ports, water damage and diagnostics. We explain what needs fixing before any work starts."
           action={
             <Link
@@ -177,7 +177,6 @@ function RepairServicePanel() {
                   <MessageCircle className="size-4" /> WhatsApp
                 </a>
               </div>
-              <p className="mt-4 text-xs text-muted-foreground">{BUSINESS.address}</p>
             </div>
             <PlaceholderNote>
               Repair pricing is not published yet. Costs are quoted after diagnostics.
@@ -214,7 +213,7 @@ function BuySellServicePanel() {
         <SectionHeading
           eyebrow="Buy & Sell"
           title="Sell your device with confidence"
-          description="Tell us what you're selling and the price you have in mind. Every device is inspected by our technicians in Sunyani before any deal is agreed."
+          description="Tell us what you're selling and the price you have in mind. Every device is inspected by our technicians before any deal is agreed."
           action={
             <Link
               to="/buy-sell"
@@ -286,7 +285,6 @@ function BuySellServicePanel() {
                   <MessageCircle className="size-4" /> WhatsApp
                 </a>
               </div>
-              <p className="mt-4 text-xs text-muted-foreground">{BUSINESS.address}</p>
             </div>
           </aside>
         </div>
@@ -328,7 +326,7 @@ const REPAIR_STEPS = [
   },
   {
     title: "Repair & collect",
-    text: "We complete the work and let you know when it's ready for pickup.",
+    text: "We complete the work and let you know when it's ready, then arrange the return with you.",
   },
 ];
 
@@ -350,6 +348,6 @@ const SELL_STEPS = [
   },
   {
     title: "Inspection & payment",
-    text: "We verify the device at our shop in Sunyani and agree the final deal in person.",
+    text: "We inspect the device and agree the final deal with you before any payment.",
   },
 ];

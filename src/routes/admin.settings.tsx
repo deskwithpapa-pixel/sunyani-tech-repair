@@ -46,7 +46,7 @@ type StoreSettings = {
 const DEFAULT_SETTINGS: StoreSettings = {
   store_phone: BUSINESS.phoneDisplay,
   support_email: BUSINESS.email,
-  pickup_address: BUSINESS.address,
+  pickup_address: "",
   preorders_enabled: true,
   preorder_eta: "10-14 business days",
   email_notifications: true,

@@ -14,7 +14,7 @@ export const Route = createFileRoute("/register")({
       {
         name: "description",
         content:
-          "Create an iAURA account to place orders, track repairs and save your wishlist in Sunyani, Ghana.",
+          "Create an iAURA account to place orders, track repairs and save your wishlist.",
       },
       { property: "og:title", content: "Create an Account — iAURA" },
       { property: "og:description", content: "Register for an iAURA customer account." },

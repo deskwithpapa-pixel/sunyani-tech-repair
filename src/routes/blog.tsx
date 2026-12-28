@@ -4,14 +4,14 @@ import { Container, Section } from "@/components/site/Section";
 export const Route = createFileRoute("/blog")({
   head: () => ({
     meta: [
-      { title: "Blog — Phone Care Guides | iAURA Sunyani" },
+      { title: "Blog — Phone Care Guides | iAURA" },
       {
         name: "description",
         content:
-          "Practical guides on phone care, repairs and accessories from iAURA in Sunyani, Ghana.",
+          "Practical guides on phone care, repairs and accessories from iAURA, a Ghanaian online shop.",
       },
       { property: "og:title", content: "iAURA Blog" },
-      { property: "og:description", content: "Phone care and repair guides from iAURA, Sunyani." },
+      { property: "og:description", content: "Phone care and repair guides from iAURA." },
     ],
   }),
   component: BlogPage,
@@ -40,8 +40,7 @@ function BlogPage() {
         <div className="rounded-2xl border border-border bg-card p-8 text-center shadow-[var(--shadow-card)]">
           <h2 className="text-lg font-semibold">Our first guides are on the way</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-            In the meantime, ask us anything about your phone on WhatsApp or visit the shop in
-            Sunyani.
+            In the meantime, ask us anything about your phone on WhatsApp.
           </p>
           <Link
             to="/contact"

@@ -124,18 +124,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         type: "application/ld+json",
         children: JSON.stringify({
           "@context": "https://schema.org",
-          "@type": "LocalBusiness",
+          "@type": "OnlineStore",
           name: "iAURA",
           description:
-            "Ghanaian online shopping platform in Sunyani: phones, accessories, electronics and everyday products.",
+            "Ghanaian online shopping platform: phones, accessories, electronics and everyday products.",
           telephone: "+233595061092",
-          address: {
-            "@type": "PostalAddress",
-            streetAddress: "Opposite YEA Office",
-            addressLocality: "Sunyani",
-            addressRegion: "Bono Region",
-            addressCountry: "GH",
-          },
+          areaServed: { "@type": "Country", name: "Ghana" },
           slogan: "Shop Smarter, Live Better.",
         }),
       },

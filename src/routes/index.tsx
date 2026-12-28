@@ -23,13 +23,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "iAURA is a Ghanaian online shop based in Sunyani: phones, accessories, electronics and everyday products, delivered to you. Shop Smarter, Live Better.",
+          "iAURA is a Ghanaian online shop: phones, accessories, electronics and everyday products, delivered to you. Shop Smarter, Live Better.",
       },
       { property: "og:title", content: "iAURA — Shop Smarter, Live Better." },
       {
         property: "og:description",
         content:
-          "Phones, accessories, electronics and everyday products from iAURA, Sunyani, Ghana.",
+          "Phones, accessories, electronics and everyday products from iAURA, a Ghanaian online shop.",
       },
     ],
   }),
@@ -55,7 +55,7 @@ function DeliveryStrip() {
   return (
     <div className="bg-primary text-primary-foreground">
       <div className="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-8 gap-y-1 px-4 py-2.5 text-center text-xs font-medium sm:text-sm">
-        <span>Free delivery in Sunyani and Accra from GH₵350</span>
+        <span>Free delivery in Accra, Kumasi and Sunyani from GH₵350</span>
         <span>GH₵20 below that</span>
         <span className="hidden sm:inline">Nationwide delivery calculated and added on</span>
       </div>
@@ -95,10 +95,10 @@ function TrustStrip() {
   const items = [
     {
       icon: Truck,
-      title: "Free Sunyani & Accra Delivery",
+      title: "Free delivery",
       text: (
         <>
-          On orders from <span className="font-semibold text-primary">GH₵350</span>
+          Accra, Kumasi & Sunyani from <span className="font-semibold text-primary">GH₵350</span>
         </>
       ),
     },
@@ -107,7 +107,7 @@ function TrustStrip() {
       title: "Track your order",
       text: <>Follow every order online, any time</>,
     },
-    { icon: Headset, title: "Mon–Sat support", text: <>{BUSINESS.hours}</> },
+    { icon: Headset, title: "Mon–Sat support", text: <>{BUSINESS.supportHours}</> },
   ];
   return (
     <div className="hidden bg-surface px-4 py-6 sm:px-6 lg:px-8 md:block">
@@ -160,7 +160,7 @@ function HomePage() {
         <SectionHeading
           eyebrow="Also from iAURA"
           title="More ways we can help"
-          description="Accessories, devices, trade-in and phone repairs — handled by one team in Sunyani."
+          description="Accessories, devices, trade-in and phone repairs — handled by one team."
         />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {SERVICES.map((s) => {
@@ -192,11 +192,10 @@ function HomePage() {
       <Section className="hidden md:block">
         <div className="rounded-3xl border border-border bg-card px-6 py-12 text-center shadow-[var(--shadow-card)] sm:px-12">
           <h2 className="text-2xl font-bold text-balance sm:text-3xl">
-            Visit us in {BUSINESS.city} — {BUSINESS.tagline}
+            Questions? We are a message away.
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            {BUSINESS.address}. Walk in, call, or message us on WhatsApp and we'll take it from
-            there.
+            Call, or message us on WhatsApp, and we'll take it from there.
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <a
@@ -209,7 +208,7 @@ function HomePage() {
               to="/contact"
               className="inline-flex items-center justify-center rounded-xl border border-border px-6 py-3.5 text-sm font-semibold transition-colors hover:bg-surface"
             >
-              Get directions
+              Contact us
             </Link>
           </div>
         </div>

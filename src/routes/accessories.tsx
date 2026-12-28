@@ -9,16 +9,16 @@ import { ACCESSORY_SLUGS } from "@/lib/site";
 export const Route = createFileRoute("/accessories")({
   head: () => ({
     meta: [
-      { title: "Phone Accessories in Sunyani | iAURA" },
+      { title: "Phone Accessories in Ghana | iAURA" },
       {
         name: "description",
         content:
-          "Chargers, cables, phone cases, screen protectors, earbuds, power banks and smartwatches at iAURA in Sunyani, Ghana.",
+          "Chargers, cables, phone cases, screen protectors, earbuds, power banks and smartwatches at iAURA, a Ghanaian online shop.",
       },
       { property: "og:title", content: "Phone Accessories | iAURA" },
       {
         property: "og:description",
-        content: "Quality chargers, cables, cases, earbuds and power banks in Sunyani, Ghana.",
+        content: "Quality chargers, cables, cases, earbuds and power banks delivered across Ghana.",
       },
     ],
   }),

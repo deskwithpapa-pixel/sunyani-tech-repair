@@ -10,10 +10,10 @@ import { useAuth } from "@/lib/auth";
 export const Route = createFileRoute("/track-repair")({
   head: () => ({
     meta: [
-      { title: "Track Your Repair — iAURA, Sunyani" },
+      { title: "Track Your Repair | iAURA" },
       {
         name: "description",
-        content: "Follow the progress of your phone repair at iAURA in Sunyani, Ghana with your tracking code.",
+        content: "Follow the progress of your phone repair at iAURA with your tracking code.",
       },
       { property: "og:title", content: "Track Your Repair — iAURA" },
       { property: "og:description", content: "Follow your repair at iAURA with your tracking code." },

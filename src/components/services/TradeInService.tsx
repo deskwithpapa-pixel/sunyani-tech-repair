@@ -17,11 +17,11 @@ const STEPS = [
   },
   {
     t: "We assess it",
-    d: "We check the device in person at our shop in Sunyani and confirm its trade-in value.",
+    d: "We inspect the device and confirm its trade-in value. We arrange the handover with you when you book.",
   },
   {
     t: "You decide",
-    d: "Accept the value and put it towards a device or accessories in store — or walk away.",
+    d: "Accept the value and put it towards a device or accessories — or walk away.",
   },
 ];
 
@@ -90,7 +90,7 @@ export function TradeInService() {
         <SectionHeading
           eyebrow="Trade-In / Swap"
           title="Trade in your old device"
-          description="Put the value of your old phone towards your next one. Tell us what you have and we'll arrange an assessment at our shop in Sunyani."
+          description="Put the value of your old phone towards your next one. Tell us what you have and we'll arrange an assessment with you."
         />
         <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr]">
           <div>
@@ -359,7 +359,7 @@ export function TradeInService() {
             <div className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-card)]">
               <h2 className="text-base font-semibold">Prefer to talk?</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Bring the device to our shop or message us and we'll guide you.
+                Message us and we'll guide you through the handover.
               </p>
               <div className="mt-4 flex flex-col gap-2">
                 <a
@@ -377,7 +377,6 @@ export function TradeInService() {
                   <MessageCircle className="size-4" /> WhatsApp
                 </a>
               </div>
-              <p className="mt-4 text-xs text-muted-foreground">{BUSINESS.address}</p>
             </div>
           </aside>
         </div>

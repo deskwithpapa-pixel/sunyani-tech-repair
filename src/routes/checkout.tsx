@@ -21,10 +21,10 @@ import { Textarea } from "@/components/ui/textarea";
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
-      { title: "Checkout  iAURA Sunyani" },
-      { name: "description", content: "Complete your iAURA order: store pickup in Sunyani, local delivery or nationwide dispatch. Pay cash or Mobile Money." },
+      { title: "Checkout | iAURA" },
+      { name: "description", content: "Complete your iAURA order with delivery across Ghana. Pay cash or Mobile Money." },
       { property: "og:title", content: "Checkout  iAURA" },
-      { property: "og:description", content: "Pickup in Sunyani or delivery across Ghana. Cash or Mobile Money." },
+      { property: "og:description", content: "Delivery across Ghana. Cash or Mobile Money." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -32,20 +32,20 @@ export const Route = createFileRoute("/checkout")({
   component: CheckoutPage,
 });
 
-type Delivery = "pickup" | "sunyani" | "accra" | "nationwide";
+type Delivery = "accra" | "kumasi" | "sunyani" | "nationwide";
 type PaymentChoice = "cash" | "momo";
 
 const DELIVERY: { id: Delivery; label: string; desc: string }[] = [
-  { id: "pickup", label: "Store pickup — Free", desc: BUSINESS.address },
-  { id: "sunyani", label: "Sunyani delivery — GH₵20", desc: "Same/next day. Free on orders from GH₵350." },
   { id: "accra", label: "Accra delivery — GH₵20", desc: "Free on orders from GH₵350." },
+  { id: "kumasi", label: "Kumasi delivery — GH₵20", desc: "Free on orders from GH₵350." },
+  { id: "sunyani", label: "Sunyani delivery — GH₵20", desc: "Free on orders from GH₵350." },
   { id: "nationwide", label: "Other locations — fee confirmed after order", desc: "Sent via bus/courier parcel service. We contact you with the delivery fee." },
 ];
 const REGIONS = ["Bono", "Bono East", "Ahafo", "Ashanti", "Greater Accra", "Eastern", "Western", "Western North", "Central", "Volta", "Oti", "Northern", "Savannah", "North East", "Upper East", "Upper West"];
 
 // Must match place_order_v3. Nationwide fees are agreed with the customer after ordering.
 const fee = (d: Delivery, sub: number) =>
-  d === "sunyani" || d === "accra" ? (sub >= 350 ? 0 : 20) : 0;
+  d === "sunyani" || d === "accra" || d === "kumasi" ? (sub >= 350 ? 0 : 20) : 0;
 
 const schema = z.object({
   name: z.string().trim().min(2, "Enter your full name").max(100),
@@ -94,9 +94,9 @@ function CheckoutPage() {
   const { user, loading } = useAuth();
   const { items, subtotal, clear } = useCart();
   const navigate = useNavigate();
-  const [delivery, setDelivery] = useState<Delivery>("pickup");
+  const [delivery, setDelivery] = useState<Delivery>("accra");
   const [payment, setPayment] = useState<PaymentChoice>("momo");
-  const [form, setForm] = useState({ name: "", phone: "", region: "Bono", city: "Sunyani", area: "", street: "", landmark: "", instructions: "", notes: "" });
+  const [form, setForm] = useState({ name: "", phone: "", region: "Greater Accra", city: "Accra", area: "", street: "", landmark: "", instructions: "", notes: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [acceptedPolicies, setAcceptedPolicies] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -139,7 +139,7 @@ function CheckoutPage() {
 
   const deliveryFee = fee(delivery, subtotal);
   const total = subtotal + deliveryFee;
-  const needsAddress = delivery !== "pickup";
+  const needsAddress = true;
   const paymentBlocked = payment === "momo" && !paymentConfigured;
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -254,6 +254,7 @@ function CheckoutPage() {
                   <input type="radio" name="delivery" checked={delivery === d.id} onChange={() => {
                     setDelivery(d.id);
                     if (d.id === "accra") setForm((f) => ({ ...f, region: "Greater Accra", city: "Accra" }));
+                    if (d.id === "kumasi") setForm((f) => ({ ...f, region: "Ashanti", city: "Kumasi" }));
                     if (d.id === "sunyani") setForm((f) => ({ ...f, region: "Bono", city: "Sunyani" }));
                   }} className="mt-1 accent-[hsl(var(--primary))]" />
                   <span><span className="block font-medium">{d.label}</span><span className="text-sm text-muted-foreground">{d.desc}</span></span>

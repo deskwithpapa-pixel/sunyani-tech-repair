@@ -39,7 +39,7 @@ export function AnnouncementBar() {
         <div className="flex items-center gap-5">
           <span className="flex items-center gap-1.5">
             <MapPin className="size-3.5 text-brand-green" />
-            {BUSINESS.address}
+            Delivering across Ghana
           </span>
           <a
             href={`tel:${BUSINESS.phoneTel}`}

@@ -23,7 +23,7 @@ export function Footer() {
               <div className="flex items-center">
                 <span className="font-display text-lg font-extrabold tracking-tight">
                   <BagMark className="mr-1 inline-block size-5 align-baseline" />
-                  iAURA
+                  <span className="text-brand-green">i</span>AURA
                 </span>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
@@ -32,7 +32,7 @@ export function Footer() {
               <div className="mt-3 space-y-1.5 text-xs text-muted-foreground">
                 <p className="flex items-start gap-2">
                   <MapPin className="mt-0.5 size-3.5 shrink-0 text-primary" />
-                  {BUSINESS.address}
+                  Online shop, delivering across Ghana
                 </p>
                 <p className="flex items-center gap-2">
                   <Phone className="size-3.5 shrink-0 text-primary" />
@@ -124,9 +124,11 @@ export function Footer() {
                     </li>
                   </ul>
                   <p className="mt-3 text-sm text-muted-foreground">
-                    {BUSINESS.address}, {BUSINESS.city}, {BUSINESS.country}
+                    Online shop, delivering across {BUSINESS.country}
                   </p>
-                  <p className="mt-2 text-xs text-muted-foreground">Hours: {BUSINESS.hours}</p>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Support hours: {BUSINESS.supportHours}
+                  </p>
                 </AccordionContent>
               </AccordionItem>
             </Accordion>
@@ -138,17 +140,17 @@ export function Footer() {
               <div className="flex items-center">
                 <span className="font-display text-lg font-extrabold tracking-tight">
                   <BagMark className="mr-1 inline-block size-5 align-baseline" />
-                  iAURA
+                  <span className="text-brand-green">i</span>AURA
                 </span>
               </div>
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-                {BUSINESS.tagline} Phones, accessories and repairs in {BUSINESS.city},{" "}
-                {BUSINESS.country}.
+                {BUSINESS.tagline} Phones, accessories, electronics and everyday products,
+                delivered across {BUSINESS.country}.
               </p>
               <div className="mt-4 space-y-2 text-sm text-muted-foreground">
                 <p className="flex items-start gap-2">
                   <MapPin className="mt-0.5 size-4 shrink-0 text-primary" />
-                  {BUSINESS.address}
+                  Online shop, delivering across Ghana
                 </p>
                 <p className="flex items-center gap-2">
                   <Phone className="size-4 shrink-0 text-primary" />
@@ -172,7 +174,7 @@ export function Footer() {
                 </Link>
               </p>
               <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-                Opening hours: {BUSINESS.hours}
+                Support hours: {BUSINESS.supportHours}
               </p>
             </div>
 
@@ -294,7 +296,7 @@ export function Footer() {
               © {new Date().getFullYear()} {BUSINESS.name}. All rights reserved.
             </p>
             <p>
-              {BUSINESS.city} · {BUSINESS.region} · {BUSINESS.country}
+              Online · {BUSINESS.country}
             </p>
           </div>
         </div>

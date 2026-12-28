@@ -176,7 +176,7 @@ function DeliveryVisual() {
         <Truck className="size-24 text-brand-purple" />
       </div>
       <div className="hero-float-b absolute left-4 top-44 rounded-full bg-brand-green px-5 py-2.5 text-sm font-bold text-brand-green-foreground shadow-xl">
-        Sunyani
+        Kumasi
       </div>
       <div className="hero-float-c absolute left-60 top-14 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-slate-950 shadow-xl">
         Accra
@@ -297,7 +297,7 @@ export function Hero() {
           <div className="mx-auto flex max-w-7xl flex-col items-center gap-10 px-5 py-9 sm:px-8 md:flex-row md:py-16">
             <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-green">
-                iAURA · Sunyani, Ghana
+                iAURA · Online shop, Ghana
               </p>
               <h1 className="mt-3 font-display text-[2.4rem] font-extrabold leading-[1.04] tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
                 Shop Smarter,
@@ -335,7 +335,7 @@ export function Hero() {
                   <span className="absolute inset-3.5 rounded-[28px] bg-gradient-to-b from-fuchsia-600/80 via-brand-purple to-slate-950" />
                   <span className="absolute left-1/2 top-5 h-4 w-16 -translate-x-1/2 rounded-full bg-slate-950" />
                   <span className="absolute inset-x-0 top-36 text-center font-display text-3xl font-extrabold">
-                    i<span className="text-brand-green">AURA</span>
+                    <span className="text-brand-green">i</span>AURA
                   </span>
                 </div>
                 <div className="hero-float-c absolute left-72 top-56 h-44 w-36 rounded-[34px] bg-gradient-to-br from-white to-purple-200 shadow-2xl [transform:translateZ(130px)]">
@@ -391,9 +391,9 @@ export function Hero() {
         <Slide index={3} total={TOTAL} active={index === 3} background={BG_DELIVERY}>
           <TextSlide
             eyebrow="Delivery"
-            title="From our shop"
-            accent="to your door."
-            text="Delivery in Sunyani and Accra is GH₵20, free on orders from GH₵350. Anywhere else in Ghana, we confirm the fee with you."
+            title="Straight to"
+            accent="your door."
+            text="Delivery to Accra, Kumasi and Sunyani is GH₵20, free on orders from GH₵350. Anywhere else in Ghana, we confirm the fee with you."
             actions={
               <>
                 <Link to="/shop" className={BTN_PRIMARY}>

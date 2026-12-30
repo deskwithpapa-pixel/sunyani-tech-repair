@@ -12,6 +12,9 @@ export const BUSINESS = {
   supportHours: "Mon – Sat · 8:00 AM – 6:00 PM",
 } as const;
 
+// Change this once iAURA has its own domain. Used for link-preview images and product links.
+export const SITE_URL = "https://iaura.deskwithpapa.workers.dev";
+
 export const whatsappLink = (message = "Hello iAURA, I'd like to make an enquiry.") =>
   `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(message)}`;
 

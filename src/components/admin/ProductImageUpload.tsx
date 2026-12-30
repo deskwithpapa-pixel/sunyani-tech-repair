@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+import { prepareProductImage } from "@/lib/image";
 
 interface ProductImageUploadProps {
   urls: string[];
@@ -27,16 +28,18 @@ export function ProductImageUpload({ urls, onChange, disabled }: ProductImageUpl
 
       try {
         for (let i = 0; i < files.length; i++) {
-          const file = files[i];
-          if (!file) continue;
-          
+          const original = files[i];
+          if (!original) continue;
+
           // Basic validation
-          if (!file.type.startsWith("image/")) {
-            toast.error(`${file.name} is not an image`);
+          if (!original.type.startsWith("image/")) {
+            toast.error(`${original.name} is not an image`);
             continue;
           }
+          // Phone photos are shrunk first (about 1600 px, WebP) so pages load fast.
+          const file = await prepareProductImage(original);
           if (file.size > 5 * 1024 * 1024) {
-            toast.error(`${file.name} is too large (max 5MB)`);
+            toast.error(`${original.name} is too large (max 5MB)`);
             continue;
           }
 

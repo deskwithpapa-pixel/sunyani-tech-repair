@@ -1,7 +1,16 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BadgeCheck, Check, ChevronRight, Clock3, Heart, ShoppingCart, Zap } from "lucide-react";
-import { useEffect, useState } from "react";
+import {
+  BadgeCheck,
+  Check,
+  ChevronRight,
+  Clock3,
+  Heart,
+  MessageCircle,
+  ShoppingCart,
+  Zap,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -9,6 +18,7 @@ import { Container } from "@/components/site/Section";
 import { ProductGrid } from "@/components/site/ProductGrid";
 import { ProductImage } from "@/components/site/ProductImage";
 import { QuantityStepper } from "@/components/site/QuantityStepper";
+import { ShareButton } from "@/components/site/ShareButton";
 import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
 import {
@@ -21,21 +31,86 @@ import {
   wishlistQuery,
   availableQuantity,
 } from "@/lib/catalog";
-import { formatGHS } from "@/lib/site";
+import { formatGHS, SITE_URL, whatsappLink } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { useAutoAdvance } from "@/lib/useAutoAdvance";
 
 export const Route = createFileRoute("/product/$slug")({
-  head: ({ params }) => ({
-    meta: [
-      { title: `${params.slug} | iAURA` },
-      {
-        name: "description",
-        content: "Buy genuine phones, accessories and repair parts at iAURA, a Ghanaian online shop.",
-      },
-      { property: "og:type", content: "product" },
-    ],
-  }),
+  // The product is loaded before the page is built, so shared links (WhatsApp, Facebook, Google)
+  // show this product's name, photo and price. If loading fails the page falls back to the
+  // normal behaviour and shows its own loading or error state.
+  loader: async ({ params, context }) => {
+    try {
+      return await context.queryClient.ensureQueryData(productQuery(params.slug));
+    } catch {
+      return null;
+    }
+  },
+  head: ({ params, loaderData }) => {
+    const p = loaderData;
+    if (!p) {
+      return {
+        meta: [
+          { title: `${params.slug} | iAURA` },
+          {
+            name: "description",
+            content: "Shop phones, accessories and everyday products at iAURA, a Ghanaian online shop.",
+          },
+          { property: "og:type", content: "product" },
+        ],
+      };
+    }
+    const price = effectivePrice(p);
+    const first = productImages(p)[0] ?? productImage(p);
+    const image = first
+      ? first.startsWith("/")
+        ? `${SITE_URL}${first}`
+        : first
+      : `${SITE_URL}/og-image.jpg`;
+    const description = (
+      p.description?.trim() || `${p.name} at iAURA, a Ghanaian online shop.`
+    ).slice(0, 160);
+    const url = `${SITE_URL}/product/${p.slug}`;
+    const availability = p.is_preorder
+      ? "https://schema.org/PreOrder"
+      : availableQuantity(p) > 0
+        ? "https://schema.org/InStock"
+        : "https://schema.org/OutOfStock";
+    return {
+      meta: [
+        { title: `${p.name} | iAURA` },
+        { name: "description", content: description },
+        { property: "og:type", content: "product" },
+        { property: "og:title", content: `${p.name} | iAURA` },
+        { property: "og:description", content: description },
+        { property: "og:url", content: url },
+        { property: "og:image", content: image },
+        { name: "twitter:image", content: image },
+        { property: "product:price:amount", content: price.toFixed(2) },
+        { property: "product:price:currency", content: "GHS" },
+      ],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Product",
+            name: p.name,
+            description,
+            image: [image],
+            ...(p.brand ? { brand: { "@type": "Brand", name: p.brand } } : {}),
+            offers: {
+              "@type": "Offer",
+              url,
+              priceCurrency: "GHS",
+              price: price.toFixed(2),
+              availability,
+            },
+          }),
+        },
+      ],
+    };
+  },
   component: ProductPage,
 });
 
@@ -45,9 +120,23 @@ function ProductPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const { data: p, isPending, isError } = useQuery(productQuery(slug));
+  const loaded = Route.useLoaderData();
+  const { data: p, isPending, isError } = useQuery({
+    ...productQuery(slug),
+    ...(loaded ? { initialData: loaded } : {}),
+  });
   const { data: wishlistItems } = useQuery(wishlistQuery(user?.id ?? null));
   const [activeImage, setActiveImage] = useState<string | null>(null);
+  const swipeStart = useRef<number | null>(null);
+  // The phone buy bar hides once the end of the product details is on screen, so it never covers the footer.
+  const [endMarker, setEndMarker] = useState<HTMLDivElement | null>(null);
+  const [atEnd, setAtEnd] = useState(false);
+  useEffect(() => {
+    if (!endMarker || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([entry]) => setAtEnd(entry?.isIntersecting ?? false));
+    io.observe(endMarker);
+    return () => io.disconnect();
+  }, [endMarker]);
 
   const [autoIndex, setAutoIndex] = useState(0);
   const imageCount = p ? productImages(p).length : 0;
@@ -159,6 +248,7 @@ function ProductPage() {
     typeof specs["estimated_delivery"] === "string" ? specs["estimated_delivery"].trim() : "";
   const preorderEta = estimatedDelivery;
   const canBuy = !out;
+  const productUrl = `${SITE_URL}/product/${p.slug}`;
 
   const addToCart = () =>
     cart.add(
@@ -179,7 +269,23 @@ function ProductPage() {
     <>
       <Container className="grid gap-10 py-12 md:grid-cols-2">
         <div>
-          <div className="relative aspect-square overflow-hidden rounded-2xl bg-surface">
+          <div
+            className="relative aspect-square overflow-hidden rounded-2xl bg-surface"
+            onTouchStart={(e) => {
+              swipeStart.current = e.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              const start = swipeStart.current;
+              swipeStart.current = null;
+              const end = e.changedTouches[0]?.clientX;
+              if (start === null || end === undefined || images.length < 2) return;
+              const delta = end - start;
+              if (Math.abs(delta) < 50) return;
+              const current = Math.max(0, images.indexOf(displayImage ?? ""));
+              const next = (current + (delta < 0 ? 1 : -1) + images.length) % images.length;
+              setActiveImage(images[next] ?? null);
+            }}
+          >
             {discount > 0 ? (
               <span className="absolute left-3 top-3 z-10 rounded-md bg-brand-green px-2 py-0.5 text-xs font-bold text-brand-green-foreground">
                 -{discount}% OFF
@@ -372,9 +478,61 @@ function ProductPage() {
             >
               <Heart className={`size-5 ${saved ? "fill-primary text-primary" : ""}`} />
             </button>
+            <ShareButton
+              title={p.name}
+              url={productUrl}
+              className="grid size-12 place-items-center rounded-xl border border-border text-muted-foreground transition-colors hover:text-primary"
+            />
           </div>
+
+          <a
+            href={whatsappLink(`Hello iAURA, I have a question about ${p.name}.\n${productUrl}`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+          >
+            <MessageCircle className="size-4" aria-hidden="true" />
+            Ask about this on WhatsApp
+          </a>
         </div>
       </Container>
+
+      {/* Phone only: the buy button stays in reach while scrolling. Right padding leaves room for the chat bubble. */}
+      <div className={`fixed inset-x-0 bottom-[2.75rem] z-30 flex items-center justify-between gap-3 border-t border-border bg-background/95 px-4 py-3 pr-20 backdrop-blur transition-all md:hidden ${atEnd ? "pointer-events-none translate-y-4 opacity-0" : ""}`}>
+        <div className="min-w-0">
+          <p className="truncate text-xs text-muted-foreground">{p.name}</p>
+          <p className="text-base font-bold text-brand-green">{formatGHS(price)}</p>
+        </div>
+        {p.is_preorder ? (
+          <Link
+            to="/pre-order"
+            search={{ item: p.name, product: p.id }}
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground"
+          >
+            <Clock3 className="size-4" aria-hidden="true" /> Pre-order
+          </Link>
+        ) : cartItem ? (
+          <Link
+            to="/cart"
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand-green/10 px-5 py-3 text-sm font-semibold text-brand-green"
+          >
+            <Check className="size-4" aria-hidden="true" /> View basket
+          </Link>
+        ) : (
+          <button
+            type="button"
+            disabled={!canBuy}
+            onClick={() => {
+              addToCart();
+            }}
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <ShoppingCart className="size-4" aria-hidden="true" />
+            {canBuy ? "Add to basket" : "Out of stock"}
+          </button>
+        )}
+      </div>
+      <div ref={setEndMarker} className="h-20 md:hidden" aria-hidden="true" />
 
       {p.category_id ? (
         <Container className="border-t py-12">

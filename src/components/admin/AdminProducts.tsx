@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { Copy, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
@@ -39,6 +39,7 @@ export function AdminProducts() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [categoryFilter, setCategoryFilter] = useState("");
   const [listingFilter, setListingFilter] = useState<ListingFilter>("");
+  const [newCategory, setNewCategory] = useState<string | null>(null);
 
   const products = useQuery({
     queryKey: ["admin", "products"],
@@ -67,6 +68,32 @@ export function AdminProducts() {
       if (error) throw error;
       return data;
     },
+  });
+
+  // Create a category without leaving the product form, then pick it for this product.
+  const addCategory = useMutation({
+    mutationFn: async (rawName: string) => {
+      const name = rawName.trim().slice(0, 60);
+      if (!name) throw new Error("Type the new category name");
+      const slug = slugify(name);
+      const existing = categories.data?.find((c) => c.slug === slug || c.name.trim().toLowerCase() === name.toLowerCase());
+      if (existing) return existing.id;
+      const { data, error } = await supabase
+        .from("categories")
+        .insert({ name, slug, sort_order: (categories.data?.length ?? 0) + 1 })
+        .select("id")
+        .single();
+      if (error) throw error;
+      return data.id;
+    },
+    onSuccess: async (id) => {
+      await qc.invalidateQueries({ queryKey: ["admin", "categories"] });
+      qc.invalidateQueries({ queryKey: ["categories"] });
+      setEditing((cur) => (cur ? { ...cur, form: { ...cur.form, category_id: id } } : cur));
+      setNewCategory(null);
+      toast.success("Category ready and selected");
+    },
+    onError: (e: Error) => toast.error(adminErrorMessage(e)),
   });
 
   const filteredByCategory = useMemo(() => {
@@ -127,6 +154,36 @@ export function AdminProducts() {
     onError: (e: Error) => toast.error(adminErrorMessage(e)),
   });
 
+  const quick = useMutation({
+    mutationFn: async ({ id, patch }: { id: string; patch: Partial<Pick<Product, "price" | "stock_quantity" | "status">> }) => {
+      const { error } = await supabase.from("products").update(patch).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Updated");
+      qc.invalidateQueries({ queryKey: ["admin", "products"] });
+      qc.invalidateQueries({ queryKey: ["products"] });
+    },
+    onError: (e: Error) => toast.error(adminErrorMessage(e)),
+  });
+
+  const duplicate = async (p: Product) => {
+    const form = toForm(p);
+    form.name = `${p.name} (copy)`;
+    form.slug = "";
+    form.sku = "";
+    form.status = "draft";
+    if (p.fulfilment_type === "supplier") {
+      const { data } = await supabase.from("product_suppliers").select("supplier_name, supplier_phone, cost_price").eq("product_id", p.id).maybeSingle();
+      if (data) {
+        form.supplier_name = data.supplier_name ?? "";
+        form.supplier_phone = data.supplier_phone ?? "";
+        form.cost_price = data.cost_price == null ? "" : String(data.cost_price);
+      }
+    }
+    setEditing({ id: null, form });
+  };
+
   const remove = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.from("products").update({ status: "archived" }).eq("id", id);
@@ -172,95 +229,181 @@ export function AdminProducts() {
     const text = (k: keyof Form, label: string, props: React.ComponentProps<typeof Input> = {}) => (
       <div className="space-y-1.5"><Label htmlFor={k}>{label}</Label><Input id={k} value={f[k] as string} onChange={(e) => set(k, e.target.value as never)} {...props} /></div>
     );
-    return (
-      <form className="space-y-4 rounded-2xl border bg-card p-6" onSubmit={(e) => { e.preventDefault(); save.mutate(editing); }}>
-        <h2 className="font-display text-xl font-semibold">{editing.id ? "Edit product" : "New product"}</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {text("name", "Name *")}
-          {text("slug", "Web address (auto if blank)", { placeholder: slugify(f.name) })}
-          {text("sku", "SKU")}
-          {text("brand", "Brand")}
-          <div className="space-y-1.5">
-            <Label htmlFor="category_id">Category</Label>
-            <select id="category_id" value={f.category_id} onChange={(e) => set("category_id", e.target.value)} className="h-10 w-full rounded-md border bg-background px-3 text-sm">
-              <option value="">— None —</option>
-              {categories.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="status">Status</Label>
-            <select id="status" value={f.status} onChange={(e) => set("status", e.target.value as Status)} className="h-10 w-full rounded-md border bg-background px-3 text-sm">
-              <option value="draft">Draft (hidden)</option><option value="active">Active (in shop)</option><option value="archived">Archived</option>
-            </select>
-          </div>
-          {text("price", "Price (GH₵) *", { type: "number", min: 0, step: "0.01" })}
-          {text("sale_price", "Sale price (GH₵)", { type: "number", min: 0, step: "0.01" })}
-          {text("stock_quantity", "Stock quantity *", { type: "number", min: 0, step: 1 })}
-          <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="fulfilment_type">Who fulfils this product?</Label>
-            <select id="fulfilment_type" value={f.fulfilment_type} onChange={(e) => set("fulfilment_type", e.target.value as Form["fulfilment_type"])} className="h-10 w-full rounded-md border bg-background px-3 text-sm">
-              <option value="own_stock">We hold the stock (stock quantity is used)</option>
-              <option value="supplier">A supplier fulfils it (no stock needed)</option>
-            </select>
-          </div>
+    const isNew = editing.id === null;
+    const isSupplier = f.fulfilment_type === "supplier";
+    const submitWith = (status: Status) => {
+      if (status === "active" && f.images.length === 0 && !confirm("This product has no photo yet. Publish it anyway?")) return;
+      save.mutate({ id: editing.id, form: { ...f, status } });
+    };
+    const section = (n: number, title: string, hint?: string) => (
+      <div className="flex items-start gap-3">
+        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{n}</span>
+        <div>
+          <h3 className="font-semibold leading-7">{title}</h3>
+          {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
         </div>
-        {f.fulfilment_type === "supplier" && (
-          <div className="space-y-3 rounded-xl border border-dashed p-4">
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Private: customers never see the supplier or your cost price. Customers order and pay on iAURA, and each order creates a supplier job under Orders.
-            </p>
-            <div className="grid gap-4 sm:grid-cols-3">
-              {text("supplier_name", "Supplier name *")}
-              {text("supplier_phone", "Supplier phone / WhatsApp")}
-              {text("cost_price", "Price you pay the supplier (GH₵) *", { type: "number", min: 0, step: "0.01" })}
+      </div>
+    );
+    const choice = (value: Form["fulfilment_type"], title: string, sub: string) => (
+      <button
+        type="button"
+        onClick={() => set("fulfilment_type", value)}
+        aria-pressed={f.fulfilment_type === value}
+        className={`rounded-xl border p-3 text-left transition-colors ${f.fulfilment_type === value ? "border-primary bg-primary/5 ring-2 ring-primary/20" : "hover:bg-muted/50"}`}
+      >
+        <span className="block text-sm font-semibold">{title}</span>
+        <span className="block text-xs text-muted-foreground">{sub}</span>
+      </button>
+    );
+    return (
+      <form className="mx-auto max-w-3xl space-y-8 pb-40 md:pb-28" onSubmit={(e) => { e.preventDefault(); submitWith(isNew ? "draft" : f.status); }}>
+        <div>
+          <h2 className="font-display text-2xl font-bold">{isNew ? "Add a product" : "Edit product"}</h2>
+          <p className="text-sm text-muted-foreground">
+            {isNew ? "Three quick steps. Everything else is optional and tucked under “More options”." : f.name}
+          </p>
+        </div>
+
+        <section className="space-y-3 rounded-2xl border bg-card p-4 sm:p-6">
+          {section(1, "Add photos", "The first photo is the main one shown in the shop. You can add several at once.")}
+          <ProductImageUpload urls={f.images} onChange={(urls) => set("images", urls)} disabled={save.isPending} />
+        </section>
+
+        <section className="space-y-4 rounded-2xl border bg-card p-4 sm:p-6">
+          {section(2, "The basics")}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">{text("name", "Product name *", { placeholder: "e.g. Oraimo FreePods 4", autoFocus: isNew })}</div>
+            {text("price", "Price (GH₵) *", { type: "number", inputMode: "decimal", min: 0, step: "0.01" })}
+            <div className="space-y-1.5">
+              <Label htmlFor="category_id">Category</Label>
+              <select
+                id="category_id"
+                value={newCategory !== null ? "__new__" : f.category_id}
+                onChange={(e) => {
+                  if (e.target.value === "__new__") setNewCategory("");
+                  else { setNewCategory(null); set("category_id", e.target.value); }
+                }}
+                className="h-10 w-full rounded-md border bg-background px-3 text-sm"
+              >
+                <option value="">Choose a category</option>
+                {categories.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                <option value="__new__">+ Create a new category…</option>
+              </select>
             </div>
-            {f.cost_price.trim() && Number.isFinite(Number(f.cost_price)) && Number.isFinite(Number(f.sale_price.trim() || f.price)) && (
-              <p className="text-sm">
-                Your margin per item: <strong>{formatGHS(Number(f.sale_price.trim() || f.price) - Number(f.cost_price))}</strong>
-              </p>
+            {newCategory !== null && (
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="new_category">New category name</Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="new_category"
+                    autoFocus
+                    value={newCategory}
+                    maxLength={60}
+                    placeholder="e.g. Home & Kitchen"
+                    onChange={(e) => setNewCategory(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCategory.mutate(newCategory); } }}
+                  />
+                  <Button type="button" disabled={addCategory.isPending} onClick={() => addCategory.mutate(newCategory)}>
+                    {addCategory.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Add
+                  </Button>
+                  <Button type="button" variant="ghost" onClick={() => setNewCategory(null)}>Cancel</Button>
+                </div>
+                <p className="text-xs text-muted-foreground">It appears in the shop menu as soon as it has a product. You can rename or reorder categories later under Categories.</p>
+              </div>
             )}
           </div>
-        )}
-        <div className="space-y-1.5"><Label htmlFor="description">Description</Label><Textarea id="description" rows={4} value={f.description} onChange={(e) => set("description", e.target.value)} /></div>
-        <div className="space-y-3">
-          <Label>Product images</Label>
-          <ProductImageUpload
-            urls={f.images}
-            onChange={(urls) => set("images", urls)}
-            disabled={save.isPending}
-          />
-          <div className="space-y-1.5 pt-2">
-            <Label htmlFor="images" className="text-[10px] uppercase tracking-wider text-muted-foreground">Manual image links (optional, comma-separated)</Label>
-            <Textarea 
-                id="images" 
-                rows={2} 
-                value={f.images.join(", ")} 
-                onChange={(e) => set("images", e.target.value.split(",").map(s => s.trim()).filter(Boolean))} 
-                placeholder="https://…, https://…" 
-                className="text-xs" 
-            />
+          <div className="space-y-1.5">
+            <Label>How do you get it to the customer?</Label>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {choice("own_stock", "I have it in stock", "You count the items you hold")}
+              {choice("supplier", "A supplier delivers it", "No stock to count. Customers still order on iAURA")}
+            </div>
           </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-6 text-sm">
-          <label className="flex items-center gap-2"><input type="checkbox" checked={f.is_featured} onChange={(e) => set("is_featured", e.target.checked)} />Featured</label>
-          <label className="flex items-center gap-2"><input type="checkbox" checked={f.is_flash_deal} onChange={(e) => set("is_flash_deal", e.target.checked)} />Flash deal</label>
-          {f.is_flash_deal && <div className="flex items-center gap-2"><Label htmlFor="flash">Ends</Label><Input id="flash" type="datetime-local" value={f.flash_deal_ends_at} onChange={(e) => set("flash_deal_ends_at", e.target.value)} className="w-auto" /></div>}
-          <div className="flex items-center gap-2">
-            <Switch id="is_preorder" checked={f.is_preorder} onCheckedChange={(checked) => set("is_preorder", checked)} />
-            <Label htmlFor="is_preorder">Pre-order item</Label>
+          {!isSupplier && <div className="max-w-xs">{text("stock_quantity", "How many do you have? *", { type: "number", inputMode: "numeric", min: 0, step: 1 })}</div>}
+          {isSupplier && (
+            <div className="space-y-3 rounded-xl border border-dashed p-4">
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Private: customers never see the supplier or your cost price. Each order creates a supplier job under Orders.
+              </p>
+              <div className="grid gap-4 sm:grid-cols-3">
+                {text("supplier_name", "Supplier name *")}
+                {text("supplier_phone", "Supplier phone / WhatsApp")}
+                {text("cost_price", "You pay the supplier (GH₵) *", { type: "number", inputMode: "decimal", min: 0, step: "0.01" })}
+              </div>
+              {f.cost_price.trim() && Number.isFinite(Number(f.cost_price)) && Number.isFinite(Number(f.sale_price.trim() || f.price)) && (
+                <p className="text-sm">
+                  Your margin per item: <strong>{formatGHS(Number(f.sale_price.trim() || f.price) - Number(f.cost_price))}</strong>
+                </p>
+              )}
+            </div>
+          )}
+        </section>
+
+        <section className="space-y-3 rounded-2xl border bg-card p-4 sm:p-6">
+          {section(3, "Describe it", "A few lines: what it is, what is in the box, warranty. Short is fine.")}
+          <Textarea id="description" rows={4} value={f.description} onChange={(e) => set("description", e.target.value)} aria-label="Description" />
+        </section>
+
+        <details className="group rounded-2xl border bg-card">
+          <summary className="cursor-pointer list-none p-4 font-semibold sm:p-6">
+            More options <span className="text-xs font-normal text-muted-foreground">(sale price, brand, pre-order, Original tag, flash deal…)</span>
+          </summary>
+          <div className="space-y-5 border-t p-4 sm:p-6">
+            <div className="grid gap-4 sm:grid-cols-2">
+              {text("sale_price", "Sale price (GH₵), lower than the price", { type: "number", inputMode: "decimal", min: 0, step: "0.01" })}
+              {text("brand", "Brand")}
+              {text("sku", "Your own code (SKU)")}
+              {text("slug", "Web address (made from the name if blank)", { placeholder: slugify(f.name) })}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+              <div className="flex items-center gap-2">
+                <Switch id="is_preorder" checked={f.is_preorder} onCheckedChange={(checked) => set("is_preorder", checked)} />
+                <Label htmlFor="is_preorder">Pre-order item</Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <Switch id="is_original" checked={f.is_original} onCheckedChange={(checked) => set("is_original", checked)} />
+                <Label htmlFor="is_original">Original (shows the Original tag)</Label>
+              </div>
+              <label className="flex items-center gap-2"><input type="checkbox" checked={f.is_featured} onChange={(e) => set("is_featured", e.target.checked)} />Featured on the home page</label>
+              <label className="flex items-center gap-2"><input type="checkbox" checked={f.is_flash_deal} onChange={(e) => set("is_flash_deal", e.target.checked)} />Flash deal</label>
+              {f.is_flash_deal && <div className="flex items-center gap-2"><Label htmlFor="flash">Ends</Label><Input id="flash" type="datetime-local" value={f.flash_deal_ends_at} onChange={(e) => set("flash_deal_ends_at", e.target.value)} className="w-auto" /></div>}
+            </div>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Pre-order items show on the Pre-order page. Original items show on the Originals page. Leave both off for a normal product.
+            </p>
+            <div className="space-y-1.5">
+              <Label htmlFor="images" className="text-xs text-muted-foreground">Photo links from the internet (only if a photo is already hosted somewhere you own)</Label>
+              <Textarea id="images" rows={2} value={f.images.join(", ")} onChange={(e) => set("images", e.target.value.split(",").map((x) => x.trim()).filter(Boolean))} placeholder="https://…, https://…" className="text-xs" />
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <Switch id="is_original" checked={f.is_original} onCheckedChange={(checked) => set("is_original", checked)} />
-            <Label htmlFor="is_original">Original (shows the Original tag)</Label>
+        </details>
+
+        <div className="fixed inset-x-0 bottom-[2.75rem] z-40 border-t bg-background/95 px-4 py-3 backdrop-blur md:bottom-0">
+          <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-2">
+            {isNew ? (
+              <>
+                <Button type="button" disabled={save.isPending} onClick={() => submitWith("active")}>
+                  {save.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Publish to shop
+                </Button>
+                <Button type="button" variant="outline" disabled={save.isPending} onClick={() => submitWith("draft")}>Save as draft</Button>
+              </>
+            ) : (
+              <>
+                <Button type="button" disabled={save.isPending} onClick={() => submitWith(f.status)}>
+                  {save.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Save changes
+                </Button>
+                {f.status === "active" ? (
+                  <Button type="button" variant="outline" disabled={save.isPending} onClick={() => submitWith("draft")}>Hide from shop</Button>
+                ) : (
+                  <Button type="button" variant="outline" disabled={save.isPending} onClick={() => submitWith("active")}>Publish to shop</Button>
+                )}
+              </>
+            )}
+            <Button type="button" variant="ghost" onClick={() => setEditing(null)}>Cancel</Button>
+            <span className="ml-auto hidden text-xs text-muted-foreground sm:inline">
+              {isNew ? "Drafts stay hidden from customers." : `Currently: ${f.status === "active" ? "visible in shop" : f.status}`}
+            </span>
           </div>
-        </div>
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          Pre-order items show on the Pre-order page with a Pre-order tag. Original items show on
-          the Originals page and carry an Original tag. Leave both off for a normal product.
-        </p>
-        <div className="flex gap-3">
-          <Button type="submit" disabled={save.isPending}>{save.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Save product</Button>
-          <Button type="button" variant="outline" onClick={() => setEditing(null)}>Cancel</Button>
         </div>
       </form>
     );
@@ -339,7 +482,17 @@ export function AdminProducts() {
       </div>
       {products.isLoading && <div className="h-40 animate-pulse rounded-2xl bg-muted" />}
       {products.isError && <p role="alert" className="text-sm text-destructive">Could not load products.</p>}
-      {products.data && list.length === 0 && <p className="rounded-2xl border bg-card p-8 text-center text-muted-foreground">No products found.</p>}
+      {products.data && list.length === 0 && (
+        <div className="rounded-2xl border bg-card p-10 text-center">
+          <p className="font-medium">{products.data.length === 0 ? "Your shop has no products yet." : "No products match this search."}</p>
+          {products.data.length === 0 && (
+            <>
+              <p className="mt-1 text-sm text-muted-foreground">Add your first one in about a minute: photos, name, price, done.</p>
+              <Button className="mt-4" onClick={() => setEditing({ id: null, form: empty })}><Plus className="mr-2 h-4 w-4" />Add your first product</Button>
+            </>
+          )}
+        </div>
+      )}
       {list.length > 0 && (
         <div className="overflow-x-auto rounded-2xl border bg-card">
           <table className="w-full text-sm">
@@ -348,7 +501,7 @@ export function AdminProducts() {
                 <input type="checkbox" checked={allSelected} onChange={toggleAll} aria-label="Select all products" />
               </th>
               <th className="p-3">Product</th>
-              <th className="p-3">Price</th>
+              <th className="p-3">Price (GH₵)</th>
               <th className="p-3">Stock</th>
               <th className="p-3">Status</th>
               <th className="p-3" />
@@ -377,11 +530,34 @@ export function AdminProducts() {
                       </div>
                     ) : null}
                   </td>
-                  <td className="p-3">{p.sale_price != null ? <><b>{formatGHS(Number(p.sale_price))}</b> <s className="text-xs text-muted-foreground">{formatGHS(Number(p.price))}</s></> : formatGHS(Number(p.price))}</td>
-                  <td className={`p-3 ${p.fulfilment_type !== "supplier" && p.stock_quantity <= 3 ? "font-semibold text-destructive" : ""}`}>{p.fulfilment_type === "supplier" ? "Supplier" : p.stock_quantity}</td>
-                  <td className="p-3 capitalize">{p.status}</td>
+                  <td className="p-3">
+                    <QuickNumber value={Number(p.price)} step="0.01" label={`Price of ${p.name} in cedis`} onSave={(n) => quick.mutate({ id: p.id, patch: { price: n } })} />
+                    {p.sale_price != null ? <div className="px-2 text-xs text-muted-foreground">Sale: {formatGHS(Number(p.sale_price))}</div> : null}
+                  </td>
+                  <td className="p-3">
+                    {p.fulfilment_type === "supplier" ? (
+                      <span className="px-2 text-muted-foreground">Supplier</span>
+                    ) : (
+                      <QuickNumber value={p.stock_quantity} label={`Stock of ${p.name}`} onSave={(n) => quick.mutate({ id: p.id, patch: { stock_quantity: n } })} className={p.stock_quantity <= 3 ? "font-semibold text-destructive" : ""} />
+                    )}
+                  </td>
+                  <td className="p-3">
+                    {p.status === "archived" ? (
+                      <span className="text-muted-foreground">Archived</span>
+                    ) : (
+                      <label className="flex items-center gap-2 text-xs">
+                        <Switch
+                          checked={p.status === "active"}
+                          onCheckedChange={(on) => quick.mutate({ id: p.id, patch: { status: on ? "active" : "draft" } })}
+                          aria-label={`Show ${p.name} in the shop`}
+                        />
+                        {p.status === "active" ? "In shop" : "Hidden"}
+                      </label>
+                    )}
+                  </td>
                   <td className="p-3 text-right whitespace-nowrap">
                     <Button size="icon" variant="ghost" aria-label={`Edit ${p.name}`} onClick={() => void openEdit(p)}><Pencil className="h-4 w-4" /></Button>
+                    <Button size="icon" variant="ghost" aria-label={`Duplicate ${p.name}`} title="Duplicate" onClick={() => void duplicate(p)}><Copy className="h-4 w-4" /></Button>
                     {p.status !== "archived" && <Button size="icon" variant="ghost" aria-label={`Archive ${p.name}`} onClick={() => confirm(`Archive ${p.name}?`) && remove.mutate(p.id)}><Trash2 className="h-4 w-4" /></Button>}
                   </td>
                 </tr>
@@ -409,5 +585,33 @@ export function AdminProducts() {
         </div>
       )}
     </div>
+  );
+}
+
+/** A small number box inside the list: type a new value, then tap away or press Enter to save it. */
+function QuickNumber({ value, label, step, onSave, className = "" }: { value: number; label: string; step?: string; onSave: (n: number) => void; className?: string }) {
+  const [text, setText] = useState(String(value));
+  useEffect(() => setText(String(value)), [value]);
+  const commit = () => {
+    const n = Number(text);
+    if (text.trim() === "" || !Number.isFinite(n) || n < 0) {
+      setText(String(value));
+      return;
+    }
+    if (n !== value) onSave(n);
+  };
+  return (
+    <input
+      type="number"
+      inputMode="decimal"
+      min={0}
+      step={step ?? "1"}
+      value={text}
+      aria-label={label}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+      className={`h-8 w-24 rounded-md border border-transparent bg-transparent px-2 text-sm hover:border-input focus:border-primary focus:bg-background focus:outline-none ${className}`}
+    />
   );
 }

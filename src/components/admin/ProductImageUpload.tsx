@@ -65,9 +65,11 @@ export function ProductImageUpload({ urls, onChange, disabled }: ProductImageUpl
         }
         
         onChange(newUrls);
-        toast.success("Images uploaded successfully");
+        toast.success("Photos added");
       } catch (error: unknown) {
-        toast.error(error instanceof Error ? error.message : "Error uploading images");
+        // Keep the photos that did upload before the problem.
+        if (newUrls.length > urls.length) onChange(newUrls);
+        toast.error(error instanceof Error ? error.message : "Could not upload the photos");
         console.error("Upload error:", error);
       } finally {
         setUploading(false);
@@ -78,6 +80,12 @@ export function ProductImageUpload({ urls, onChange, disabled }: ProductImageUpl
     },
     [urls, onChange]
   );
+
+  const makeMain = (index: number) => {
+    const picked = urls[index];
+    if (!picked) return;
+    onChange([picked, ...urls.filter((_, i) => i !== index)]);
+  };
 
   const removeImage = (index: number) => {
     const newUrls = urls.filter((_, i) => i !== index);
@@ -90,11 +98,24 @@ export function ProductImageUpload({ urls, onChange, disabled }: ProductImageUpl
         {urls.map((url, index) => (
           <div key={url} className="group relative aspect-square overflow-hidden rounded-xl border bg-muted">
             <img src={url} alt={`Product ${index + 1}`} className="size-full object-cover" />
+            {index === 0 ? (
+              <span className="absolute left-1 top-1 rounded-md bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground">Main photo</span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => makeMain(index)}
+                disabled={disabled}
+                className="absolute inset-x-1 bottom-1 rounded-md bg-background/90 px-1 py-1 text-[10px] font-medium text-foreground shadow-sm disabled:cursor-not-allowed"
+              >
+                Make main
+              </button>
+            )}
             <button
               type="button"
               onClick={() => removeImage(index)}
               disabled={disabled}
-              className="absolute right-1 top-1 rounded-full bg-background/80 p-1 text-destructive opacity-0 transition-opacity hover:bg-background group-hover:opacity-100 disabled:cursor-not-allowed"
+              aria-label={`Remove photo ${index + 1}`}
+              className="absolute right-1 top-1 rounded-full bg-background/90 p-1 text-destructive shadow-sm hover:bg-background disabled:cursor-not-allowed"
             >
               <X className="h-4 w-4" />
             </button>
@@ -111,8 +132,8 @@ export function ProductImageUpload({ urls, onChange, disabled }: ProductImageUpl
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
           ) : (
             <>
-              <Upload className="mb-2 h-6 w-6 text-muted-foreground" />
-              <span className="text-xs text-muted-foreground text-center px-2">Click to upload or drag & drop</span>
+              <Upload className="mb-2 h-6 w-6 text-primary" />
+              <span className="text-xs text-muted-foreground text-center px-2">Add photos</span>
             </>
           )}
           <input

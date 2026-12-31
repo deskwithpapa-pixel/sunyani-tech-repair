@@ -19,6 +19,8 @@ import { ProductGrid } from "@/components/site/ProductGrid";
 import { ProductImage } from "@/components/site/ProductImage";
 import { QuantityStepper } from "@/components/site/QuantityStepper";
 import { ShareButton } from "@/components/site/ShareButton";
+import { RecentlyViewed } from "@/components/site/RecentlyViewed";
+import { rememberProduct } from "@/lib/recentlyViewed";
 import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
 import {
@@ -137,6 +139,10 @@ function ProductPage() {
     io.observe(endMarker);
     return () => io.disconnect();
   }, [endMarker]);
+  const viewedSlug = p?.slug;
+  useEffect(() => {
+    if (viewedSlug) rememberProduct(viewedSlug);
+  }, [viewedSlug]);
 
   const [autoIndex, setAutoIndex] = useState(0);
   const imageCount = p ? productImages(p).length : 0;
@@ -532,7 +538,6 @@ function ProductPage() {
           </button>
         )}
       </div>
-      <div ref={setEndMarker} className="h-20 md:hidden" aria-hidden="true" />
 
       {p.category_id ? (
         <Container className="border-t py-12">
@@ -544,6 +549,8 @@ function ProductPage() {
           />
         </Container>
       ) : null}
+      <RecentlyViewed currentSlug={p.slug} />
+      <div ref={setEndMarker} className="h-20 md:hidden" aria-hidden="true" />
     </>
   );
 }

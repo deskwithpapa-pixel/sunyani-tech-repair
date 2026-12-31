@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { BagMark } from "@/components/site/BagMark";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   BadgeCheck,
@@ -27,7 +27,13 @@ import {
   LayoutGrid,
 } from "lucide-react";
 import { BUSINESS, NAV_LINKS, SECONDARY_NAV, formatGHS, whatsappLink } from "@/lib/site";
-import { useCategoryOptions, wishlistQuery } from "@/lib/catalog";
+import {
+  effectivePrice,
+  productImage,
+  productsQuery,
+  useCategoryOptions,
+  wishlistQuery,
+} from "@/lib/catalog";
 import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -103,15 +109,60 @@ function Logo({ compact = false }: { compact?: boolean }) {
   );
 }
 
+function useDebounced<T>(value: T, ms: number) {
+  const [v, setV] = useState(value);
+  useEffect(() => {
+    const t = setTimeout(() => setV(value), ms);
+    return () => clearTimeout(t);
+  }, [value, ms]);
+  return v;
+}
+
 function SearchBar({ className = "" }: { className?: string }) {
   const navigate = useNavigate();
   const [term, setTerm] = useState("");
+  const [focused, setFocused] = useState(false);
+  const [active, setActive] = useState(-1);
   const uid = useId().replace(/:/g, "");
   const searchId = `site-search-${uid}`;
+  const listId = `site-suggest-${uid}`;
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+
+  const query = term.trim();
+  const debounced = useDebounced(query, 250);
+  const enabled = focused && debounced.length >= 2;
+  const { data: suggestions = [], isFetching } = useQuery({
+    ...productsQuery({ search: debounced, limit: 6 }),
+    enabled,
+  });
+  const open = enabled && debounced === query && !isFetching;
+  const showList = open && suggestions.length > 0;
+
+  useEffect(() => {
+    function outside(event: MouseEvent | TouchEvent) {
+      if (wrapRef.current && !wrapRef.current.contains(event.target as Node)) setFocused(false);
+    }
+    document.addEventListener("mousedown", outside);
+    document.addEventListener("touchstart", outside);
+    return () => {
+      document.removeEventListener("mousedown", outside);
+      document.removeEventListener("touchstart", outside);
+    };
+  }, []);
+
+  function goToProduct(slug: string) {
+    setFocused(false);
+    setTerm("");
+    navigate({ to: "/product/$slug", params: { slug } });
+  }
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const query = term.trim();
+    if (showList && active >= 0 && suggestions[active]) {
+      goToProduct(suggestions[active].slug);
+      return;
+    }
+    setFocused(false);
     navigate({
       to: "/shop",
       search: {
@@ -120,33 +171,112 @@ function SearchBar({ className = "" }: { className?: string }) {
     });
   }
 
+  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Escape") {
+      setFocused(false);
+      return;
+    }
+    if (!showList) return;
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setActive((i) => (i + 1) % suggestions.length);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActive((i) => (i <= 0 ? suggestions.length - 1 : i - 1));
+    }
+  }
+
   return (
-    <form
-      role="search"
-      onSubmit={onSubmit}
-      className={`relative flex h-9 w-full items-center overflow-hidden rounded-xl border border-input bg-background transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 md:h-11 ${className}`}
-    >
-      <label htmlFor={searchId} className="sr-only">
-        Search products
-      </label>
-      <input
-        id={searchId}
-        type="search"
-        value={term}
-        onChange={(e) => setTerm(e.target.value)}
-        placeholder="Search products..."
-        autoComplete="off"
-        enterKeyHint="search"
-        className="h-full min-w-0 flex-1 bg-transparent pl-3 pr-10 text-sm outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
-      />
-      <button
-        type="submit"
-        aria-label="Search"
-        className="absolute inset-y-0 right-0 grid w-10 place-items-center text-muted-foreground transition-colors hover:text-primary"
+    <div ref={wrapRef} className={`relative w-full ${className}`}>
+      <form
+        role="search"
+        onSubmit={onSubmit}
+        className="relative flex h-9 w-full items-center overflow-hidden rounded-xl border border-input bg-background transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 md:h-11"
       >
-        <Search className="size-4 md:size-5" />
-      </button>
-    </form>
+        <label htmlFor={searchId} className="sr-only">
+          Search products
+        </label>
+        <input
+          id={searchId}
+          type="search"
+          value={term}
+          onChange={(e) => {
+            setTerm(e.target.value);
+            setActive(-1);
+            setFocused(true);
+          }}
+          onFocus={() => setFocused(true)}
+          onKeyDown={onKeyDown}
+          placeholder="Search products..."
+          autoComplete="off"
+          enterKeyHint="search"
+          role="combobox"
+          aria-expanded={showList}
+          aria-controls={listId}
+          aria-autocomplete="list"
+          className="h-full min-w-0 flex-1 bg-transparent pl-3 pr-10 text-sm outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+        />
+        <button
+          type="submit"
+          aria-label="Search"
+          className="absolute inset-y-0 right-0 grid w-10 place-items-center text-muted-foreground transition-colors hover:text-primary"
+        >
+          <Search className="size-4 md:size-5" />
+        </button>
+      </form>
+      {open ? (
+        <ul
+          id={listId}
+          role="listbox"
+          className="absolute left-0 right-0 top-full z-50 mt-1 max-h-[70vh] max-md:fixed max-md:inset-x-2 max-md:top-14 max-md:mt-0 overflow-auto rounded-xl border border-border bg-background py-1 shadow-[var(--shadow-lift)]"
+        >
+          {suggestions.map((p, i) => (
+            <li key={p.id} role="option" aria-selected={i === active}>
+              <button
+                type="button"
+                onMouseEnter={() => setActive(i)}
+                onClick={() => goToProduct(p.slug)}
+                className={`flex w-full items-center gap-3 px-3 py-2 text-left ${i === active ? "bg-surface" : ""}`}
+              >
+                {productImage(p) ? (
+                  <img
+                    src={productImage(p) ?? undefined}
+                    alt=""
+                    loading="lazy"
+                    className="size-10 shrink-0 rounded-lg bg-surface object-cover"
+                  />
+                ) : (
+                  <span className="size-10 shrink-0 rounded-lg bg-surface" aria-hidden="true" />
+                )}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-foreground">{p.name}</span>
+                  {p.categories?.name ? (
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {p.categories.name}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="shrink-0 text-sm font-semibold text-brand-green">
+                  {formatGHS(effectivePrice(p))}
+                </span>
+              </button>
+            </li>
+          ))}
+          <li>
+            <button
+              type="button"
+              onClick={() => {
+                setFocused(false);
+                navigate({ to: "/shop", search: { q: query } });
+              }}
+              className="w-full border-t border-border px-3 py-2 text-left text-sm font-medium text-primary hover:bg-surface"
+            >
+              See all results for "{query}"
+            </button>
+          </li>
+        </ul>
+      ) : null}
+    </div>
   );
 }
 

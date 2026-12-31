@@ -14,6 +14,8 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AnnouncementBar, Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { InstallPrompt } from "@/components/site/InstallPrompt";
+import "@/lib/install";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth";
 import { CartProvider } from "@/lib/cart";
@@ -189,6 +191,7 @@ function RootComponent() {
             <Footer />
           </div>
           <LazyChat />
+          <InstallPrompt />
           <Toaster />
         </CartProvider>
       </AuthProvider>

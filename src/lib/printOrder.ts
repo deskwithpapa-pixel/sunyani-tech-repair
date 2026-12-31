@@ -39,7 +39,7 @@ export type PrintOptions = {
 };
 
 export const PRINT_FIELDS: { key: keyof PrintOptions; label: string; hint?: string }[] = [
-  { key: "header", label: "iAURA name at the top" },
+  { key: "header", label: "iAura name at the top" },
   { key: "orderNumber", label: "Order number and date" },
   { key: "name", label: "Customer name" },
   { key: "phone", label: "Customer phone number" },
@@ -205,7 +205,7 @@ export function printOrderSlip(o: PrintableOrder, opt: PrintOptions): boolean {
     opt.header || opt.orderNumber
       ? `<div class="top"><div>${
           opt.header
-            ? `<div class="brand">${BAG_SVG}<b>i</b>AURA</div><div class="tag">${esc(BUSINESS.tagline)}</div>`
+            ? `<div class="brand">${BAG_SVG}<b>i</b>Aura</div><div class="tag">${esc(BUSINESS.tagline)}</div>`
             : ""
         }</div><div class="meta">${
           opt.orderNumber

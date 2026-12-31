@@ -10,14 +10,14 @@ import { recordRegistrationPolicyAcceptance } from "@/lib/policyAcceptance";
 export const Route = createFileRoute("/register")({
   head: () => ({
     meta: [
-      { title: "Create an Account — iAURA" },
+      { title: "Create an Account — iAura" },
       {
         name: "description",
         content:
-          "Create an iAURA account to place orders, track repairs and save your wishlist.",
+          "Create an iAura account to place orders, track repairs and save your wishlist.",
       },
-      { property: "og:title", content: "Create an Account — iAURA" },
-      { property: "og:description", content: "Register for an iAURA customer account." },
+      { property: "og:title", content: "Create an Account — iAura" },
+      { property: "og:description", content: "Register for an iAura customer account." },
     ],
   }),
   component: RegisterPage,

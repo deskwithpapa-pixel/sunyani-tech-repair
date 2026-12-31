@@ -75,7 +75,7 @@ export function AnnouncementBar() {
           </Link>
           <Link to="/buy-sell" className="flex items-center gap-1.5 hover:text-foreground">
             <Store className="size-3.5" />
-            Sell on iAURA
+            Sell on iAura
           </Link>
         </div>
       </div>
@@ -85,7 +85,7 @@ export function AnnouncementBar() {
 
 function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link to="/" className="flex shrink-0 items-center" aria-label="iAURA home">
+    <Link to="/" className="flex shrink-0 items-center" aria-label="iAura home">
       <span className="leading-tight">
         <span
           className={`block font-display font-extrabold tracking-tight ${
@@ -97,7 +97,7 @@ function Logo({ compact = false }: { compact?: boolean }) {
               compact ? "size-4 sm:size-[18px]" : "size-5"
             }`}
           />
-          <span className="text-brand-green">i</span>AURA
+          <span className="text-brand-green">i</span>Aura
         </span>
         {compact ? null : (
           <span className="block text-[10px] font-medium tracking-wide text-muted-foreground">
@@ -724,7 +724,7 @@ function MyAccountDropdown({
         <div className="absolute right-0 top-full mt-2 w-72 rounded-xl border border-border bg-background p-2 shadow-lift">
           <div className="px-2 py-1.5">
             <p className="truncate text-sm font-semibold">{user.email}</p>
-            <p className="text-xs text-muted-foreground">iAURA Customer</p>
+            <p className="text-xs text-muted-foreground">iAura Customer</p>
           </div>
           <div className="my-1 h-px bg-border" />
           <Link

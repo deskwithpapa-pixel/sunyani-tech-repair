@@ -80,7 +80,7 @@ export function PreOrderRequestForm({
         </p>
         <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
           <a
-            href={whatsappLink(`Hello iAURA, I just sent a pre-order request ${code}.`)}
+            href={whatsappLink(`Hello iAura, I just sent a pre-order request ${code}.`)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full bg-brand-green px-5 py-2.5 text-sm font-bold text-brand-green-foreground hover:opacity-90"

@@ -1,17 +1,18 @@
 import { useState } from "react";
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
-import { Loader2, LayoutDashboard, ShoppingBag, Package, Boxes, Users, Tags, Wrench, Star, Mail, BarChart3, History, Search, Settings, Upload } from "lucide-react";
+import { Loader2, Search } from "lucide-react";
+import { AdminBottomBar, AdminSidebar } from "@/components/admin/AdminNav";
 import { useAuth } from "@/lib/auth";
-import { ROLE_LABEL, type Permission } from "@/lib/permissions";
+import { ROLE_LABEL } from "@/lib/permissions";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
-      { title: "Admin — iAURA" },
-      { name: "description", content: "iAURA staff area for products, orders and requests." },
+      { title: "Admin — iAura" },
+      { name: "description", content: "iAura staff area for products, orders and requests." },
       { name: "robots", content: "noindex, nofollow" },
-      { property: "og:title", content: "Admin — iAURA" },
+      { property: "og:title", content: "Admin — iAura" },
       { property: "og:description", content: "Staff area." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -20,24 +21,8 @@ export const Route = createFileRoute("/admin")({
   component: AdminLayout,
 });
 
-const NAV: { to: string; label: string; icon: typeof Package; perm?: Permission }[] = [
-  { to: "/admin", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/admin/orders", label: "Orders", icon: ShoppingBag, perm: "manage_orders" },
-  { to: "/admin/products", label: "Products", icon: Package, perm: "manage_products" },
-  { to: "/admin/bulk-import", label: "Bulk import", icon: Upload, perm: "manage_products" },
-  { to: "/admin/inventory", label: "Inventory", icon: Boxes, perm: "manage_inventory" },
-  { to: "/admin/customers", label: "Customers", icon: Users, perm: "manage_customers" },
-  { to: "/admin/categories", label: "Categories", icon: Tags, perm: "manage_products" },
-  { to: "/admin/repairs", label: "Repairs & trade-ins", icon: Wrench, perm: "manage_repairs" },
-  { to: "/admin/reviews", label: "Reviews", icon: Star, perm: "manage_reviews" },
-  { to: "/admin/messages", label: "Messages", icon: Mail, perm: "manage_messages" },
-  { to: "/admin/reports", label: "Reports", icon: BarChart3, perm: "view_reports" },
-  { to: "/admin/activity", label: "Activity log", icon: History, perm: "manage_admins" },
-  { to: "/admin/settings", label: "Settings", icon: Settings, perm: "view_reports" },
-];
-
 function AdminLayout() {
-  const { user, loading, isAdmin, role, can } = useAuth();
+  const { user, loading, isAdmin, role } = useAuth();
   const [q, setQ] = useState("");
   const navigate = useNavigate();
 
@@ -62,20 +47,13 @@ function AdminLayout() {
   }
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 lg:flex-row">
-      <aside className="lg:w-56 lg:shrink-0">
+    <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 pb-24 lg:flex-row lg:py-8 lg:pb-8">
+      <aside className="hidden lg:block lg:w-56 lg:shrink-0">
         <p className="font-display text-xl font-bold">Store admin</p>
         {role && <p className="text-xs text-muted-foreground">{ROLE_LABEL[role]}</p>}
-        <nav aria-label="Admin sections" className="mt-4 flex gap-1 overflow-x-auto lg:flex-col">
-          {NAV.filter((n) => !n.perm || can(n.perm)).map((n) => (
-            <Link key={n.to} to={n.to} activeOptions={{ exact: n.to === "/admin" }}
-              className="flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-muted"
-              activeProps={{ className: "bg-secondary text-secondary-foreground font-medium" }}>
-              <n.icon className="h-4 w-4" />{n.label}
-            </Link>
-          ))}
-        </nav>
+        <div className="mt-4"><AdminSidebar /></div>
       </aside>
+      <AdminBottomBar />
       <main className="min-w-0 flex-1">
         <form className="mb-6 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (q.trim()) navigate({ to: "/admin/search", search: { q: q.trim() } }); }}>
           <div className="relative flex-1">

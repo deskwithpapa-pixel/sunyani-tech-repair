@@ -19,7 +19,7 @@ type GeminiChatResponse = {
 };
 
 const WHATSAPP_NUMBER = "0595061092";
-const WHATSAPP_URL = whatsappLink("Hello iAURA, I need help from your AI assistant.");
+const WHATSAPP_URL = whatsappLink("Hello iAura, I need help from your AI assistant.");
 const REQUEST_TIMEOUT_MS = 45_000;
 const ERROR_MESSAGE =
   "Sorry, I couldn't reach the assistant right now. Please try again, or chat with our team on WhatsApp.";
@@ -30,7 +30,7 @@ const WELCOME_MESSAGE: ChatMessage = {
   id: "welcome",
   role: "assistant",
   content:
-    "Hi! I'm iAURA's AI assistant. Ask me about products, repairs, delivery, pre-orders, or anything else you need.",
+    "Hi! I'm iAura's AI assistant. Ask me about products, repairs, delivery, pre-orders, or anything else you need.",
 };
 
 function makeId() {
@@ -78,6 +78,25 @@ export function ChatWidget() {
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const hasUserMessage = messages.some((message) => message.role === "user");
+
+  // Tap anywhere outside the chat (or press Escape) to close it. The conversation is kept.
+  useEffect(() => {
+    if (!open) return;
+    function outside(event: PointerEvent) {
+      const target = event.target as Element | null;
+      if (target?.closest("#ai-chat-window, #ai-chat-toggle")) return;
+      setOpen(false);
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -127,7 +146,7 @@ export function ChatWidget() {
         <section
           id="ai-chat-window"
           role="dialog"
-          aria-label="iAURA AI assistant"
+          aria-label="iAura AI assistant"
           className="fixed inset-x-3 bottom-36 z-40 flex h-[min(65vh,32rem)] max-h-[calc(100dvh-10rem)] flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-[var(--shadow-lift)] sm:inset-x-auto sm:right-6 sm:w-[390px] md:bottom-24"
         >
           <div className="flex items-center gap-3 border-b border-border bg-primary px-4 py-3 text-primary-foreground">
@@ -135,7 +154,7 @@ export function ChatWidget() {
               <Bot className="size-5" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold">iAURA Assistant</p>
+              <p className="text-sm font-bold">iAura Assistant</p>
               <p className="text-[11px] opacity-80">Online • replies instantly</p>
             </div>
             <button
@@ -157,7 +176,7 @@ export function ChatWidget() {
               >
                 <p className="font-semibold text-foreground">Before you chat</p>
                 <p className="mt-1">
-                  Messages are sent through iAURA's backend to Google Gemini to generate replies.
+                  Messages are sent through iAura's backend to Google Gemini to generate replies.
                   Only your latest message is sent; chat history and attachments are not sent. The
                   app does not save chat transcripts.
                 </p>
@@ -236,7 +255,7 @@ export function ChatWidget() {
 
           <form onSubmit={handleSubmit} className="border-t border-border bg-background p-3">
             <label htmlFor="ai-chat-input" className="sr-only">
-              Message the iAURA assistant
+              Message the iAura assistant
             </label>
             <div className="flex items-center gap-2">
               <input
@@ -268,6 +287,7 @@ export function ChatWidget() {
       ) : null}
 
       <button
+        id="ai-chat-toggle"
         type="button"
         onClick={() => setOpen((current) => !current)}
         aria-label={open ? "Close AI assistant" : "Open AI assistant"}

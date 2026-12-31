@@ -14,16 +14,16 @@ export const Route = createFileRoute("/shop")({
   }),
   head: () => ({
     meta: [
-      { title: "Shop Phones & Accessories | iAURA" },
+      { title: "Shop Phones & Accessories | iAura" },
       {
         name: "description",
         content:
-          "Browse phones, accessories, electronics and everyday products at iAURA, a Ghanaian online shop.",
+          "Browse phones, accessories, electronics and everyday products at iAura, a Ghanaian online shop.",
       },
-      { property: "og:title", content: "Shop | iAURA" },
+      { property: "og:title", content: "Shop | iAura" },
       {
         property: "og:description",
-        content: "Phones, accessories, electronics and everyday products from iAURA.",
+        content: "Phones, accessories, electronics and everyday products from iAura.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -70,7 +70,7 @@ function ShopPage() {
         </nav>
         <h1 className="mt-3 font-display text-3xl font-extrabold sm:text-4xl">Shop</h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Phones, accessories, electronics and everyday products from iAURA.
+          Phones, accessories, electronics and everyday products from iAura.
         </p>
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">

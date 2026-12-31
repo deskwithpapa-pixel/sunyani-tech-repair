@@ -19,17 +19,17 @@ import { BUSINESS, SERVICES } from "@/lib/site";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "iAURA — Shop Smarter, Live Better." },
+      { title: "iAura — Shop Smarter, Live Better." },
       {
         name: "description",
         content:
-          "iAURA is a Ghanaian online shop: phones, accessories, electronics and everyday products, delivered to you. Shop Smarter, Live Better.",
+          "iAura is a Ghanaian online shop: phones, accessories, electronics and everyday products, delivered to you. Shop Smarter, Live Better.",
       },
-      { property: "og:title", content: "iAURA — Shop Smarter, Live Better." },
+      { property: "og:title", content: "iAura — Shop Smarter, Live Better." },
       {
         property: "og:description",
         content:
-          "Phones, accessories, electronics and everyday products from iAURA, a Ghanaian online shop.",
+          "Phones, accessories, electronics and everyday products from iAura, a Ghanaian online shop.",
       },
     ],
   }),
@@ -158,7 +158,7 @@ function HomePage() {
       {/* Services */}
       <Section className="hidden md:block">
         <SectionHeading
-          eyebrow="Also from iAURA"
+          eyebrow="Also from iAura"
           title="More ways we can help"
           description="Accessories, devices, trade-in and phone repairs — handled by one team."
         />

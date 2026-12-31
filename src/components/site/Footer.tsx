@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { BagMark } from "@/components/site/BagMark";
 import { MapPin, Phone, MessageCircle } from "lucide-react";
 import { BUSINESS, NAV_LINKS, whatsappLink } from "@/lib/site";
@@ -12,6 +12,7 @@ import {
 
 export function Footer() {
   const { categories } = useCategoryOptions();
+  const onAdmin = useRouterState({ select: (st) => st.location.pathname.startsWith("/admin") });
 
   return (
     <>
@@ -23,7 +24,7 @@ export function Footer() {
               <div className="flex items-center">
                 <span className="font-display text-lg font-extrabold tracking-tight">
                   <BagMark className="mr-1 inline-block size-5 align-baseline" />
-                  <span className="text-brand-green">i</span>AURA
+                  <span className="text-brand-green">i</span>Aura
                 </span>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
@@ -140,7 +141,7 @@ export function Footer() {
               <div className="flex items-center">
                 <span className="font-display text-lg font-extrabold tracking-tight">
                   <BagMark className="mr-1 inline-block size-5 align-baseline" />
-                  <span className="text-brand-green">i</span>AURA
+                  <span className="text-brand-green">i</span>Aura
                 </span>
               </div>
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
@@ -302,8 +303,8 @@ export function Footer() {
         </div>
       </footer>
 
-      {/* Mobile fixed bottom contact bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 grid grid-cols-2 border-t border-border bg-background md:hidden">
+      {/* Mobile fixed bottom contact bar (hidden in the admin, which has its own tab bar) */}
+      <div className={`fixed bottom-0 left-0 right-0 z-50 grid grid-cols-2 border-t border-border bg-background md:hidden ${onAdmin ? "hidden" : ""}`}>
         <a
           href={whatsappLink()}
           target="_blank"

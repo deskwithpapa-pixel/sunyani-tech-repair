@@ -23,13 +23,13 @@ export const Route = createFileRoute("/services")({
   },
   head: () => ({
     meta: [
-      { title: "Services — Repairs, Trade-Ins & Device Resale | iAURA" },
+      { title: "Services — Repairs, Trade-Ins & Device Resale | iAura" },
       {
         name: "description",
         content:
-          "Book a phone repair, trade in your old device, or sell your pre-owned phone with iAURA.",
+          "Book a phone repair, trade in your old device, or sell your pre-owned phone with iAura.",
       },
-      { property: "og:title", content: "Services | iAURA" },
+      { property: "og:title", content: "Services | iAura" },
       {
         property: "og:description",
         content: "Repairs, trade-ins and device resale handled by one team.",
@@ -59,7 +59,7 @@ function ServicesPage() {
             Services for your device
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Repair a device, trade it in for something new, or sell it through iAURA. One
+            Repair a device, trade it in for something new, or sell it through iAura. One
             team, one shop, and clear advice at every step.
           </p>
         </Container>
@@ -169,7 +169,7 @@ function RepairServicePanel() {
                   Call {BUSINESS.phoneDisplay}
                 </a>
                 <a
-                  href={whatsappLink("Hello iAURA, I have a repair enquiry.")}
+                  href={whatsappLink("Hello iAura, I have a repair enquiry.")}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-green px-4 py-3 text-sm font-semibold text-brand-green-foreground"
@@ -277,7 +277,7 @@ function BuySellServicePanel() {
                   Call {BUSINESS.phoneDisplay}
                 </a>
                 <a
-                  href={whatsappLink("Hello iAURA, I want to sell my phone.")}
+                  href={whatsappLink("Hello iAura, I want to sell my phone.")}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-green px-4 py-3 text-sm font-semibold text-brand-green-foreground"

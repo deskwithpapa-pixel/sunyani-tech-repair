@@ -33,9 +33,9 @@ const NEXT: Record<OrderStatus, OrderStatus[]> = {
   cancelled: [],
 };
 
-export function AdminOrders() {
+export function AdminOrders({ initialStatus, initialPay }: { initialStatus?: OrderStatus; initialPay?: "unpaid" } = {}) {
   const qc = useQueryClient();
-  const [filter, setFilter] = useState<"all" | OrderStatus>("all");
+  const [filter, setFilter] = useState<"all" | OrderStatus>(initialStatus ?? "all");
   const orders = useQuery({
     queryKey: ["admin", "orders"],
     queryFn: async () => {
@@ -69,7 +69,7 @@ export function AdminOrders() {
 
   const [q, setQ] = useState("");
   const [printOrder, setPrintOrder] = useState<PrintableOrder | null>(null);
-  const [pay, setPay] = useState<"all" | PayStatus>("all");
+  const [pay, setPay] = useState<"all" | PayStatus>(initialPay ?? "all");
   const term = q.toLowerCase().trim();
   const list = (orders.data ?? []).filter((o) =>
     (filter === "all" || o.status === filter) && (pay === "all" || o.payment_status === pay) &&
@@ -107,7 +107,7 @@ export function AdminOrders() {
             <div>
               <p className="font-mono font-bold">{o.order_number}</p>
               <p className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString("en-GH")} · {o.delivery_method} · {o.payment_method === "momo" ? "Mobile Money" : "Cash"}</p>
-              <p className="mt-1 text-sm">{o.contact_name} · <a className="underline" href={whatsappLink(`Hello ${o.contact_name}, about your iAURA order ${o.order_number}:`).replace(/wa\.me\/\d+/, `wa.me/${(o.contact_phone ?? "").replace(/^0/, "233").replace(/\D/g, "")}`)} target="_blank" rel="noreferrer">{o.contact_phone}</a></p>
+              <p className="mt-1 text-sm">{o.contact_name} · <a className="underline" href={whatsappLink(`Hello ${o.contact_name}, about your iAura order ${o.order_number}:`).replace(/wa\.me\/\d+/, `wa.me/${(o.contact_phone ?? "").replace(/^0/, "233").replace(/\D/g, "")}`)} target="_blank" rel="noreferrer">{o.contact_phone}</a></p>
               {o.delivery_method !== "pickup" && <p className="text-xs text-muted-foreground">{[o.area, o.city, o.region].filter(Boolean).join(", ")} · Landmark: {o.landmark}</p>}
               {o.notes && <p className="text-xs">Note: {o.notes}</p>}
               {o.payment_reported_at && (

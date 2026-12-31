@@ -7,15 +7,15 @@ import { ProductGrid } from "@/components/site/ProductGrid";
 export const Route = createFileRoute("/originals")({
   head: () => ({
     meta: [
-      { title: "Originals | iAURA" },
+      { title: "Originals | iAura" },
       {
         name: "description",
-        content: "Products at iAURA that carry the Original tag, all in one place.",
+        content: "Products at iAura that carry the Original tag, all in one place.",
       },
-      { property: "og:title", content: "Originals | iAURA" },
+      { property: "og:title", content: "Originals | iAura" },
       {
         property: "og:description",
-        content: "Products at iAURA that carry the Original tag, all in one place.",
+        content: "Products at iAura that carry the Original tag, all in one place.",
       },
     ],
   }),

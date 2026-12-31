@@ -5,13 +5,13 @@ import { BUSINESS } from "@/lib/site";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About iAURA — Shop Smarter, Live Better | Ghana" },
+      { title: "About iAura — Shop Smarter, Live Better | Ghana" },
       {
         name: "description",
         content:
-          "iAURA is an emerging Ghanaian e-commerce brand offering phones, accessories, electronics and everyday products. Read our story.",
+          "iAura is an emerging Ghanaian e-commerce brand offering phones, accessories, electronics and everyday products. Read our story.",
       },
-      { property: "og:title", content: "About iAURA" },
+      { property: "og:title", content: "About iAura" },
       {
         property: "og:description",
         content:
@@ -33,9 +33,9 @@ function AboutPage() {
             </Link>{" "}
             <span aria-hidden="true">/</span> About
           </nav>
-          <h1 className="mt-3 font-display text-3xl font-extrabold sm:text-4xl">About iAURA</h1>
+          <h1 className="mt-3 font-display text-3xl font-extrabold sm:text-4xl">About iAura</h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            iAURA is an emerging Ghanaian e-commerce brand built around a simple idea: making
+            iAura is an emerging Ghanaian e-commerce brand built around a simple idea: making
             shopping smarter, easier and more convenient for everyone.
           </p>
         </Container>
@@ -52,10 +52,10 @@ function AboutPage() {
             </p>
             <p>
               We envisioned a shopping platform where customers could discover different products,
-              explore their options and shop conveniently from one place. That vision became iAURA.
+              explore their options and shop conveniently from one place. That vision became iAura.
             </p>
             <p>
-              Today, we are building iAURA into a modern online shopping destination with ambitions
+              Today, we are building iAura into a modern online shopping destination with ambitions
               to serve customers across Ghana and beyond.
             </p>
             <p>
@@ -92,7 +92,7 @@ function AboutPage() {
             ],
             ["Devices", "Smartphones and smartwatches, checked before they reach you."],
             ["Trade-in (coming soon)", "Put the value of your old device toward your next one."],
-            ["Buy & sell (coming soon)", "A safer way to sell a used device through iAURA."],
+            ["Buy & sell (coming soon)", "A safer way to sell a used device through iAura."],
             ["Online ordering", "Add to your basket, check out and track your order."],
           ].map(([t, d]) => (
             <div

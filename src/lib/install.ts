@@ -1,4 +1,4 @@
-// Lets visitors add iAURA to their home screen. This file runs as soon as the page loads, because
+// Lets visitors add iAura to their home screen. This file runs as soon as the page loads, because
 // Chrome announces "this site can be installed" very early, before the rest of the page is ready.
 
 type InstallEvent = Event & {

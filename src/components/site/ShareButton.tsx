@@ -6,7 +6,7 @@ import { Share2 } from "lucide-react";
  */
 export function ShareButton({ title, url, className }: { title: string; url: string; className?: string }) {
   const share = async () => {
-    const text = `${title} at iAURA`;
+    const text = `${title} at iAura`;
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       try {
         await navigator.share({ title, text, url });

@@ -20,15 +20,15 @@ export const Route = createFileRoute("/pre-order")({
   },
   head: () => ({
     meta: [
-      { title: "Pre-order | iAURA" },
+      { title: "Pre-order | iAura" },
       {
         name: "description",
-        content: "Can't find it in the shop? Ask iAURA to bring it in. Message us on WhatsApp.",
+        content: "Can't find it in the shop? Ask iAura to bring it in. Message us on WhatsApp.",
       },
-      { property: "og:title", content: "Pre-order | iAURA" },
+      { property: "og:title", content: "Pre-order | iAura" },
       {
         property: "og:description",
-        content: "Can't find it in the shop? Ask iAURA to bring it in.",
+        content: "Can't find it in the shop? Ask iAura to bring it in.",
       },
     ],
   }),
@@ -45,7 +45,7 @@ const STEPS = [
 ];
 
 const ASK_LINK = whatsappLink(
-  "[PRE-ORDER] Hello iAURA, I'd like to pre-order: (product, colour, any details). Please tell me the availability, price and delivery time.",
+  "[PRE-ORDER] Hello iAura, I'd like to pre-order: (product, colour, any details). Please tell me the availability, price and delivery time.",
 );
 
 function PreOrdersPage() {

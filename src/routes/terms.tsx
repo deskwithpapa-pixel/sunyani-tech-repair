@@ -30,17 +30,17 @@ const SECTIONS = [
 export const Route = createFileRoute("/terms")({
   head: () => ({
     meta: [
-      { title: "Terms & Conditions — iAURA" },
+      { title: "Terms & Conditions — iAura" },
       {
         name: "description",
         content:
-          "Terms for iAURA orders, delivery, Mobile Money payment, pre-orders, repairs, warranties, trade-ins and website use.",
+          "Terms for iAura orders, delivery, Mobile Money payment, pre-orders, repairs, warranties, trade-ins and website use.",
       },
-      { property: "og:title", content: "Terms & Conditions — iAURA" },
+      { property: "og:title", content: "Terms & Conditions — iAura" },
       {
         property: "og:description",
         content:
-          "The rules that apply to iAURA orders, repairs, pre-orders, trade-ins and website use in Ghana.",
+          "The rules that apply to iAura orders, repairs, pre-orders, trade-ins and website use in Ghana.",
       },
       { property: "og:type", content: "website" },
     ],
@@ -52,7 +52,7 @@ function TermsPage() {
   return (
     <LegalPage
       title="Terms & Conditions"
-      description="These Terms govern your use of the iAURA website and the orders, repairs, pre-orders, trade-ins and related services offered through it."
+      description="These Terms govern your use of the iAura website and the orders, repairs, pre-orders, trade-ins and related services offered through it."
       lastUpdated={POLICY_LAST_UPDATED}
       version={POLICY_VERSIONS.terms}
       sections={SECTIONS}
@@ -146,7 +146,7 @@ function TermsPage() {
         <p>
           The website currently supports manual Mobile Money payment and, where offered, payment on
           delivery. Mobile Money is paid to the business recipient numbers shown at checkout. Your
-          order remains unpaid until iAURA verifies the transfer.
+          order remains unpaid until iAura verifies the transfer.
         </p>
         <p>
           We do not collect card numbers or Mobile Money PINs through this website. Do not send your
@@ -211,7 +211,7 @@ function TermsPage() {
         </p>
         <p>
           Nothing in these Terms creates a refund promise beyond what is required by applicable law
-          or confirmed in writing by iAURA. Mandatory consumer rights are not excluded.
+          or confirmed in writing by iAura. Mandatory consumer rights are not excluded.
         </p>
         <ConfirmationNote>
           Publish a returns and refunds policy covering change-of-mind returns, faulty goods,
@@ -275,7 +275,7 @@ function TermsPage() {
 
       <LegalSection id="intellectual-property" title="13. Intellectual property">
         <p>
-          The iAURA name, branding, website design, text and other content are owned by or licensed
+          The iAura name, branding, website design, text and other content are owned by or licensed
           to the business. You may view the website for personal use, but you may not copy,
           reproduce or redistribute its content for commercial purposes without permission.
         </p>
@@ -300,7 +300,7 @@ function TermsPage() {
 
       <LegalSection id="liability" title="15. Liability">
         <p>
-          To the maximum extent permitted by applicable law, iAURA is not liable for indirect or
+          To the maximum extent permitted by applicable law, iAura is not liable for indirect or
           consequential loss, loss of profit, loss of opportunity, or loss of data arising from your
           use of the website or services. Nothing in these Terms excludes liability that cannot
           lawfully be excluded, including liability for fraud or for death or personal injury caused

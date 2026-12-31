@@ -53,10 +53,10 @@ export const Route = createFileRoute("/product/$slug")({
     if (!p) {
       return {
         meta: [
-          { title: `${params.slug} | iAURA` },
+          { title: `${params.slug} | iAura` },
           {
             name: "description",
-            content: "Shop phones, accessories and everyday products at iAURA, a Ghanaian online shop.",
+            content: "Shop phones, accessories and everyday products at iAura, a Ghanaian online shop.",
           },
           { property: "og:type", content: "product" },
         ],
@@ -70,7 +70,7 @@ export const Route = createFileRoute("/product/$slug")({
         : first
       : `${SITE_URL}/og-image.jpg`;
     const description = (
-      p.description?.trim() || `${p.name} at iAURA, a Ghanaian online shop.`
+      p.description?.trim() || `${p.name} at iAura, a Ghanaian online shop.`
     ).slice(0, 160);
     const url = `${SITE_URL}/product/${p.slug}`;
     const availability = p.is_preorder
@@ -80,10 +80,10 @@ export const Route = createFileRoute("/product/$slug")({
         : "https://schema.org/OutOfStock";
     return {
       meta: [
-        { title: `${p.name} | iAURA` },
+        { title: `${p.name} | iAura` },
         { name: "description", content: description },
         { property: "og:type", content: "product" },
-        { property: "og:title", content: `${p.name} | iAURA` },
+        { property: "og:title", content: `${p.name} | iAura` },
         { property: "og:description", content: description },
         { property: "og:url", content: url },
         { property: "og:image", content: image },
@@ -492,7 +492,7 @@ function ProductPage() {
           </div>
 
           <a
-            href={whatsappLink(`Hello iAURA, I have a question about ${p.name}.\n${productUrl}`)}
+            href={whatsappLink(`Hello iAura, I have a question about ${p.name}.\n${productUrl}`)}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"

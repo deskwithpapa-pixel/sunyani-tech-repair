@@ -86,11 +86,12 @@ const ChatWidget = lazy(() =>
 /** Loads the chat bubble after the page is ready so it never slows the first view. */
 function LazyChat() {
   const [ready, setReady] = useState(false);
+  const onAdmin = useRouterState({ select: (st) => st.location.pathname.startsWith("/admin") });
   useEffect(() => {
     const t = window.setTimeout(() => setReady(true), 2500);
     return () => window.clearTimeout(t);
   }, []);
-  if (!ready) return null;
+  if (!ready || onAdmin) return null;
   return (
     <Suspense fallback={null}>
       <ChatWidget />
@@ -102,17 +103,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { title: "iAURA" },
+      { title: "iAura" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "author", content: "iAURA" },
+      { name: "author", content: "iAura" },
       { name: "theme-color", content: "#773788" },
-      { property: "og:site_name", content: "iAURA" },
+      { property: "og:site_name", content: "iAura" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:image", content: `${SITE_URL}/og-image.jpg` },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: "iAURA. Shop Smarter, Live Better." },
+      { property: "og:image:alt", content: "iAura. Shop Smarter, Live Better." },
       { name: "twitter:image", content: `${SITE_URL}/og-image.jpg` },
     ],
     links: [
@@ -134,7 +135,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "OnlineStore",
-          name: "iAURA",
+          name: "iAura",
           description:
             "Ghanaian online shopping platform: phones, accessories, electronics and everyday products.",
           telephone: "+233595061092",

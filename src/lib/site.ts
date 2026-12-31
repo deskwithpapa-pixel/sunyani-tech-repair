@@ -1,7 +1,7 @@
 import { STORE_CONFIG } from "@/config/store";
 
 export const BUSINESS = {
-  name: "iAURA",
+  name: "iAura",
   tagline: "Shop Smarter, Live Better.",
   country: "Ghana",
   phone: STORE_CONFIG.phone,
@@ -12,10 +12,10 @@ export const BUSINESS = {
   supportHours: "Mon – Sat · 8:00 AM – 6:00 PM",
 } as const;
 
-// Change this once iAURA has its own domain. Used for link-preview images and product links.
+// Change this once iAura has its own domain. Used for link-preview images and product links.
 export const SITE_URL = "https://iaura.deskwithpapa.workers.dev";
 
-export const whatsappLink = (message = "Hello iAURA, I'd like to make an enquiry.") =>
+export const whatsappLink = (message = "Hello iAura, I'd like to make an enquiry.") =>
   `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(message)}`;
 
 export const PAYMENT_CONFIG = STORE_CONFIG.payment;
@@ -206,7 +206,7 @@ export const SERVICES = [
   },
   {
     title: "Trade-In & Resale",
-    description: "Trade an old device or sell it through iAURA.",
+    description: "Trade an old device or sell it through iAura.",
     to: "/trade-in",
     icon: "repeat",
   },

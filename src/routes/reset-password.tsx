@@ -9,13 +9,13 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
-      { title: "Choose a New Password — iAURA" },
+      { title: "Choose a New Password — iAura" },
       {
         name: "description",
-        content: "Set a new password for your iAURA customer account.",
+        content: "Set a new password for your iAura customer account.",
       },
-      { property: "og:title", content: "Choose a New Password — iAURA" },
-      { property: "og:description", content: "Set a new iAURA account password." },
+      { property: "og:title", content: "Choose a New Password — iAura" },
+      { property: "og:description", content: "Set a new iAura account password." },
     ],
   }),
   component: ResetPasswordPage,

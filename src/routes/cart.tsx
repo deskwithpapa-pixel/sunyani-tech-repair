@@ -21,10 +21,10 @@ const FREE_DELIVERY_MIN = 350;
 export const Route = createFileRoute("/cart")({
   head: () => ({
     meta: [
-      { title: "Your Basket | iAURA" },
-      { name: "description", content: "Review the phones and accessories in your iAURA basket before checkout. Delivery across Ghana." },
-      { property: "og:title", content: "Your Basket — iAURA" },
-      { property: "og:description", content: "Review your basket and check out with iAURA." },
+      { title: "Your Basket | iAura" },
+      { name: "description", content: "Review the phones and accessories in your iAura basket before checkout. Delivery across Ghana." },
+      { property: "og:title", content: "Your Basket — iAura" },
+      { property: "og:description", content: "Review your basket and check out with iAura." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

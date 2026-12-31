@@ -13,7 +13,7 @@ import {
   wasDismissed,
 } from "@/lib/install";
 
-/** A friendly "Get the iAURA app" card. It shows a few seconds after the visitor arrives. */
+/** A friendly "Get the iAura app" card. It shows a few seconds after the visitor arrives. */
 export function InstallPrompt() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [ready, setReady] = useState(false);
@@ -45,7 +45,7 @@ export function InstallPrompt() {
   return (
     <div
       role="dialog"
-      aria-label="Get the iAURA app"
+      aria-label="Get the iAura app"
       className="fixed inset-x-3 top-3 z-[60] mx-auto max-w-md animate-in fade-in slide-in-from-top-4 rounded-2xl border border-border bg-background p-4 shadow-[var(--shadow-lift)] md:left-auto md:right-4 md:mx-0"
     >
       <button
@@ -61,7 +61,7 @@ export function InstallPrompt() {
           <BagMark className="size-8" />
         </span>
         <div className="min-w-0">
-          <p className="font-semibold leading-tight">Get the iAURA app</p>
+          <p className="font-semibold leading-tight">Get the iAura app</p>
           {canInstall ? (
             <p className="mt-0.5 text-sm text-muted-foreground">
               Shop faster from your home screen. It's free and takes a few seconds.

@@ -21,9 +21,9 @@ import { Textarea } from "@/components/ui/textarea";
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
-      { title: "Checkout | iAURA" },
-      { name: "description", content: "Complete your iAURA order with delivery across Ghana. Pay cash or Mobile Money." },
-      { property: "og:title", content: "Checkout  iAURA" },
+      { title: "Checkout | iAura" },
+      { name: "description", content: "Complete your iAura order with delivery across Ghana. Pay cash or Mobile Money." },
+      { property: "og:title", content: "Checkout  iAura" },
       { property: "og:description", content: "Delivery across Ghana. Cash or Mobile Money." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

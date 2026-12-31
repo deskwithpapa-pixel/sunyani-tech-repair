@@ -5,7 +5,7 @@ import { AdminBulkImport } from "@/components/admin/AdminBulkImport";
 export const Route = createFileRoute("/admin/bulk-import")({
   head: () => ({
     meta: [
-      { title: "Bulk product import — iAURA Admin" },
+      { title: "Bulk product import — iAura Admin" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

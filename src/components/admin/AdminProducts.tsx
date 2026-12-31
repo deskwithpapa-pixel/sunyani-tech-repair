@@ -32,9 +32,9 @@ const toForm = (p: Product): Form => ({
   supplier_name: "", supplier_phone: "", cost_price: "",
 });
 
-export function AdminProducts() {
+export function AdminProducts({ startNew = false }: { startNew?: boolean } = {}) {
   const qc = useQueryClient();
-  const [editing, setEditing] = useState<{ id: string | null; form: Form } | null>(null);
+  const [editing, setEditing] = useState<{ id: string | null; form: Form } | null>(startNew ? { id: null, form: empty } : null);
   const [search, setSearch] = useState("");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [categoryFilter, setCategoryFilter] = useState("");
@@ -256,7 +256,7 @@ export function AdminProducts() {
       </button>
     );
     return (
-      <form className="mx-auto max-w-3xl space-y-8 pb-40 md:pb-28" onSubmit={(e) => { e.preventDefault(); submitWith(isNew ? "draft" : f.status); }}>
+      <form className="mx-auto max-w-3xl space-y-8 pb-40 lg:pb-28" onSubmit={(e) => { e.preventDefault(); submitWith(isNew ? "draft" : f.status); }}>
         <div>
           <h2 className="font-display text-2xl font-bold">{isNew ? "Add a product" : "Edit product"}</h2>
           <p className="text-sm text-muted-foreground">
@@ -316,7 +316,7 @@ export function AdminProducts() {
             <Label>How do you get it to the customer?</Label>
             <div className="grid gap-2 sm:grid-cols-2">
               {choice("own_stock", "I have it in stock", "You count the items you hold")}
-              {choice("supplier", "A supplier delivers it", "No stock to count. Customers still order on iAURA")}
+              {choice("supplier", "A supplier delivers it", "No stock to count. Customers still order on iAura")}
             </div>
           </div>
           {!isSupplier && <div className="max-w-xs">{text("stock_quantity", "How many do you have? *", { type: "number", inputMode: "numeric", min: 0, step: 1 })}</div>}
@@ -378,7 +378,7 @@ export function AdminProducts() {
           </div>
         </details>
 
-        <div className="fixed inset-x-0 bottom-[2.75rem] z-40 border-t bg-background/95 px-4 py-3 backdrop-blur md:bottom-0">
+        <div className="fixed inset-x-0 bottom-14 z-40 border-t bg-background/95 px-4 py-3 backdrop-blur lg:bottom-0">
           <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-2">
             {isNew ? (
               <>

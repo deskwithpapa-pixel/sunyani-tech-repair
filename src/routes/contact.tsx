@@ -9,16 +9,16 @@ import { BUSINESS, whatsappLink } from "@/lib/site";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact iAURA | Ghana" },
+      { title: "Contact iAura | Ghana" },
       {
         name: "description",
         content:
-          "Contact iAURA, a Ghanaian online shop. Call or WhatsApp +233 59 506 1092 about orders, products and services.",
+          "Contact iAura, a Ghanaian online shop. Call or WhatsApp +233 59 506 1092 about orders, products and services.",
       },
-      { property: "og:title", content: "Contact iAURA" },
+      { property: "og:title", content: "Contact iAura" },
       {
         property: "og:description",
-        content: "Call or WhatsApp iAURA, a Ghanaian online shop.",
+        content: "Call or WhatsApp iAura, a Ghanaian online shop.",
       },
     ],
   }),
@@ -45,7 +45,7 @@ function ContactPage() {
     setErrors(next);
     if (Object.keys(next).length) return;
 
-    const composed = `Enquiry from the iAURA website:\nName: ${get("name")}\nPhone: ${get("phone")}\nMessage: ${get("message")}`;
+    const composed = `Enquiry from the iAura website:\nName: ${get("name")}\nPhone: ${get("phone")}\nMessage: ${get("message")}`;
     setSending(true);
     try {
       await submitContactMessage({

@@ -10,15 +10,15 @@ import { DeleteAccountDialog } from "@/components/site/DeleteAccountDialog";
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
     meta: [
-      { title: "Your Account | iAURA" },
+      { title: "Your Account | iAura" },
       {
         name: "description",
-        content: "See your iAURA orders, order status and account details.",
+        content: "See your iAura orders, order status and account details.",
       },
-      { property: "og:title", content: "Your Account — iAURA" },
+      { property: "og:title", content: "Your Account — iAura" },
       {
         property: "og:description",
-        content: "Your orders and account details at iAURA.",
+        content: "Your orders and account details at iAura.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

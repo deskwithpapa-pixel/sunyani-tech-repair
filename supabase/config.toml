@@ -18,3 +18,8 @@ verify_jwt = false
 # secret server-side before using the service-role Storage API.
 [functions.delete-request-photo]
 verify_jwt = false
+
+# Supabase calls this with its own signed webhook (verified in the function),
+# not a user JWT.
+[functions.sms-hook]
+verify_jwt = false

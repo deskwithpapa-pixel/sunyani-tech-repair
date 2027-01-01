@@ -54,14 +54,14 @@ function DashboardPage() {
     );
   }
 
-  const name = (user.user_metadata?.["full_name"] as string | undefined) || user.email;
+  const name = (user.user_metadata?.["full_name"] as string | undefined) || user.email || user.phone;
   return (
     <section className="mx-auto max-w-4xl px-4 py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm text-muted-foreground">Welcome back</p>
           <h1 className="font-display text-3xl font-bold">{name}</h1>
-          <p className="text-sm text-muted-foreground">{user.email}</p>
+          <p className="text-sm text-muted-foreground">{user.email || user.phone}</p>
         </div>
         <div className="flex gap-2">
           <Button asChild variant="outline">
@@ -83,7 +83,13 @@ function DashboardPage() {
             Permanently delete your account and all associated data.
           </p>
           <div className="mt-4">
-            <DeleteAccountDialog email={user.email ?? ""} />
+            {user.email ? (
+              <DeleteAccountDialog email={user.email} />
+            ) : (
+              <p className="text-sm">
+                To delete your account, message us on WhatsApp from the phone number you signed in with and we'll remove it.
+              </p>
+            )}
           </div>
         </div>
       )}

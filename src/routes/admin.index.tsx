@@ -5,6 +5,7 @@ import { Boxes, CheckCircle2, CreditCard, Mail, PackageCheck, Plus, ShoppingBag,
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAdminCounts } from "@/components/admin/AdminNav";
+import { LaunchChecklist } from "@/components/admin/LaunchChecklist";
 import { useAuth } from "@/lib/auth";
 import { ROLE_LABEL } from "@/lib/permissions";
 import { STATUS_LABEL } from "@/lib/orders";
@@ -102,6 +103,8 @@ function Dashboard() {
           <CheckCircle2 className="size-5 text-primary" />View the shop
         </Link>
       </div>
+
+      {can("manage_products") && <LaunchChecklist />}
 
       <section aria-label="Needs your attention">
         <h2 className="mb-3 font-semibold">Needs your attention</h2>

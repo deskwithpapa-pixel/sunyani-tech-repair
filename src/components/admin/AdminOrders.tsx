@@ -4,7 +4,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { adminErrorMessage } from "@/lib/permissions";
-import { formatGHS, whatsappLink } from "@/lib/site";
+import { formatGHS } from "@/lib/site";
+import { normalizeGhPhone } from "@/lib/phone";
 import { STATUS_LABEL } from "@/lib/orders";
 import { PrintOrderDialog } from "@/components/admin/PrintOrderDialog";
 import type { PrintableOrder } from "@/lib/printOrder";
@@ -12,7 +13,6 @@ import { Button } from "@/components/ui/button";
 
 type OrderStatus = Database["public"]["Enums"]["order_status"];
 type PayStatus = Database["public"]["Enums"]["payment_status"];
-const STATUSES: OrderStatus[] = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"];
 const PAY: PayStatus[] = ["unpaid", "paid", "refunded", "failed"];
 // Mirrors the database's order-status guard; the database rejects anything else.
 const SUPPLIER_STATUSES = ["to_send", "sent", "confirmed", "delivered", "failed"] as const;
@@ -32,6 +32,52 @@ const NEXT: Record<OrderStatus, OrderStatus[]> = {
   delivered: [],
   cancelled: [],
 };
+
+const TABS: { id: "all" | OrderStatus; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "pending", label: "New" },
+  { id: "confirmed", label: "To pack" },
+  { id: "processing", label: "Packing" },
+  { id: "shipped", label: "On the way" },
+  { id: "delivered", label: "Done" },
+  { id: "cancelled", label: "Cancelled" },
+];
+
+/** The one sensible next step for each stage (the big button on every order). */
+const NEXT_STEP: Partial<Record<OrderStatus, { to: OrderStatus; label: string }>> = {
+  pending: { to: "confirmed", label: "Confirm order" },
+  confirmed: { to: "processing", label: "Start packing" },
+  processing: { to: "shipped", label: "Send out for delivery" },
+  shipped: { to: "delivered", label: "Mark delivered" },
+};
+
+type MessageOrder = { status: OrderStatus; contact_name: string | null; order_number: string; total: number | string; payment_method: string | null; payment_status: PayStatus };
+
+function customerMessage(o: MessageOrder): string {
+  const name = (o.contact_name ?? "").split(" ")[0] || "there";
+  const n = o.order_number;
+  switch (o.status) {
+    case "pending":
+      return `Hello ${name}, thank you for your iAura order ${n}. We've received it and will confirm it shortly.`;
+    case "confirmed":
+      return `Hello ${name}, your iAura order ${n} is confirmed. We're getting it ready for you.`;
+    case "processing":
+      return `Hello ${name}, your iAura order ${n} is being packed now. We'll tell you as soon as it's on the way.`;
+    case "shipped": {
+      const cash = o.payment_method !== "momo" && o.payment_status !== "paid";
+      return `Hello ${name}, your iAura order ${n} is on the way. Please keep your phone close so the rider can reach you.${cash ? ` Please have ${formatGHS(Number(o.total))} ready for payment on delivery.` : ""}`;
+    }
+    case "delivered":
+      return `Hello ${name}, thank you for shopping with iAura! We hope you love it. If anything is not right with order ${n}, just reply here.`;
+    default:
+      return `Hello ${name}, about your iAura order ${n}:`;
+  }
+}
+
+function customerWhatsApp(o: MessageOrder & { contact_phone: string | null }): string | null {
+  const p = normalizeGhPhone(o.contact_phone ?? "");
+  return p ? `https://wa.me/${p.slice(1)}?text=${encodeURIComponent(customerMessage(o))}` : null;
+}
 
 export function AdminOrders({ initialStatus, initialPay }: { initialStatus?: OrderStatus; initialPay?: "unpaid" } = {}) {
   const qc = useQueryClient();
@@ -89,25 +135,42 @@ export function AdminOrders({ initialStatus, initialPay }: { initialStatus?: Ord
       <PrintOrderDialog order={printOrder} onClose={() => setPrintOrder(null)} />
       <div className="flex flex-wrap gap-2">
         <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search orders" placeholder="Order number, name or phone" className="h-9 flex-1 min-w-48 rounded-md border bg-background px-3 text-sm" />
-        <select aria-label="Filter by status" value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)} className={sel}>
-          <option value="all">All statuses</option>
-          {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
-        </select>
         <select aria-label="Filter by payment" value={pay} onChange={(e) => setPay(e.target.value as typeof pay)} className={sel}>
           <option value="all">All payments</option>
           {PAY.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
       </div>
+      <div role="tablist" aria-label="Order stage" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+        {TABS.map((t) => {
+          const n = (orders.data ?? []).filter((o) => t.id === "all" || o.status === t.id).length;
+          const on = filter === t.id;
+          return (
+            <button key={t.id} role="tab" aria-selected={on} type="button" onClick={() => setFilter(t.id)} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${on ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted"}`}>
+              {t.label}{orders.data ? <span className={`ml-1.5 text-xs ${on ? "opacity-90" : "text-muted-foreground"}`}>{n}</span> : null}
+            </button>
+          );
+        })}
+      </div>
       {orders.isLoading && <div className="h-40 animate-pulse rounded-2xl bg-muted" />}
       {orders.isError && <p role="alert" className="text-sm text-destructive">Could not load orders.</p>}
-      {orders.data && list.length === 0 && <p className="rounded-2xl border bg-card p-8 text-center text-muted-foreground">No orders yet.</p>}
+      {orders.data && list.length === 0 && (
+        <div className="rounded-2xl border bg-card p-8 text-center">
+          <p className="font-semibold">{(orders.data ?? []).length === 0 ? "No orders yet" : "Nothing here"}</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {(orders.data ?? []).length === 0 ? "When a customer orders, it shows up here and you'll see it on your dashboard." : "No orders match this stage or search. Try another tab."}
+          </p>
+        </div>
+      )}
+      {orders.data && list.length > 0 && (
+        <p className="text-xs text-muted-foreground">Tip: use the green button on each order to move it to its next step. Customers aren't messaged automatically, so tap "WhatsApp customer" to tell them.</p>
+      )}
       {list.map((o) => (
         <article key={o.id} className="rounded-2xl border bg-card p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="font-mono font-bold">{o.order_number}</p>
               <p className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString("en-GH")} · {o.delivery_method} · {o.payment_method === "momo" ? "Mobile Money" : "Cash"}</p>
-              <p className="mt-1 text-sm">{o.contact_name} · <a className="underline" href={whatsappLink(`Hello ${o.contact_name}, about your iAura order ${o.order_number}:`).replace(/wa\.me\/\d+/, `wa.me/${(o.contact_phone ?? "").replace(/^0/, "233").replace(/\D/g, "")}`)} target="_blank" rel="noreferrer">{o.contact_phone}</a></p>
+              <p className="mt-1 text-sm">{o.contact_name} · <a className="underline" href={`tel:${o.contact_phone}`}>{o.contact_phone}</a></p>
               {o.delivery_method !== "pickup" && <p className="text-xs text-muted-foreground">{[o.area, o.city, o.region].filter(Boolean).join(", ")} · Landmark: {o.landmark}</p>}
               {o.notes && <p className="text-xs">Note: {o.notes}</p>}
               {o.payment_reported_at && (
@@ -117,6 +180,16 @@ export function AdminOrders({ initialStatus, initialPay }: { initialStatus?: Ord
               )}
             </div>
             <div className="flex flex-wrap gap-2">
+              {NEXT_STEP[o.status] && (
+                <Button type="button" size="sm" disabled={update.isPending} onClick={() => setStatus(o.id, o.order_number, NEXT_STEP[o.status]!.to)}>
+                  {NEXT_STEP[o.status]!.label}
+                </Button>
+              )}
+              {customerWhatsApp(o) && (
+                <Button asChild size="sm" variant="outline">
+                  <a href={customerWhatsApp(o)!} target="_blank" rel="noreferrer">WhatsApp customer</a>
+                </Button>
+              )}
               <Button type="button" size="sm" variant="outline" onClick={() => setPrintOrder(o)}>
                 Print
               </Button>

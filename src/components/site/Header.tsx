@@ -677,7 +677,7 @@ function MyAccountDropdown({
   isAdmin,
   signOut,
 }: {
-  user: { email?: string | null };
+  user: { email?: string | null; phone?: string | null };
   isAdmin: boolean;
   signOut: () => Promise<void> | void;
 }) {
@@ -715,7 +715,7 @@ function MyAccountDropdown({
       >
         <User className="size-6 text-muted-foreground" />
         <span className="leading-tight">
-          <span className="block max-w-[150px] truncate text-sm font-semibold">{user.email}</span>
+          <span className="block max-w-[150px] truncate text-sm font-semibold">{user.email || user.phone || "My account"}</span>
           <span className="block text-xs text-muted-foreground">My Account</span>
         </span>
         <ChevronDown className={`size-4 transition-transform ${open ? "rotate-180" : ""}`} />
@@ -723,7 +723,7 @@ function MyAccountDropdown({
       {open ? (
         <div className="absolute right-0 top-full mt-2 w-72 rounded-xl border border-border bg-background p-2 shadow-lift">
           <div className="px-2 py-1.5">
-            <p className="truncate text-sm font-semibold">{user.email}</p>
+            <p className="truncate text-sm font-semibold">{user.email || user.phone || "My account"}</p>
             <p className="text-xs text-muted-foreground">iAura Customer</p>
           </div>
           <div className="my-1 h-px bg-border" />

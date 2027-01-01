@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { PolicyAcceptance } from "@/components/site/PolicyAcceptance";
 import { Container } from "@/components/site/Section";
 import { supabase } from "@/integrations/supabase/client";
+import { AuthMethodTabs, PhoneAuth } from "@/components/auth/PhoneAuth";
 import { recordRegistrationPolicyAcceptance } from "@/lib/policyAcceptance";
 
 export const Route = createFileRoute("/register")({
@@ -35,6 +36,7 @@ function RegisterPage() {
   const [checkEmail, setCheckEmail] = useState(false);
   const [resendBusy, setResendBusy] = useState(false);
   const [resent, setResent] = useState(false);
+  const [method, setMethod] = useState<"phone" | "email">("phone");
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -121,9 +123,15 @@ function RegisterPage() {
           ) : (
             <>
               <p className="mt-2 text-sm text-muted-foreground">
-                Track your repairs and orders in one place.
+                Track your orders in one place.
               </p>
-              <form onSubmit={onSubmit} className="mt-6 space-y-4">
+              <AuthMethodTabs value={method} onChange={setMethod} />
+              {method === "phone" && (
+                <div className="mt-6">
+                  <PhoneAuth askName idPrefix="reg" onDone={() => navigate({ to: "/" })} />
+                </div>
+              )}
+              {method === "email" && <form onSubmit={onSubmit} className="mt-6 space-y-4">
                 <div>
                   <label htmlFor="fullName" className="mb-1.5 block text-sm font-medium">
                     Full name
@@ -194,7 +202,7 @@ function RegisterPage() {
                 >
                   {busy ? "Creating account…" : "Create account"}
                 </button>
-              </form>
+              </form>}
             </>
           )}
           <p className="mt-5 text-sm text-muted-foreground">

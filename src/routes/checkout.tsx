@@ -12,6 +12,7 @@ import {
   paymentConfigured,
   whatsappLink,
 } from "@/lib/site";
+import { PhoneAuth } from "@/components/auth/PhoneAuth";
 import { PolicyAcceptance } from "@/components/site/PolicyAcceptance";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -109,7 +110,7 @@ function CheckoutPage() {
   }, []);
 
   useEffect(() => {
-    if (user) setForm((f) => ({ ...f, name: f.name || (user.user_metadata?.["full_name"] ?? ""), phone: f.phone || (user.user_metadata?.["phone"] ?? "") }));
+    if (user) setForm((f) => ({ ...f, name: f.name || (user.user_metadata?.["full_name"] ?? ""), phone: f.phone || (user.user_metadata?.["phone"] ?? user.phone ?? "") }));
   }, [user]);
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
@@ -126,13 +127,21 @@ function CheckoutPage() {
 
   if (!user) {
     return (
-      <section className="mx-auto max-w-xl px-4 py-20 text-center">
-        <h1 className="font-display text-3xl font-bold">Sign in to check out</h1>
-        <p className="mt-2 text-muted-foreground">{loading ? "Checking your account" : "An account lets you track your order. Your basket is saved."}</p>
-        <div className="mt-6 flex justify-center gap-3">
-          <Button asChild><Link to="/login">Sign in</Link></Button>
-          <Button asChild variant="outline"><Link to="/register">Create account</Link></Button>
-        </div>
+      <section className="mx-auto max-w-md px-4 py-12">
+        <h1 className="font-display text-2xl font-extrabold">Almost there</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {loading ? "Checking your account…" : "Enter your phone number to continue. We'll text you a code so you can track your order. Your basket is saved."}
+        </p>
+        {!loading && (
+          <div className="mt-6 rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
+            <PhoneAuth idPrefix="co" onDone={() => {}} />
+          </div>
+        )}
+        {!loading && (
+          <p className="mt-4 text-center text-sm text-muted-foreground">
+            Prefer email? <Link to="/login" className="font-semibold text-primary hover:underline">Sign in with email</Link>
+          </p>
+        )}
       </section>
     );
   }

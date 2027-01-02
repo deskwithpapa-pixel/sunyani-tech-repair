@@ -25,7 +25,7 @@ export const Route = createFileRoute("/wishlist")({
       {
         name: "description",
         content:
-          "Save phones, accessories and repair parts you love at iAura and add them to your basket any time.",
+          "Save the products you love at iAura and add them to your basket any time.",
       },
       { property: "og:title", content: "My Wishlist | iAura" },
       {

@@ -22,7 +22,7 @@ export const Route = createFileRoute("/cart")({
   head: () => ({
     meta: [
       { title: "Your Basket | iAura" },
-      { name: "description", content: "Review the phones and accessories in your iAura basket before checkout. Delivery across Ghana." },
+      { name: "description", content: "Review the items in your iAura basket before checkout. Delivery across Ghana." },
       { property: "og:title", content: "Your Basket — iAura" },
       { property: "og:description", content: "Review your basket and check out with iAura." },
       { property: "og:type", content: "website" },
@@ -43,7 +43,7 @@ function CartPage() {
           <ShoppingBag className="h-9 w-9" />
         </div>
         <h1 className="font-display text-3xl font-bold">Your basket is empty</h1>
-        <p className="mt-3 text-muted-foreground">Browse phones and accessories and add what you need.</p>
+        <p className="mt-3 text-muted-foreground">Browse the shop and add what you need.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Button asChild><Link to="/shop">Go to shop</Link></Button>
           <Button asChild variant="outline"><Link to="/accessories">Accessories</Link></Button>

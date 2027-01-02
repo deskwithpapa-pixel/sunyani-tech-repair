@@ -1,20 +1,22 @@
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
-  CalendarClock,
   ChevronLeft,
   ChevronRight,
+  CookingPot,
   Crown,
-  Headphones,
   Pause,
   Play,
-  Repeat,
+  Shirt,
+  Sparkles,
   Truck,
+  Tv,
+  type LucideIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 /**
- * Homepage hero: a 6-slide brand carousel. Everything is CSS and text (no images, no 3D
+ * Homepage hero: a 7-slide brand carousel. Everything is CSS and text (no images, no 3D
  * library), so it loads fast on slow connections. Visual scenes are hidden on phones so
  * products stay close to the top of the page.
  *
@@ -34,14 +36,17 @@ const BG_BRAND =
   "radial-gradient(70% 90% at 85% 20%, color-mix(in oklab, var(--brand-green) 22%, transparent), transparent 70%), radial-gradient(80% 100% at 0% 100%, color-mix(in oklab, var(--brand-purple) 70%, transparent), transparent 70%)";
 const BG_ORIGINALS =
   "radial-gradient(70% 90% at 12% 15%, color-mix(in oklab, var(--brand-purple) 80%, transparent), transparent 70%), radial-gradient(60% 80% at 95% 90%, color-mix(in oklab, var(--brand-green) 20%, transparent), transparent 70%)";
-const BG_PREORDER =
-  "radial-gradient(75% 95% at 90% 10%, color-mix(in oklab, var(--brand-purple) 78%, transparent), transparent 70%), radial-gradient(60% 80% at 0% 100%, color-mix(in oklab, var(--brand-green) 18%, transparent), transparent 70%)";
-const BG_ACCESSORIES =
-  "radial-gradient(70% 90% at 15% 90%, color-mix(in oklab, var(--brand-purple) 76%, transparent), transparent 70%), radial-gradient(60% 80% at 100% 5%, color-mix(in oklab, var(--brand-green) 20%, transparent), transparent 70%)";
-const BG_TRADE =
-  "radial-gradient(70% 90% at 80% 10%, color-mix(in oklab, var(--brand-purple) 75%, transparent), transparent 70%), radial-gradient(70% 90% at 5% 95%, color-mix(in oklab, var(--brand-green) 24%, transparent), transparent 70%)";
 const BG_DELIVERY =
   "radial-gradient(70% 90% at 10% 85%, color-mix(in oklab, var(--brand-green) 24%, transparent), transparent 70%), radial-gradient(80% 100% at 100% 0%, color-mix(in oklab, var(--brand-purple) 72%, transparent), transparent 70%)";
+
+const BG_FASHION =
+  "radial-gradient(70% 90% at 15% 90%, color-mix(in oklab, var(--brand-purple) 76%, transparent), transparent 70%), radial-gradient(60% 80% at 100% 5%, color-mix(in oklab, var(--brand-green) 20%, transparent), transparent 70%)";
+const BG_HOME =
+  "radial-gradient(75% 95% at 90% 10%, color-mix(in oklab, var(--brand-purple) 78%, transparent), transparent 70%), radial-gradient(60% 80% at 0% 100%, color-mix(in oklab, var(--brand-green) 18%, transparent), transparent 70%)";
+const BG_BEAUTY =
+  "radial-gradient(70% 90% at 80% 10%, color-mix(in oklab, var(--brand-purple) 75%, transparent), transparent 70%), radial-gradient(70% 90% at 5% 95%, color-mix(in oklab, var(--brand-green) 24%, transparent), transparent 70%)";
+const BG_TECH =
+  "radial-gradient(70% 90% at 12% 15%, color-mix(in oklab, var(--brand-purple) 80%, transparent), transparent 70%), radial-gradient(60% 80% at 95% 90%, color-mix(in oklab, var(--brand-green) 20%, transparent), transparent 70%)";
 
 type SlideProps = {
   index: number;
@@ -120,50 +125,22 @@ function OriginalsVisual() {
   );
 }
 
-function PreOrderVisual() {
+/** Generic floating scene for a shop category: big icon tile, a name chip and an accent dot. */
+function CategoryVisual({ icon: Icon, label, flip = false }: { icon: LucideIcon; label: string; flip?: boolean }) {
   return (
     <>
-      <div className="hero-float-a absolute left-28 top-6 h-[380px] w-[190px] rounded-[38px] border-2 border-white/15 bg-gradient-to-br from-zinc-800 to-slate-950 shadow-2xl">
-        <span className="absolute inset-3 rounded-[28px] bg-gradient-to-b from-fuchsia-600/80 via-brand-purple to-slate-950" />
-        <span className="absolute left-1/2 top-5 h-4 w-14 -translate-x-1/2 rounded-full bg-slate-950" />
+      <div
+        className={`hero-float-a absolute top-16 grid size-56 place-items-center rounded-[48px] bg-gradient-to-br from-white to-purple-200 shadow-2xl ${
+          flip ? "left-24" : "left-16"
+        }`}
+      >
+        <Icon className="size-28 text-brand-purple" strokeWidth={1.5} />
       </div>
-      <div className="hero-float-b absolute left-2 top-28 rounded-full bg-brand-green px-5 py-2.5 text-sm font-bold text-brand-green-foreground shadow-xl">
-        Pre-order
+      <div className="hero-float-b absolute left-2 top-52 rounded-full bg-brand-green px-5 py-2.5 text-sm font-bold text-brand-green-foreground shadow-xl">
+        {label}
       </div>
-      <div className="hero-float-c absolute left-56 top-60 grid size-24 place-items-center rounded-3xl bg-white shadow-2xl">
-        <CalendarClock className="size-11 text-brand-purple" />
-      </div>
-    </>
-  );
-}
-
-function AccessoriesVisual() {
-  return (
-    <>
-      <div className="hero-float-a absolute left-20 top-16 grid size-52 place-items-center rounded-[48px] bg-gradient-to-br from-white to-purple-200 shadow-2xl">
-        <Headphones className="size-24 text-brand-purple" />
-      </div>
-      <div className="hero-float-b absolute left-2 top-48 grid size-24 place-items-center rounded-full bg-brand-green text-brand-green-foreground shadow-2xl">
-        <span className="font-display text-lg font-extrabold">+</span>
-      </div>
-      <div className="hero-float-c absolute left-60 top-10 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-slate-950 shadow-xl">
-        Accessories
-      </div>
-    </>
-  );
-}
-
-function TradeVisual() {
-  return (
-    <>
-      <div className="hero-float-b absolute left-6 top-24 h-[250px] w-[140px] -rotate-6 rounded-[28px] border-2 border-white/15 bg-gradient-to-br from-zinc-800 to-slate-950 shadow-2xl">
-        <span className="absolute inset-2.5 rounded-[20px] bg-gradient-to-b from-slate-700 to-slate-950" />
-      </div>
-      <div className="hero-float-a absolute left-60 top-10 h-[250px] w-[140px] rotate-6 rounded-[28px] border-2 border-white/15 bg-gradient-to-br from-zinc-800 to-slate-950 shadow-2xl">
-        <span className="absolute inset-2.5 rounded-[20px] bg-gradient-to-b from-fuchsia-600/80 via-brand-purple to-slate-950" />
-      </div>
-      <div className="hero-float-c absolute left-36 top-48 grid size-24 place-items-center rounded-full bg-brand-green text-brand-green-foreground shadow-2xl">
-        <Repeat className="size-11" />
+      <div className="hero-float-c absolute left-64 top-8 grid size-20 place-items-center rounded-full border-4 border-white/20 bg-slate-950 shadow-2xl">
+        <Sparkles className="size-8 text-brand-green" />
       </div>
     </>
   );
@@ -238,7 +215,7 @@ function LiveClock() {
   );
 }
 
-const TOTAL = 6;
+const TOTAL = 7;
 
 export function Hero() {
   const [index, setIndex] = useState(0);
@@ -305,7 +282,7 @@ export function Hero() {
                 <span className="text-brand-green">Live Better.</span>
               </h1>
               <p className="mt-4 max-w-md text-[0.95rem] text-white/80 sm:text-lg">
-                Phones, accessories, electronics and everyday products, delivered to you.
+                Everything life needs, delivered to you.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link
@@ -325,18 +302,20 @@ export function Hero() {
               className="hero-scene hidden min-w-0 flex-1 justify-center md:flex"
             >
               <div className="hero-stage relative h-[480px] w-[460px] max-w-full">
-                <div className="hero-float-b absolute left-2 top-36 h-60 w-36 rounded-[26px] bg-gradient-to-br from-brand-green to-emerald-700 shadow-2xl [transform:translateZ(-60px)]">
-                  <span className="absolute left-4 top-5 h-2.5 w-3/4 rounded bg-slate-950/50" />
-                  <span className="absolute bottom-5 left-4 font-display text-sm font-extrabold text-slate-950">
-                    Power
+                <div className="hero-float-b absolute left-2 top-40 grid h-56 w-36 place-items-center rounded-[26px] bg-gradient-to-br from-brand-green to-emerald-700 shadow-2xl [transform:translateZ(-60px)]">
+                  <Shirt className="mt-6 size-14 text-slate-950" strokeWidth={1.5} />
+                  <span className="absolute left-4 top-4 font-display text-sm font-extrabold text-slate-950">
+                    Fashion
                   </span>
                 </div>
-                <div className="hero-float-a absolute left-32 top-8 h-[420px] w-52 rounded-[40px] border-2 border-white/15 bg-gradient-to-br from-zinc-800 to-slate-950 shadow-2xl [transform:translateZ(60px)]">
+                <div className="hero-float-a absolute left-32 top-10 grid h-[400px] w-52 place-items-center rounded-[40px] border-2 border-white/15 bg-gradient-to-br from-zinc-800 to-slate-950 shadow-2xl [transform:translateZ(60px)]">
                   <span className="absolute inset-3.5 rounded-[28px] bg-gradient-to-b from-fuchsia-600/80 via-brand-purple to-slate-950" />
-                  <span className="absolute left-1/2 top-5 h-4 w-16 -translate-x-1/2 rounded-full bg-slate-950" />
-                  <span className="absolute inset-x-0 top-36 text-center font-display text-3xl font-extrabold">
+                  <span className="relative font-display text-3xl font-extrabold">
                     <span className="text-brand-green">i</span>Aura
                   </span>
+                </div>
+                <div className="hero-float-c absolute left-64 top-6 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-slate-950 shadow-xl [transform:translateZ(110px)]">
+                  Kitchen &amp; Home
                 </div>
                 <div className="hero-float-c absolute left-72 top-56 h-44 w-36 rounded-[34px] bg-gradient-to-br from-white to-purple-200 shadow-2xl [transform:translateZ(130px)]">
                   <span className="absolute inset-4 grid place-items-center rounded-[22px] bg-slate-950 font-display text-3xl font-extrabold text-brand-green">
@@ -348,7 +327,87 @@ export function Hero() {
           </div>
         </Slide>
 
-        <Slide index={1} total={TOTAL} active={index === 1} background={BG_ORIGINALS}>
+        <Slide index={1} total={TOTAL} active={index === 1} background={BG_FASHION}>
+          <TextSlide
+            eyebrow="Fashion & Shoes"
+            title="Look good."
+            accent="Feel good."
+            text="Clothing, shoes and bags for men, women and kids, picked for style and value."
+            actions={
+              <>
+                <Link to="/category/$slug" params={{ slug: "fashion" }} className={BTN_PRIMARY}>
+                  Shop fashion <ArrowRight className="size-4" />
+                </Link>
+                <Link to="/shop" className={BTN_SECONDARY}>
+                  Shop all
+                </Link>
+              </>
+            }
+            visual={<CategoryVisual icon={Shirt} label="Fashion" />}
+          />
+        </Slide>
+
+        <Slide index={2} total={TOTAL} active={index === 2} background={BG_HOME}>
+          <TextSlide
+            eyebrow="Home & Kitchen"
+            title="Home, made"
+            accent="easier."
+            text="Cookware, small appliances and the little things that make every day easier."
+            actions={
+              <>
+                <Link to="/category/$slug" params={{ slug: "kitchen-dining" }} className={BTN_PRIMARY}>
+                  Shop kitchen <ArrowRight className="size-4" />
+                </Link>
+                <Link to="/shop" className={BTN_SECONDARY}>
+                  Shop all
+                </Link>
+              </>
+            }
+            visual={<CategoryVisual icon={CookingPot} label="Home & Kitchen" flip />}
+          />
+        </Slide>
+
+        <Slide index={3} total={TOTAL} active={index === 3} background={BG_BEAUTY}>
+          <TextSlide
+            eyebrow="Beauty & Personal Care"
+            title="Glow"
+            accent="every single day."
+            text="Skincare, hair care, fragrance and grooming you can trust."
+            actions={
+              <>
+                <Link to="/category/$slug" params={{ slug: "beauty-personal-care" }} className={BTN_PRIMARY}>
+                  Shop beauty <ArrowRight className="size-4" />
+                </Link>
+                <Link to="/shop" className={BTN_SECONDARY}>
+                  Shop all
+                </Link>
+              </>
+            }
+            visual={<CategoryVisual icon={Sparkles} label="Beauty" />}
+          />
+        </Slide>
+
+        <Slide index={4} total={TOTAL} active={index === 4} background={BG_TECH}>
+          <TextSlide
+            eyebrow="Electronics & Smartphones"
+            title="Tech you"
+            accent="can count on."
+            text="Phones, audio, TVs and gadgets, with delivery to your door."
+            actions={
+              <>
+                <Link to="/category/$slug" params={{ slug: "electronics" }} className={BTN_PRIMARY}>
+                  Shop electronics <ArrowRight className="size-4" />
+                </Link>
+                <Link to="/category/$slug" params={{ slug: "smartphones" }} className={BTN_SECONDARY}>
+                  Smartphones
+                </Link>
+              </>
+            }
+            visual={<CategoryVisual icon={Tv} label="Electronics" flip />}
+          />
+        </Slide>
+
+        <Slide index={5} total={TOTAL} active={index === 5} background={BG_ORIGINALS}>
           <TextSlide
             eyebrow="iAura Originals"
             title="Original quality."
@@ -368,27 +427,7 @@ export function Hero() {
           />
         </Slide>
 
-        <Slide index={2} total={TOTAL} active={index === 2} background={BG_PREORDER}>
-          <TextSlide
-            eyebrow="Pre-orders"
-            title="Be first."
-            accent="Order ahead."
-            text="Request the products you want before they arrive. We confirm price and timing with you."
-            actions={
-              <>
-                <Link to="/pre-order" className={BTN_PRIMARY}>
-                  Request a pre-order <ArrowRight className="size-4" />
-                </Link>
-                <Link to="/shop" className={BTN_SECONDARY}>
-                  Shop now
-                </Link>
-              </>
-            }
-            visual={<PreOrderVisual />}
-          />
-        </Slide>
-
-        <Slide index={3} total={TOTAL} active={index === 3} background={BG_DELIVERY}>
+        <Slide index={6} total={TOTAL} active={index === 6} background={BG_DELIVERY}>
           <TextSlide
             eyebrow="Delivery"
             title="Straight to"
@@ -405,46 +444,6 @@ export function Hero() {
               </>
             }
             visual={<DeliveryVisual />}
-          />
-        </Slide>
-
-        <Slide index={4} total={TOTAL} active={index === 4} background={BG_ACCESSORIES}>
-          <TextSlide
-            eyebrow="Accessories"
-            title="Complete"
-            accent="your style."
-            text="Discover accessories that fit your lifestyle and everyday needs."
-            actions={
-              <>
-                <Link to="/accessories" className={BTN_PRIMARY}>
-                  Shop accessories <ArrowRight className="size-4" />
-                </Link>
-                <Link to="/shop" className={BTN_SECONDARY}>
-                  Shop all
-                </Link>
-              </>
-            }
-            visual={<AccessoriesVisual />}
-          />
-        </Slide>
-
-        <Slide index={5} total={TOTAL} active={index === 5} background={BG_TRADE}>
-          <TextSlide
-            eyebrow="More than shopping"
-            title="Sell, trade in"
-            accent="or get help."
-            text="Sell or trade in your phone, book a repair and follow every order, all with iAura."
-            actions={
-              <>
-                <Link to="/services" className={BTN_PRIMARY}>
-                  Explore services <ArrowRight className="size-4" />
-                </Link>
-                <Link to="/trade-in" className={BTN_SECONDARY}>
-                  Trade in or sell
-                </Link>
-              </>
-            }
-            visual={<TradeVisual />}
           />
         </Slide>
       </div>

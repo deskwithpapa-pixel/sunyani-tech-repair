@@ -137,7 +137,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@type": "OnlineStore",
           name: "iAura",
           description:
-            "Ghanaian online shopping platform: phones, accessories, electronics and everyday products.",
+            "Ghanaian online shop for home, kitchen, beauty, fashion, electronics and more.",
           telephone: "+233595061092",
           areaServed: { "@type": "Country", name: "Ghana" },
           slogan: "Shop Smarter, Live Better.",

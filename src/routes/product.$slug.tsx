@@ -56,7 +56,7 @@ export const Route = createFileRoute("/product/$slug")({
           { title: `${params.slug} | iAura` },
           {
             name: "description",
-            content: "Shop phones, accessories and everyday products at iAura, a Ghanaian online shop.",
+            content: "Shop home, fashion, beauty, electronics and more at iAura, a Ghanaian online shop.",
           },
           { property: "og:type", content: "product" },
         ],

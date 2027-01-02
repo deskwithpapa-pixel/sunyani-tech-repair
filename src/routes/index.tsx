@@ -15,6 +15,7 @@ import { Section, SectionHeading } from "@/components/site/Section";
 import { Hero } from "@/components/site/Hero";
 import { ProductGrid } from "@/components/site/ProductGrid";
 import { BUSINESS, SERVICES } from "@/lib/site";
+import { useCategoryOptions } from "@/lib/catalog";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -23,13 +24,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "iAura is a Ghanaian online shop: phones, accessories, electronics and everyday products, delivered to you. Shop Smarter, Live Better.",
+          "iAura is a Ghanaian online shop for home, kitchen, beauty, fashion, electronics and more, delivered to you. Shop Smarter, Live Better.",
       },
       { property: "og:title", content: "iAura — Shop Smarter, Live Better." },
       {
         property: "og:description",
         content:
-          "Phones, accessories, electronics and everyday products from iAura, a Ghanaian online shop.",
+          "Home, kitchen, beauty, fashion, electronics and more from iAura, a Ghanaian online shop.",
       },
     ],
   }),
@@ -38,17 +39,13 @@ export const Route = createFileRoute("/")({
 
 /* ------------------------ Delivery strip + categories --------------------- */
 
-const CHIPS = [
-  { name: "Smartphones", slug: "smartphones", tone: "bg-primary text-primary-foreground" },
-  {
-    name: "Earbuds & Headphones",
-    slug: "earbuds",
-    tone: "bg-brand-green text-brand-green-foreground",
-  },
-  { name: "Power Banks", slug: "power-banks", tone: "bg-slate-950 text-white" },
-  { name: "Smartwatches", slug: "smartwatches", tone: "bg-accent text-accent-foreground" },
-  { name: "Chargers & Cables", slug: "chargers-cables", tone: "bg-brand-purple/80 text-white" },
-  { name: "Accessories", slug: "accessories", tone: "bg-background text-foreground" },
+const CHIP_TONES = [
+  "bg-primary text-primary-foreground",
+  "bg-brand-green text-brand-green-foreground",
+  "bg-slate-950 text-white",
+  "bg-accent text-accent-foreground",
+  "bg-brand-purple/80 text-white",
+  "bg-background text-foreground",
 ] as const;
 
 function DeliveryStrip() {
@@ -65,6 +62,9 @@ function DeliveryStrip() {
 
 /** Slim, swipeable category row. Sticks under the 56px mobile header. */
 function CategoryChips() {
+  const { categories } = useCategoryOptions();
+  const chips = categories.slice(0, 10).map((c, i) => ({ name: c.name, slug: c.slug, tone: CHIP_TONES[i % CHIP_TONES.length]! }));
+  if (chips.length === 0) return null;
   return (
     <nav
       aria-label="Shop by category"
@@ -72,7 +72,7 @@ function CategoryChips() {
     >
       <div className="mx-auto max-w-7xl">
         <ul className="flex gap-2.5 overflow-x-auto px-4 py-3 [scrollbar-width:none] sm:px-6 lg:px-8 [&::-webkit-scrollbar]:hidden">
-          {CHIPS.map((c) => (
+          {chips.map((c) => (
             <li key={c.slug} className="shrink-0">
               <Link
                 to="/category/$slug"
@@ -191,6 +191,7 @@ function HomePage() {
       {/* Final CTA */}
       <Section className="hidden md:block">
         <div className="rounded-3xl border border-border bg-card px-6 py-12 text-center shadow-[var(--shadow-card)] sm:px-12">
+          <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-primary">Live well. Shop iAura.</p>
           <h2 className="text-2xl font-bold text-balance sm:text-3xl">
             Questions? We are a message away.
           </h2>

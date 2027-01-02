@@ -145,9 +145,10 @@ export function Footer() {
                 </span>
               </div>
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-                {BUSINESS.tagline} Phones, accessories, electronics and everyday products,
+                {BUSINESS.tagline} Everything life needs,
                 delivered across {BUSINESS.country}.
               </p>
+              <p className="mt-2 text-sm font-semibold text-foreground">Live well. Shop iAura.</p>
               <div className="mt-4 space-y-2 text-sm text-muted-foreground">
                 <p className="flex items-start gap-2">
                   <MapPin className="mt-0.5 size-4 shrink-0 text-primary" />

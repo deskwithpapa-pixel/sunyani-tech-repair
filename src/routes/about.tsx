@@ -9,7 +9,7 @@ export const Route = createFileRoute("/about")({
       {
         name: "description",
         content:
-          "iAura is an emerging Ghanaian e-commerce brand offering phones, accessories, electronics and everyday products. Read our story.",
+          "iAura is an emerging Ghanaian e-commerce brand offering home, kitchen, beauty, fashion, electronics and more, delivered across Ghana. Read our story.",
       },
       { property: "og:title", content: "About iAura" },
       {

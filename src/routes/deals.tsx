@@ -13,7 +13,7 @@ export const Route = createFileRoute("/deals")({
       {
         name: "description",
         content:
-          "Weekly deals at iAura, a Ghanaian online shop — discounted phones, accessories, chargers and power banks while stocks last.",
+          "Weekly deals at iAura, a Ghanaian online shop — discounted home, fashion, beauty and electronics while stocks last.",
       },
       { property: "og:title", content: "Weekly Deals | iAura" },
       { property: "og:description", content: "Discounted devices and accessories, refreshed weekly." },
@@ -47,7 +47,7 @@ function DealsPage() {
           <div>
             <h1 className="font-display text-3xl font-extrabold sm:text-4xl">Weekly Deals</h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Discounted phones, accessories and repair parts at iAura. Every price below
+              Discounted deals across the shop at iAura. Every price below
               is live, while stocks last.
             </p>
           </div>
